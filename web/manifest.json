@@ -1,11 +1,11 @@
 {
-    "name": "metting_flutter",
-    "short_name": "metting_flutter",
+    "name": "花选",
+    "short_name": "花选",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#140E23",
+    "theme_color": "#140E23",
+    "description": "听见合拍的声音",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,0 +1,92 @@
+# 花选 Flutter 首版服务端接口
+
+版本 0.2.0，供服务端实现和联调使用。范围取自当前 Flutter 页面的真实请求路径和 Mock 数据。本文描述本项目约定，没有调用原应用的服务器。
+
+将 [openapi.json](openapi.json) 导入 Apifox、Postman 或 Swagger Editor，可查看 14 个操作、字段类型、必填项、示例和错误响应。示例中的服务器地址为占位值。文档生成器会调用客户端仓库层并记录 Dio 请求与响应，将时间统一为固定示例值。
+
+## 传输约定
+
+- API 地址为 HTTPS 源站加下表路径，路径已含 `/v1`。请求体和响应体均为 UTF-8 JSON。成功统一返回 HTTP 200 和表中的对象，不加 data 或 code 外层。删除成功也要返回 JSON。
+- 仅获取短信和登录可匿名访问。其余请求携带 `Authorization: Bearer <accessToken>`。服务端根据凭证确定当前用户，限制会话、消息、匹配任务的访问范围。客户端不提交当前用户 ID。
+- ID 一律为不含斜杠的非空字符串。时间使用 ISO 8601 UTC，例如 `2026-01-01T12:00:00Z`。金币使用非负整数。所有响应字段都必填，空列表用 `[]`，缺省简介和语音用空字符串。列表统一为 `{"items":[]}`。
+- 首版无分页参数。推荐、动态、会话和私聊只消费一次返回的列表。联调先使用小数据集。大规模上线前需约定分页、消息补拉及去重。
+- Web 联调需允许实际前端源站的跨域请求、Authorization 和 Content-Type 头，以及 GET、POST、DELETE、OPTIONS 方法。音频 CDN 同样需要支持对应来源。
+
+## 接口索引
+
+| 方法及路径 | 输入 | 成功响应 | 调用场景 |
+| --- | --- | --- | --- |
+| POST /v1/auth/sms | phone | retryAfterSeconds | 短信发送成功，按返回秒数倒计时 |
+| POST /v1/auth/login | phone、code | accessToken | 登录后立即请求 /me |
+| GET /v1/me | 无 | Profile | 恢复登录及我的页面 |
+| DELETE /v1/auth/session | 无 | {"ok":true} | 使本次登录失效，客户端清除令牌 |
+| GET /v1/profiles | 可选查询参数 q | items 为 Profile 数组 | 推荐、搜索 |
+| GET /v1/profiles/{id} | 对方用户 ID | Profile | 个人主页与私聊标题 |
+| GET /v1/rooms | 无 | items 为 Room 数组 | 房间大厅，按推荐顺序返回 |
+| GET /v1/moments | 无 | items 为 Moment 数组 | 广场，按创建时间降序 |
+| GET /v1/conversations | 无 | items 为 Conversation 数组 | 消息列表，按最后一条消息时间降序 |
+| GET /v1/conversations/{id}/messages | 对方用户 ID | items 为 Message 数组 | 私聊记录，时间升序 |
+| POST /v1/conversations/{id}/messages | 对方用户 ID，正文 text | Message | 发送一条文字消息 |
+| POST /v1/matches | type、requirement | Match | 发布陪伴需求 |
+| GET /v1/matches/{id} | 匹配任务 ID | Match | 等待中轮询，获得候选人 |
+| DELETE /v1/matches/{id} | 匹配任务 ID | {"ok":true} | 取消任务，重复取消成功 |
+
+## 开发顺序与联调规则
+
+### 1. 登录和恢复
+
+手机号为以 1 开头的 11 位数字字符串，验证码为 6 位数字字符串。短信接口返回正整数秒数。演示模式只使用 13800000000 和 123456，点击获取后自动填入，不发送短信。真实服务需使用自己的短信供应商、频控、过期和一次性校验逻辑，不返回验证码，不接受演示凭证。
+
+客户端收到 token 后先拉取当前账号，成功后写入安全存储。重启时带令牌访问 /me。401 会清理当前令牌并返回登录，其他网络故障可重试。本版没有 refresh 接口。服务端需支持令牌过期及注销撤销。
+
+### 2. 推荐、资料和动态
+
+Profile 包含 id、name、avatar、bio、tags、online、coinsPerMinute、voiceUrl。avatar 是当前客户端插画编号，演示值为 1 到 7。voiceUrl 在 Mock 中为 asset: 开头的本地音频，线上为客户端可直接播放的 HTTPS URL，无录音传空串。价格仅展示。
+
+q 可省略或传空串，最多 30 个字符。按昵称、ID 或任一标签子串匹配，忽略英文大小写，排除当前账号。搜索还会复用房间大厅列表，在客户端按房间 ID 精确匹配，忽略英文字母大小写。Moment 包含 id、author（完整 Profile）、text 和 createdAt。
+
+0.2 新增的 Profile 必填字段包括 age（整数）、gender（女生或男生）、role（陪伴师或消费用户）、city（可空字符串）、tone（音色）、skills（技能字符串数组）、verified（实名标识）、newcomer（新人）和 nearby（附近）。后面三个字段为布尔值。客户端在推荐列表上按身份、性别、年龄、技能、单价和音色组合过滤。单价分为小于 30、30 到 60 含两端、大于 60。活跃暂按 online 处理，附近只读 nearby，不请求定位。
+
+房间列表 Room 提供 id、title、category、avatar（同 Profile 的本地插画编号）、popularity（人气整数）、participants（当前人数）和 playing、favorite、friends、owned 四个布尔字段。分别表示游戏中、已收藏、好友在玩、本人所有。后面三个标识由服务端按当前登录用户计算。页面本地切换热门、游戏、好友在玩、收藏和我的房间，仅提供大厅浏览。没有进房、建房、实时语音或扣费请求。
+
+### 3. 私聊
+
+私聊路径中的 id 始终为对方用户 ID，不是会话 ID。尚无记录返回空列表。发送正文示例为 `{"text":"一起听歌吗？"}`，去掉两端空白后长度为 1 到 500。以服务端确认的消息 ID、senderId、text、sentAt 为准。首条消息自动建立会话，Conversation 包含 peer 和 lastMessage。写入成功后客户端会重新拉取消息并刷新会话摘要。
+
+Mock 把消息存在当前进程内，不会真实投递。第一版接口用于验证文字私聊，尚无实时下行、已读、未读、离线推送或第三方 IM 回调。接入 IM 前需明确消息数据归属，避免重复写入。
+
+### 4. 匹配
+
+发布请求示例为 `{"type":"听歌","requirement":"一起分享歌单"}`。type 枚举为聊天、听歌。requirement 必传，允许空串，最多 100 个字符。返回示例为 `{"id":"r2","status":"waiting","candidates":[]}`。
+
+| 状态 | 服务端响应 | 客户端行为 |
+| --- | --- | --- |
+| waiting | 已受理，候选为空 | 前一次响应后约 1 秒再查询，可取消 |
+| ready | 候选为 Profile 列表，无人匹配时也可为空 | 停止轮询，支持试听、查看资料、发消息、重新匹配 |
+| cancelled | 已取消，候选为空 | 停止轮询，可重新发布 |
+
+Mock 在第二次查询时按在线状态及类型筛选，不处理自由文本语义。服务端需自行完成匹配并设置任务超时，无候选时结束为 ready 和空数组。查询应为只读，避免用查询次数推进业务。取消与就绪并发时建议以取消为准，已取消任务不得重新变为就绪。通过陪伴首页的「滴个陪伴」打开匹配页。离开该页面会停止轮询，主动点取消才会发送取消请求。
+
+## 错误处理
+
+统一示例为 `{"code":"INVALID_CODE","message":"验证码无效或已过期"}`。message 会展示给用户，不包含内部堆栈或凭证。
+
+| HTTP | code | 约定 |
+| --- | --- | --- |
+| 400 | INVALID_ARGUMENT、INVALID_CODE | 校验失败，允许更正后提交 |
+| 401 | UNAUTHORIZED | 当前会话失效 |
+| 404 | NOT_FOUND | 目标用户或匹配不存在，或当前用户无权访问 |
+| 429 | RATE_LIMITED | 真实服务限流，提示稍后重试 |
+| 5xx | SERVICE_UNAVAILABLE | 服务异常，允许手动重试 |
+
+## 服务端验收
+
+1. 两个测试账号能各自登录，退出后旧凭证访问 /me 返回 401。
+2. 搜索能覆盖命中、无结果及超长输入。空语音不出现播放控件。
+3. A 给 B 发消息后双方拉到相同消息 ID，C 无法读取双方会话。空白消息被拒绝。
+4. 匹配可返回等待、就绪和无人匹配。取消后重复查询保持取消。其他账号不能查询或取消该任务。
+5. 切换到真实 API 后，客户端不应再出现自动填写验证码或本地音频。
+
+## 边界
+
+只列入当前客户端已发起的调用。接单方录音抢单、实时通话、计费、钱包、支付、多人语音房、送礼、动态发布与内容审核均未纳入本版。后续先实现对应 Flutter 流程，再扩展契约。

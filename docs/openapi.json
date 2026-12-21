@@ -1,0 +1,1865 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "花选 Flutter 首版接口",
+    "version": "0.2.0",
+    "description": "由 Flutter 客户端的 Mock 请求与响应生成，时间值已固定。演示号码、验证码、令牌与本地音频仅供示例。"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.invalid",
+      "description": "占位地址，联调时替换"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/auth/sms": {
+      "post": {
+        "operationId": "sendSms",
+        "summary": "获取登录验证码",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsRequest"
+              },
+              "example": {
+                "phone": "13800000000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsResult"
+                },
+                "example": {
+                  "retryAfterSeconds": 60
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ARGUMENT",
+                  "message": "请检查填写内容"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "验证码登录",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "phone": "13800000000",
+                "code": "123456"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                },
+                "example": {
+                  "accessToken": "local-demo-only"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_CODE",
+                  "message": "请先获取验证码并检查输入"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "getMe",
+        "summary": "当前用户资料",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                },
+                "example": {
+                  "id": "u7",
+                  "name": "听风的人",
+                  "avatar": 7,
+                  "bio": "想听听你的故事。",
+                  "tags": [
+                    "听歌",
+                    "聊天"
+                  ],
+                  "online": true,
+                  "age": 26,
+                  "gender": "男生",
+                  "role": "消费用户",
+                  "city": "上海",
+                  "tone": "御妈音",
+                  "skills": [],
+                  "verified": false,
+                  "newcomer": false,
+                  "nearby": false,
+                  "coinsPerMinute": 0,
+                  "voiceUrl": ""
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/profiles": {
+      "get": {
+        "operationId": "findProfiles",
+        "summary": "推荐或搜索用户",
+        "tags": [
+          "profiles"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 30
+            },
+            "example": "听歌"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profiles"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "u2",
+                      "name": "南音",
+                      "avatar": 2,
+                      "bio": "来听歌吧，分享一下你的歌单。",
+                      "tags": [
+                        "治愈",
+                        "听歌"
+                      ],
+                      "online": true,
+                      "age": 27,
+                      "gender": "女生",
+                      "role": "陪伴师",
+                      "city": "湖南",
+                      "tone": "少女音",
+                      "skills": [
+                        "私密树洞",
+                        "睡前晚安"
+                      ],
+                      "verified": true,
+                      "newcomer": true,
+                      "nearby": false,
+                      "coinsPerMinute": 59,
+                      "voiceUrl": "asset:assets/audio/2.wav"
+                    },
+                    {
+                      "id": "u5",
+                      "name": "青禾",
+                      "avatar": 5,
+                      "bio": "戴上耳机，陪你听听雨声。",
+                      "tags": [
+                        "轻声",
+                        "听歌"
+                      ],
+                      "online": true,
+                      "age": 36,
+                      "gender": "男生",
+                      "role": "陪伴师",
+                      "city": "江苏",
+                      "tone": "少妈音",
+                      "skills": [
+                        "全能点唱"
+                      ],
+                      "verified": false,
+                      "newcomer": false,
+                      "nearby": true,
+                      "coinsPerMinute": 52,
+                      "voiceUrl": "asset:assets/audio/5.wav"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ARGUMENT",
+                  "message": "请检查填写内容"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/profiles/{id}": {
+      "get": {
+        "operationId": "getProfile",
+        "summary": "查看用户主页",
+        "tags": [
+          "profiles"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "u2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                },
+                "example": {
+                  "id": "u2",
+                  "name": "南音",
+                  "avatar": 2,
+                  "bio": "来听歌吧，分享一下你的歌单。",
+                  "tags": [
+                    "治愈",
+                    "听歌"
+                  ],
+                  "online": true,
+                  "age": 27,
+                  "gender": "女生",
+                  "role": "陪伴师",
+                  "city": "湖南",
+                  "tone": "少女音",
+                  "skills": [
+                    "私密树洞",
+                    "睡前晚安"
+                  ],
+                  "verified": true,
+                  "newcomer": true,
+                  "nearby": false,
+                  "coinsPerMinute": 59,
+                  "voiceUrl": "asset:assets/audio/2.wav"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ARGUMENT",
+                  "message": "请检查填写内容"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "内容不存在或已失效"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rooms": {
+      "get": {
+        "operationId": "listRooms",
+        "summary": "房间大厅",
+        "tags": [
+          "rooms"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rooms"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "room1",
+                      "title": "云朵电台",
+                      "avatar": 1,
+                      "category": "一起聊天",
+                      "popularity": 63000,
+                      "participants": 19,
+                      "playing": false,
+                      "friends": false,
+                      "favorite": false,
+                      "owned": false
+                    },
+                    {
+                      "id": "room2",
+                      "title": "王者荣耀",
+                      "avatar": 2,
+                      "category": "一起玩游戏",
+                      "popularity": 5000,
+                      "participants": 11,
+                      "playing": false,
+                      "friends": false,
+                      "favorite": true,
+                      "owned": false
+                    },
+                    {
+                      "id": "room3",
+                      "title": "今夜开黑",
+                      "avatar": 3,
+                      "category": "方块大师",
+                      "popularity": 0,
+                      "participants": 9,
+                      "playing": true,
+                      "friends": false,
+                      "favorite": false,
+                      "owned": false
+                    },
+                    {
+                      "id": "room4",
+                      "title": "一起打球吧",
+                      "avatar": 4,
+                      "category": "桌球",
+                      "popularity": 1000,
+                      "participants": 8,
+                      "playing": true,
+                      "friends": false,
+                      "favorite": false,
+                      "owned": false
+                    },
+                    {
+                      "id": "room5",
+                      "title": "晚风点歌台",
+                      "avatar": 5,
+                      "category": "一起K歌",
+                      "popularity": 129000,
+                      "participants": 7,
+                      "playing": false,
+                      "friends": true,
+                      "favorite": false,
+                      "owned": false
+                    },
+                    {
+                      "id": "room6",
+                      "title": "水果派对",
+                      "avatar": 6,
+                      "category": "合成大西瓜",
+                      "popularity": 3000,
+                      "participants": 7,
+                      "playing": true,
+                      "friends": false,
+                      "favorite": false,
+                      "owned": false
+                    },
+                    {
+                      "id": "room7",
+                      "title": "树洞茶话会",
+                      "avatar": 1,
+                      "category": "一起聊天",
+                      "popularity": 500,
+                      "participants": 6,
+                      "playing": false,
+                      "friends": false,
+                      "favorite": false,
+                      "owned": false
+                    },
+                    {
+                      "id": "room8",
+                      "title": "听海",
+                      "avatar": 2,
+                      "category": "一起K歌",
+                      "popularity": 1600,
+                      "participants": 5,
+                      "playing": false,
+                      "friends": false,
+                      "favorite": false,
+                      "owned": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/moments": {
+      "get": {
+        "operationId": "listMoments",
+        "summary": "动态广场",
+        "tags": [
+          "moments"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Moments"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "p0",
+                      "author": {
+                        "id": "u1",
+                        "name": "小满",
+                        "avatar": 1,
+                        "bio": "你好呀，今晚想聊点什么？",
+                        "tags": [
+                          "温柔",
+                          "聊天"
+                        ],
+                        "online": true,
+                        "age": 28,
+                        "gender": "女生",
+                        "role": "陪伴师",
+                        "city": "",
+                        "tone": "少御音",
+                        "skills": [],
+                        "verified": true,
+                        "newcomer": false,
+                        "nearby": false,
+                        "coinsPerMinute": 60,
+                        "voiceUrl": "asset:assets/audio/1.wav"
+                      },
+                      "text": "你好呀，今晚想聊点什么？",
+                      "createdAt": "2026-01-01T12:00:00Z"
+                    },
+                    {
+                      "id": "p1",
+                      "author": {
+                        "id": "u2",
+                        "name": "南音",
+                        "avatar": 2,
+                        "bio": "来听歌吧，分享一下你的歌单。",
+                        "tags": [
+                          "治愈",
+                          "听歌"
+                        ],
+                        "online": true,
+                        "age": 27,
+                        "gender": "女生",
+                        "role": "陪伴师",
+                        "city": "湖南",
+                        "tone": "少女音",
+                        "skills": [
+                          "私密树洞",
+                          "睡前晚安"
+                        ],
+                        "verified": true,
+                        "newcomer": true,
+                        "nearby": false,
+                        "coinsPerMinute": 59,
+                        "voiceUrl": "asset:assets/audio/2.wav"
+                      },
+                      "text": "来听歌吧，分享一下你的歌单。",
+                      "createdAt": "2026-01-01T12:00:00Z"
+                    },
+                    {
+                      "id": "p2",
+                      "author": {
+                        "id": "u3",
+                        "name": "晚星",
+                        "avatar": 3,
+                        "bio": "还没睡吗？一起聊聊天吧。",
+                        "tags": [
+                          "知性",
+                          "聊天"
+                        ],
+                        "online": true,
+                        "age": 32,
+                        "gender": "女生",
+                        "role": "陪伴师",
+                        "city": "四川",
+                        "tone": "御姐音",
+                        "skills": [
+                          "王者荣耀",
+                          "情感疗愈"
+                        ],
+                        "verified": true,
+                        "newcomer": false,
+                        "nearby": true,
+                        "coinsPerMinute": 30,
+                        "voiceUrl": "asset:assets/audio/3.wav"
+                      },
+                      "text": "还没睡吗？一起聊聊天吧。",
+                      "createdAt": "2026-01-01T12:00:00Z"
+                    },
+                    {
+                      "id": "p4",
+                      "author": {
+                        "id": "u5",
+                        "name": "青禾",
+                        "avatar": 5,
+                        "bio": "戴上耳机，陪你听听雨声。",
+                        "tags": [
+                          "轻声",
+                          "听歌"
+                        ],
+                        "online": true,
+                        "age": 36,
+                        "gender": "男生",
+                        "role": "陪伴师",
+                        "city": "江苏",
+                        "tone": "少妈音",
+                        "skills": [
+                          "全能点唱"
+                        ],
+                        "verified": false,
+                        "newcomer": false,
+                        "nearby": true,
+                        "coinsPerMinute": 52,
+                        "voiceUrl": "asset:assets/audio/5.wav"
+                      },
+                      "text": "戴上耳机，陪你听听雨声。",
+                      "createdAt": "2026-01-01T12:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{id}/messages": {
+      "post": {
+        "operationId": "sendMessage",
+        "summary": "发送私聊文字",
+        "tags": [
+          "conversations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "u2"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMessage"
+              },
+              "example": {
+                "text": "一起听歌吗？"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                },
+                "example": {
+                  "id": "m1",
+                  "senderId": "u7",
+                  "text": "一起听歌吗？",
+                  "sentAt": "2026-01-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ARGUMENT",
+                  "message": "请检查填写内容"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "内容不存在或已失效"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listMessages",
+        "summary": "按时间正序查看消息",
+        "tags": [
+          "conversations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "u2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Messages"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "m1",
+                      "senderId": "u7",
+                      "text": "一起听歌吗？",
+                      "sentAt": "2026-01-01T12:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ARGUMENT",
+                  "message": "请检查填写内容"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "内容不存在或已失效"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations": {
+      "get": {
+        "operationId": "listConversations",
+        "summary": "按最新消息倒序查看会话",
+        "tags": [
+          "conversations"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversations"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "peer": {
+                        "id": "u2",
+                        "name": "南音",
+                        "avatar": 2,
+                        "bio": "来听歌吧，分享一下你的歌单。",
+                        "tags": [
+                          "治愈",
+                          "听歌"
+                        ],
+                        "online": true,
+                        "age": 27,
+                        "gender": "女生",
+                        "role": "陪伴师",
+                        "city": "湖南",
+                        "tone": "少女音",
+                        "skills": [
+                          "私密树洞",
+                          "睡前晚安"
+                        ],
+                        "verified": true,
+                        "newcomer": true,
+                        "nearby": false,
+                        "coinsPerMinute": 59,
+                        "voiceUrl": "asset:assets/audio/2.wav"
+                      },
+                      "lastMessage": {
+                        "id": "m1",
+                        "senderId": "u7",
+                        "text": "一起听歌吗？",
+                        "sentAt": "2026-01-01T12:00:00Z"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/matches": {
+      "post": {
+        "operationId": "publishMatch",
+        "summary": "发布陪伴需求",
+        "tags": [
+          "matches"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMatch"
+              },
+              "example": {
+                "type": "听歌",
+                "requirement": "一起分享歌单"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Match"
+                },
+                "example": {
+                  "id": "r2",
+                  "status": "waiting",
+                  "candidates": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ARGUMENT",
+                  "message": "请检查填写内容"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/matches/{id}": {
+      "get": {
+        "operationId": "getMatch",
+        "summary": "查询匹配状态与候选人",
+        "tags": [
+          "matches"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "r2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Match"
+                },
+                "example": {
+                  "id": "r2",
+                  "status": "ready",
+                  "candidates": [
+                    {
+                      "id": "u2",
+                      "name": "南音",
+                      "avatar": 2,
+                      "bio": "来听歌吧，分享一下你的歌单。",
+                      "tags": [
+                        "治愈",
+                        "听歌"
+                      ],
+                      "online": true,
+                      "age": 27,
+                      "gender": "女生",
+                      "role": "陪伴师",
+                      "city": "湖南",
+                      "tone": "少女音",
+                      "skills": [
+                        "私密树洞",
+                        "睡前晚安"
+                      ],
+                      "verified": true,
+                      "newcomer": true,
+                      "nearby": false,
+                      "coinsPerMinute": 59,
+                      "voiceUrl": "asset:assets/audio/2.wav"
+                    },
+                    {
+                      "id": "u5",
+                      "name": "青禾",
+                      "avatar": 5,
+                      "bio": "戴上耳机，陪你听听雨声。",
+                      "tags": [
+                        "轻声",
+                        "听歌"
+                      ],
+                      "online": true,
+                      "age": 36,
+                      "gender": "男生",
+                      "role": "陪伴师",
+                      "city": "江苏",
+                      "tone": "少妈音",
+                      "skills": [
+                        "全能点唱"
+                      ],
+                      "verified": false,
+                      "newcomer": false,
+                      "nearby": true,
+                      "coinsPerMinute": 52,
+                      "voiceUrl": "asset:assets/audio/5.wav"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ARGUMENT",
+                  "message": "请检查填写内容"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "内容不存在或已失效"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelMatch",
+        "summary": "取消匹配",
+        "tags": [
+          "matches"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "r3"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或验证码无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ARGUMENT",
+                  "message": "请检查填写内容"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "内容不存在或已失效"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/session": {
+      "delete": {
+        "operationId": "logout",
+        "summary": "退出当前会话",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "请重新登录"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "其他业务或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "服务暂时不可用"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "SmsRequest": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^1[0-9]{10}$"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "SmsResult": {
+        "type": "object",
+        "properties": {
+          "retryAfterSeconds": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "retryAfterSeconds"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^1[0-9]{10}$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessToken"
+        ]
+      },
+      "Ok": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "本版头像插画编号"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "coinsPerMinute": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "每分钟参考金币数，本版不扣费"
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "女生",
+              "男生"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "消费用户",
+              "陪伴师"
+            ]
+          },
+          "city": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "newcomer": {
+            "type": "boolean"
+          },
+          "nearby": {
+            "type": "boolean"
+          },
+          "voiceUrl": {
+            "type": "string",
+            "description": "线上使用 HTTPS 音频地址，无录音传空串。asset: 仅用于 Mock"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "avatar",
+          "bio",
+          "tags",
+          "online",
+          "coinsPerMinute",
+          "age",
+          "gender",
+          "role",
+          "city",
+          "tone",
+          "skills",
+          "verified",
+          "newcomer",
+          "nearby",
+          "voiceUrl"
+        ]
+      },
+      "Profiles": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Profile"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Room": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string"
+          },
+          "popularity": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "participants": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "playing": {
+            "type": "boolean"
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "friends": {
+            "type": "boolean"
+          },
+          "owned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "avatar",
+          "category",
+          "popularity",
+          "participants",
+          "playing",
+          "favorite",
+          "friends",
+          "owned"
+        ]
+      },
+      "Rooms": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Room"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Moment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "text": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "text",
+          "createdAt"
+        ]
+      },
+      "Moments": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Moment"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "NewMessage": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "senderId": {
+            "type": "string"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "senderId",
+          "sentAt"
+        ]
+      },
+      "Messages": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Conversation": {
+        "type": "object",
+        "properties": {
+          "peer": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "lastMessage": {
+            "$ref": "#/components/schemas/Message"
+          }
+        },
+        "required": [
+          "peer",
+          "lastMessage"
+        ]
+      },
+      "Conversations": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Conversation"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "NewMatch": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "聊天",
+              "听歌"
+            ]
+          },
+          "requirement": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "type",
+          "requirement"
+        ]
+      },
+      "Match": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "ready",
+              "cancelled"
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Profile"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "candidates"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    }
+  }
+}
