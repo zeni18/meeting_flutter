@@ -1,0 +1,326 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" role="img" aria-labelledby="title desc">
+<title id="title">花选 · 核心关系</title>
+<desc id="desc">用户资料连接关注、动态、房间、私聊和匹配。双短线表示恰好一条，圆圈与短线表示零或一条，圆圈与三叉表示零到多条。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif} .link:hover path,.link:hover circle{stroke:#97caff;stroke-width:3}.link:hover text{fill:#97caff}</style>
+<rect width="1800" height="1250" fill="#292929"/>
+<style>.entity:is(:hover,:focus) rect{stroke:#badaff;stroke-width:4}svg:has(#accounts:is(:hover,:focus)) .link:not(.rel-accounts){opacity:.18}svg:has(#accounts:is(:hover,:focus)) .rel-accounts path{stroke:#92c2ff;stroke-width:2.6}svg:has(#accounts:is(:hover,:focus)) .rel-accounts text{fill:#badaff}
+svg:has(#auth_sessions:is(:hover,:focus)) .link:not(.rel-auth_sessions){opacity:.18}svg:has(#auth_sessions:is(:hover,:focus)) .rel-auth_sessions path{stroke:#92c2ff;stroke-width:2.6}svg:has(#auth_sessions:is(:hover,:focus)) .rel-auth_sessions text{fill:#badaff}
+svg:has(#sms_challenges:is(:hover,:focus)) .link:not(.rel-sms_challenges){opacity:.18}svg:has(#sms_challenges:is(:hover,:focus)) .rel-sms_challenges path{stroke:#92c2ff;stroke-width:2.6}svg:has(#sms_challenges:is(:hover,:focus)) .rel-sms_challenges text{fill:#badaff}
+svg:has(#profiles:is(:hover,:focus)) .link:not(.rel-profiles){opacity:.18}svg:has(#profiles:is(:hover,:focus)) .rel-profiles path{stroke:#92c2ff;stroke-width:2.6}svg:has(#profiles:is(:hover,:focus)) .rel-profiles text{fill:#badaff}
+svg:has(#follows:is(:hover,:focus)) .link:not(.rel-follows){opacity:.18}svg:has(#follows:is(:hover,:focus)) .rel-follows path{stroke:#92c2ff;stroke-width:2.6}svg:has(#follows:is(:hover,:focus)) .rel-follows text{fill:#badaff}
+svg:has(#profile_labels:is(:hover,:focus)) .link:not(.rel-profile_labels){opacity:.18}svg:has(#profile_labels:is(:hover,:focus)) .rel-profile_labels path{stroke:#92c2ff;stroke-width:2.6}svg:has(#profile_labels:is(:hover,:focus)) .rel-profile_labels text{fill:#badaff}
+svg:has(#moments:is(:hover,:focus)) .link:not(.rel-moments){opacity:.18}svg:has(#moments:is(:hover,:focus)) .rel-moments path{stroke:#92c2ff;stroke-width:2.6}svg:has(#moments:is(:hover,:focus)) .rel-moments text{fill:#badaff}
+svg:has(#rooms:is(:hover,:focus)) .link:not(.rel-rooms){opacity:.18}svg:has(#rooms:is(:hover,:focus)) .rel-rooms path{stroke:#92c2ff;stroke-width:2.6}svg:has(#rooms:is(:hover,:focus)) .rel-rooms text{fill:#badaff}
+svg:has(#room_presence:is(:hover,:focus)) .link:not(.rel-room_presence){opacity:.18}svg:has(#room_presence:is(:hover,:focus)) .rel-room_presence path{stroke:#92c2ff;stroke-width:2.6}svg:has(#room_presence:is(:hover,:focus)) .rel-room_presence text{fill:#badaff}
+svg:has(#room_favorites:is(:hover,:focus)) .link:not(.rel-room_favorites){opacity:.18}svg:has(#room_favorites:is(:hover,:focus)) .rel-room_favorites path{stroke:#92c2ff;stroke-width:2.6}svg:has(#room_favorites:is(:hover,:focus)) .rel-room_favorites text{fill:#badaff}
+svg:has(#conversations:is(:hover,:focus)) .link:not(.rel-conversations){opacity:.18}svg:has(#conversations:is(:hover,:focus)) .rel-conversations path{stroke:#92c2ff;stroke-width:2.6}svg:has(#conversations:is(:hover,:focus)) .rel-conversations text{fill:#badaff}
+svg:has(#messages:is(:hover,:focus)) .link:not(.rel-messages){opacity:.18}svg:has(#messages:is(:hover,:focus)) .rel-messages path{stroke:#92c2ff;stroke-width:2.6}svg:has(#messages:is(:hover,:focus)) .rel-messages text{fill:#badaff}
+svg:has(#match_requests:is(:hover,:focus)) .link:not(.rel-match_requests){opacity:.18}svg:has(#match_requests:is(:hover,:focus)) .rel-match_requests path{stroke:#92c2ff;stroke-width:2.6}svg:has(#match_requests:is(:hover,:focus)) .rel-match_requests text{fill:#badaff}
+svg:has(#match_candidates:is(:hover,:focus)) .link:not(.rel-match_candidates){opacity:.18}svg:has(#match_candidates:is(:hover,:focus)) .rel-match_candidates path{stroke:#92c2ff;stroke-width:2.6}svg:has(#match_candidates:is(:hover,:focus)) .rel-match_candidates text{fill:#badaff}</style>
+<text x="58" y="68" font-size="36" font-weight="700" text-anchor="start" fill="#f5f3ef">花选 · 核心关系</text>
+<text x="59" y="106" font-size="19" font-weight="400" text-anchor="start" fill="#c4c6ca">14 张表    /    17 条外键关系</text>
+<path d="M760 75 h72" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(760 75) rotate(0)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="844" y="82" font-size="20" font-weight="400" text-anchor="start" fill="#f5f3ef">恰好一条</text>
+<path d="M1011 75 h72" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(1011 75) rotate(0)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<text x="1095" y="82" font-size="20" font-weight="400" text-anchor="start" fill="#f5f3ef">零或一条</text>
+<path d="M1262 75 h72" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(1262 75) rotate(0)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<text x="1346" y="82" font-size="20" font-weight="400" text-anchor="start" fill="#f5f3ef">零到多条</text>
+<path d="M1513 75 h72" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(1513 75) rotate(0)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1597" y="82" font-size="20" font-weight="400" text-anchor="start" fill="#f5f3ef">一到多条</text>
+<path d="M59 132 H1741" stroke="#4c4c4e" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="link rel-accounts rel-auth_sessions"><title>auth_sessions.user_id → accounts.id</title>
+<path d="M760 224 L428 224" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(760 224) rotate(180)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(428 224) rotate(0)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="542" y="207" width="106" height="34" fill="#292929"/>
+<text x="595" y="232" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">建立会话</text>
+</g>
+<g class="link rel-accounts rel-profiles"><title>profiles.user_id → accounts.id</title>
+<path d="M900 278 L900 420" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(900 278) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(900 420) rotate(-90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="847" y="329" width="106" height="34" fill="#292929"/>
+<text x="900" y="354" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">建立资料</text>
+</g>
+<g class="link rel-profiles rel-profile_labels"><title>profile_labels.user_id → profiles.user_id</title>
+<path d="M718 445 L652 445 Q642 445 642 435 L642 407 Q642 397 632 397 L377 397" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(718 445) rotate(180)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(377 397) rotate(0)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="429" y="380" width="172" height="34" fill="#292929"/>
+<text x="515" y="405" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">添加标签或技能</text>
+</g>
+<g class="link rel-profiles rel-follows"><title>follows.follower_id → profiles.user_id</title>
+<path d="M1082 448 L1423 448" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(1082 448) rotate(0)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1423 448) rotate(180)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="1200" y="431" width="106" height="34" fill="#292929"/>
+<text x="1253" y="456" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">发起关注</text>
+</g>
+<g class="link rel-profiles rel-follows"><title>follows.target_id → profiles.user_id</title>
+<path d="M1082 500 L1423 500" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(1082 500) rotate(0)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1423 500) rotate(180)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="1211" y="483" width="84" height="34" fill="#292929"/>
+<text x="1253" y="508" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">被关注</text>
+</g>
+<g class="link rel-profiles rel-rooms"><title>rooms.owner_id → profiles.user_id</title>
+<path d="M804 528 L804 655 Q804 665 794 665 L457 665 Q447 665 447 675 L447 774" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(804 528) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(447 774) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="394" y="694" width="106" height="34" fill="#292929"/>
+<text x="447" y="719" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">创建房间</text>
+</g>
+<g class="link rel-rooms rel-room_favorites"><title>room_favorites.room_id → rooms.id</title>
+<path d="M391 882 L391 920 Q391 930 381 930 L282 930 Q272 930 272 940 L272 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(391 882) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(272 1058) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="230" y="967" width="84" height="34" fill="#292929"/>
+<text x="272" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">被收藏</text>
+</g>
+<g class="link rel-profiles rel-room_favorites"><title>room_favorites.user_id → profiles.user_id</title>
+<path d="M756 528 L756 626 Q756 636 746 636 L163 636 Q153 636 153 646 L153 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(756 528) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(153 1058) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="100" y="967" width="106" height="34" fill="#292929"/>
+<text x="153" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">收藏房间</text>
+</g>
+<g class="link rel-rooms rel-room_presence"><title>room_presence.room_id → rooms.id</title>
+<path d="M503 882 L503 920 Q503 930 513 930 L612 930 Q622 930 622 940 L622 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(503 882) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(622 1058) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="569" y="967" width="106" height="34" fill="#292929"/>
+<text x="622" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">容纳成员</text>
+</g>
+<g class="link rel-profiles rel-room_presence"><title>room_presence.user_id → profiles.user_id</title>
+<path d="M852 528 L852 696 Q852 706 842 706 L759 706 Q749 706 749 716 L749 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(852 528) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(749 1058) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="696" y="967" width="106" height="34" fill="#292929"/>
+<text x="749" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">进入房间</text>
+</g>
+<g class="link rel-profiles rel-moments"><title>moments.author_id → profiles.user_id</title>
+<path d="M718 504 L652 504 Q642 504 642 514 L642 544 Q642 554 632 554 L377 554" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(718 504) rotate(180)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(377 554) rotate(0)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="466" y="537" width="106" height="34" fill="#292929"/>
+<text x="519" y="562" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">发布动态</text>
+</g>
+<g class="link rel-profiles rel-conversations"><title>conversations.member_a → profiles.user_id</title>
+<path d="M900 528 L900 663 Q900 673 910 673 L973 673 Q983 673 983 683 L983 774" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(900 528) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(983 774) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="940" y="693" width="86" height="34" fill="#292929"/>
+<text x="983" y="718" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">成员 A</text>
+</g>
+<g class="link rel-profiles rel-conversations"><title>conversations.member_b → profiles.user_id</title>
+<path d="M948 528 L948 632 Q948 642 958 642 L1107 642 Q1117 642 1117 652 L1117 774" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(948 528) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1117 774) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="1074" y="693" width="86" height="34" fill="#292929"/>
+<text x="1117" y="718" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">成员 B</text>
+</g>
+<g class="link rel-conversations rel-messages"><title>messages.member_a,member_b → conversations.member_a, member_b</title>
+<path d="M1050 882 L1050 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(1050 882) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1050 1058) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="997" y="957" width="106" height="34" fill="#292929"/>
+<text x="1050" y="982" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">包含消息</text>
+</g>
+<g class="link rel-profiles rel-match_requests"><title>match_requests.requester_id → profiles.user_id</title>
+<path d="M996 528 L996 601 Q996 611 1006 611 L1400 611 Q1410 611 1410 621 L1410 774" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(996 528) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1410 774) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="1357" y="693" width="106" height="34" fill="#292929"/>
+<text x="1410" y="718" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">发起匹配</text>
+</g>
+<g class="link rel-profiles rel-match_candidates"><title>match_candidates.candidate_id → profiles.user_id</title>
+<path d="M1044 528 L1044 570 Q1044 580 1054 580 L1640 580 Q1650 580 1650 590 L1650 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(1044 528) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1650 1058) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="1586" y="967" width="128" height="34" fill="#292929"/>
+<text x="1650" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">作为候选人</text>
+</g>
+<g class="link rel-match_requests rel-match_candidates"><title>match_candidates.request_id,requester_id → match_requests.id, requester_id</title>
+<path d="M1410 882 L1410 917 Q1410 927 1420 927 L1440 927 Q1450 927 1450 937 L1450 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(1410 882) rotate(90)">
+<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1450 1058) rotate(-90)">
+<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
+</g>
+<rect x="1397" y="967" width="106" height="34" fill="#292929"/>
+<text x="1450" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">列出候选</text>
+</g>
+<g id="auth_sessions" class="entity" tabindex="0" aria-label="auth_sessions 登录会话"><rect x="128" y="170" width="300" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="152" y="219" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">auth_sessions</text>
+<text x="152" y="252" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">登录会话</text>
+</g>
+<g id="accounts" class="entity" tabindex="0" aria-label="accounts 用户账号"><rect x="760" y="170" width="280" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="784" y="219" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">accounts</text>
+<text x="784" y="252" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">用户账号</text>
+</g>
+<g id="sms_challenges" class="entity" tabindex="0" aria-label="sms_challenges 短信验证码"><rect x="1368" y="170" width="308" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="1392" y="219" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">sms_challenges</text>
+<text x="1392" y="252" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">短信验证码</text>
+</g>
+<g id="profile_labels" class="entity" tabindex="0" aria-label="profile_labels 用户标签与技能"><rect x="63" y="343" width="314" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="87" y="392" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">profile_labels</text>
+<text x="87" y="425" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">用户标签与技能</text>
+</g>
+<g id="moments" class="entity" tabindex="0" aria-label="moments 广场动态"><rect x="63" y="500" width="314" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="87" y="549" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">moments</text>
+<text x="87" y="582" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">广场动态</text>
+</g>
+<g id="profiles" class="entity" tabindex="0" aria-label="profiles 用户资料"><rect x="718" y="420" width="364" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="742" y="469" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">profiles</text>
+<text x="742" y="502" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">用户资料</text>
+</g>
+<g id="follows" class="entity" tabindex="0" aria-label="follows 用户关注关系"><rect x="1423" y="420" width="314" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="1447" y="469" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">follows</text>
+<text x="1447" y="502" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">用户关注关系</text>
+</g>
+<g id="rooms" class="entity" tabindex="0" aria-label="rooms 语音房间"><rect x="305" y="774" width="284" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="329" y="823" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">rooms</text>
+<text x="329" y="856" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">语音房间</text>
+</g>
+<g id="conversations" class="entity" tabindex="0" aria-label="conversations 双人私聊会话"><rect x="904" y="774" width="292" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="928" y="823" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">conversations</text>
+<text x="928" y="856" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">双人私聊会话</text>
+</g>
+<g id="match_requests" class="entity" tabindex="0" aria-label="match_requests 陪伴匹配任务"><rect x="1264" y="774" width="292" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="1288" y="823" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">match_requests</text>
+<text x="1288" y="856" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">陪伴匹配任务</text>
+</g>
+<g id="room_favorites" class="entity" tabindex="0" aria-label="room_favorites 房间收藏"><rect x="59" y="1058" width="306" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="83" y="1107" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">room_favorites</text>
+<text x="83" y="1140" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">房间收藏</text>
+</g>
+<g id="room_presence" class="entity" tabindex="0" aria-label="room_presence 房间在线成员"><rect x="533" y="1058" width="306" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="557" y="1107" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">room_presence</text>
+<text x="557" y="1140" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">房间在线成员</text>
+</g>
+<g id="messages" class="entity" tabindex="0" aria-label="messages 私聊消息"><rect x="904" y="1058" width="292" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="928" y="1107" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">messages</text>
+<text x="928" y="1140" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">私聊消息</text>
+</g>
+<g id="match_candidates" class="entity" tabindex="0" aria-label="match_candidates 匹配候选人"><rect x="1377" y="1058" width="346" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
+<text x="1401" y="1107" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">match_candidates</text>
+<text x="1401" y="1140" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">匹配候选人</text>
+</g>
+<text x="1522" y="311" font-size="18" font-weight="400" text-anchor="middle" fill="#c4c6ca">注册前即可验证，无账号外键</text>
+<text x="900" y="1223" font-size="19" font-weight="400" text-anchor="middle" fill="#c4c6ca">从一张表沿连线看向另一张表。靠近目标表的符号表示一条来源记录能关联多少条目标记录。</text>
+</svg>

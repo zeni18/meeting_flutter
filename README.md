@@ -17,6 +17,8 @@ Android 设备可以用 `flutter devices` 确认设备后执行 `flutter run -d 
 
 ## 服务端联调
 
+- [服务端设计、接口与数据表映射](docs/backend/README.md)
+- [核心关系总图](#核心关系) · [字段级 ER 图](docs/backend/README.md#字段级-er-图) · [PostgreSQL 建表脚本](docs/backend/schema.sql)
 - [服务端实现说明和验收项](docs/server-api.md)
 - [OpenAPI 3.0.3 定义和 JSON 示例](docs/openapi.json)
 
@@ -25,6 +27,50 @@ Android 设备可以用 `flutter devices` 确认设备后执行 `flutter run -d 
 ```sh
 flutter run -d chrome --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=https://api.example.com
 ```
+
+## 核心关系
+
+每个方框列出英文表名和中文表注释。读一条记录能关联多少条目标记录时，看连线靠近目标表的一端。双短线表示恰好一条，圆圈加短线表示零或一条，圆圈加三叉表示零到多条。
+
+<!-- er:overview -->
+
+```mermaid
+erDiagram
+    accounts["accounts<br/>用户账号"]
+    auth_sessions["auth_sessions<br/>登录会话"]
+    sms_challenges["sms_challenges<br/>短信验证码"]
+    profiles["profiles<br/>用户资料"]
+    follows["follows<br/>用户关注关系"]
+    profile_labels["profile_labels<br/>用户标签与技能"]
+    moments["moments<br/>广场动态"]
+    rooms["rooms<br/>语音房间"]
+    room_presence["room_presence<br/>房间在线成员"]
+    room_favorites["room_favorites<br/>房间收藏"]
+    conversations["conversations<br/>双人私聊会话"]
+    messages["messages<br/>私聊消息"]
+    match_requests["match_requests<br/>陪伴匹配任务"]
+    match_candidates["match_candidates<br/>匹配候选人"]
+
+    accounts ||--o{ auth_sessions : "建立会话"
+    accounts ||--o| profiles : "建立资料"
+    profiles ||--o{ profile_labels : "添加标签或技能"
+    profiles ||--o{ follows : "发起关注"
+    profiles ||--o{ follows : "被关注"
+    profiles ||--o{ rooms : "创建房间"
+    rooms ||--o{ room_favorites : "被收藏"
+    profiles ||--o{ room_favorites : "收藏房间"
+    rooms ||--o{ room_presence : "容纳成员"
+    profiles ||--o{ room_presence : "进入房间"
+    profiles ||--o{ moments : "发布动态"
+    profiles ||--o{ conversations : "成员 A"
+    profiles ||--o{ conversations : "成员 B"
+    conversations ||--o{ messages : "包含消息"
+    profiles ||--o{ match_requests : "发起匹配"
+    profiles ||--o{ match_candidates : "作为候选人"
+    match_requests ||--o{ match_candidates : "列出候选"
+```
+
+<!-- /er:overview -->
 
 ## 代码和数据
 

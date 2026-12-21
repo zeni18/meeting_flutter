@@ -20,6 +20,33 @@ Json schema(String name) => {r'$ref': '#/components/schemas/$name'};
 Json array(Json item) => {'type': 'array', 'items': item};
 Json page(String name) => object({'items': array(schema(name))});
 final phone = {...text, 'pattern': r'^1[0-9]{10}$'};
+// Keys are the public operationIds. SQL names resolve to PREPARE in docs/backend/queries.sql.
+const bindings = {
+  'sendSms': ('同一手机号在冷却期内重复请求返回 429。仅返回重发等待秒数。', ['send_sms']),
+  'login': (
+    '一次性校验短信码并签发新会话。成功后客户端调用 getMe。',
+    ['lock_sms', 'verify_sms', 'login'],
+  ),
+  'logout': ('仅撤销本次 Bearer 会话。', ['logout']),
+  'getMe': ('根据当前会话取本人的完整资料。', ['get_profile']),
+  'findProfiles': ('排除本人，按昵称、ID、标签忽略大小写匹配子串。六组筛选由客户端处理。', ['find_profiles']),
+  'getProfile': ('按公开用户 ID 获取资料。', ['get_profile']),
+  'listRooms': ('按推荐顺序返回未关闭房间。收藏、好友在玩与房主标志相对于当前用户。', ['list_rooms']),
+  'listMoments': ('已发布动态按创建时间倒序，附带作者资料。', ['list_moments']),
+  'listConversations': ('按最后一条消息倒序返回双方有消息的会话。', ['list_conversations']),
+  'listMessages': ('按发送时间升序返回本人和对方的消息。无历史返回空数组。', ['list_messages']),
+  'sendMessage': (
+    '去除首尾空白后发送文字。首条消息和创建会话在同一事务完成。',
+    ['ensure_thread', 'send_message'],
+  ),
+  'publishMatch': ('创建等待中的匹配任务。服务端负责候选计算和超时。', ['publish_match']),
+  'getMatch': ('仅任务所有者可读取。查询不改变状态，ready 时可能无人匹配。', ['get_match']),
+  'cancelMatch': (
+    '仅任务所有者可取消，重复取消成功。已取消任务不能变回 ready。',
+    ['cancel_match', 'clear_candidates'],
+  ),
+};
+final publicId = {...text, 'pattern': r'^[A-Za-z0-9_-]{1,64}$'};
 final models = {
   'SmsRequest': object({'phone': phone}),
   'SmsResult': object({
@@ -32,14 +59,19 @@ final models = {
   'Session': object({'accessToken': text}),
   'Ok': object({'ok': boolean}),
   'Profile': object({
-    'id': text,
-    'name': text,
-    'avatar': {...number, 'description': '本版头像插画编号'},
-    'bio': text,
-    'tags': array(text),
+    'id': publicId,
+    'name': {...text, 'minLength': 1, 'maxLength': 48},
+    'avatar': {
+      ...number,
+      'minimum': 1,
+      'maximum': 7,
+      'description': '本版头像插画编号',
+    },
+    'bio': {...text, 'maxLength': 500},
+    'tags': array({...text, 'maxLength': 40}),
     'online': boolean,
     'coinsPerMinute': {...number, 'description': '每分钟参考金币数，本版不扣费'},
-    'age': number,
+    'age': {...number, 'maximum': 150},
     'gender': {
       ...text,
       'enum': ['女生', '男生'],
@@ -48,9 +80,9 @@ final models = {
       ...text,
       'enum': ['消费用户', '陪伴师'],
     },
-    'city': text,
-    'tone': text,
-    'skills': array(text),
+    'city': {...text, 'maxLength': 64},
+    'tone': {...text, 'maxLength': 32},
+    'skills': array({...text, 'maxLength': 40}),
     'verified': boolean,
     'newcomer': boolean,
     'nearby': boolean,
@@ -61,10 +93,10 @@ final models = {
   }),
   'Profiles': page('Profile'),
   'Room': object({
-    'id': text,
-    'title': text,
-    'avatar': number,
-    'category': text,
+    'id': publicId,
+    'title': {...text, 'minLength': 1, 'maxLength': 80},
+    'avatar': {...number, 'minimum': 1, 'maximum': 7},
+    'category': {...text, 'maxLength': 40},
     'popularity': number,
     'participants': number,
     'playing': boolean,
@@ -74,7 +106,7 @@ final models = {
   }),
   'Rooms': page('Room'),
   'Moment': object({
-    'id': text,
+    'id': publicId,
     'author': schema('Profile'),
     'text': text,
     'createdAt': date,
@@ -84,9 +116,9 @@ final models = {
     'text': {...text, 'minLength': 1, 'maxLength': 500},
   }),
   'Message': object({
-    'id': text,
+    'id': publicId,
     'text': text,
-    'senderId': text,
+    'senderId': publicId,
     'sentAt': date,
   }),
   'Messages': page('Message'),
@@ -103,7 +135,7 @@ final models = {
     'requirement': {...text, 'maxLength': 100},
   }),
   'Match': object({
-    'id': text,
+    'id': publicId,
     'status': {
       ...text,
       'enum': ['waiting', 'ready', 'cancelled'],
@@ -149,7 +181,8 @@ Future<Json> buildContract() async {
         'name': 'id',
         'in': 'path',
         'required': true,
-        'schema': text,
+        'schema': publicId,
+        'description': segments[1] == 'matches' ? '匹配任务 ID' : '对方用户 ID',
         'example': pathParam,
       });
     }
@@ -171,6 +204,8 @@ Future<Json> buildContract() async {
     (paths[route] ??= {})[r.method.toLowerCase()] = {
       'operationId': op,
       'summary': title,
+      'description': bindings[op]!.$1,
+      'x-sql-statements': bindings[op]!.$2,
       'tags': [segments[1]],
       if (public) 'security': <Json>[],
       if (params.isNotEmpty) 'parameters': params,
@@ -202,6 +237,14 @@ Future<Json> buildContract() async {
             'content': content('Error', {
               'code': 'NOT_FOUND',
               'message': '内容不存在或已失效',
+            }),
+          },
+        if (public)
+          '429': {
+            'description': '请求频率过高',
+            'content': content('Error', {
+              'code': 'RATE_LIMITED',
+              'message': '请稍后重试',
             }),
           },
         'default': {

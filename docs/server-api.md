@@ -4,11 +4,15 @@
 
 将 [openapi.json](openapi.json) 导入 Apifox、Postman 或 Swagger Editor，可查看 14 个操作、字段类型、必填项、示例和错误响应。示例中的服务器地址为占位值。文档生成器会调用客户端仓库层并记录 Dio 请求与响应，将时间统一为固定示例值。
 
+[接口与表映射](backend/README.md) · [核心关系](#核心关系) · [建表 SQL](backend/schema.sql) · [查询示例](backend/queries.sql) · [待评审接口](backend/extensions.md)
+
+OpenAPI 中的 `x-sql-statements` 对应查询文件中的预处理语句。客户端已使用的路由和返回结构保持不变。字段上限、频控、身份验证和数据库约束是自建服务端的建议规则。
+
 ## 传输约定
 
 - API 地址为 HTTPS 源站加下表路径，路径已含 `/v1`。请求体和响应体均为 UTF-8 JSON。成功统一返回 HTTP 200 和表中的对象，不加 data 或 code 外层。删除成功也要返回 JSON。
 - 仅获取短信和登录可匿名访问。其余请求携带 `Authorization: Bearer <accessToken>`。服务端根据凭证确定当前用户，限制会话、消息、匹配任务的访问范围。客户端不提交当前用户 ID。
-- ID 一律为不含斜杠的非空字符串。时间使用 ISO 8601 UTC，例如 `2026-01-01T12:00:00Z`。金币使用非负整数。所有响应字段都必填，空列表用 `[]`，缺省简介和语音用空字符串。列表统一为 `{"items":[]}`。
+- 公开 ID 为 1 到 64 位 ASCII 字母、数字、下划线或连字符。时间使用 ISO 8601 UTC，例如 `2026-01-01T12:00:00Z`。金币使用非负整数。所有响应字段都必填，空列表用 `[]`，缺省简介和语音用空字符串。列表统一为 `{"items":[]}`。
 - 首版无分页参数。推荐、动态、会话和私聊只消费一次返回的列表。联调先使用小数据集。大规模上线前需约定分页、消息补拉及去重。
 - Web 联调需允许实际前端源站的跨域请求、Authorization 和 Content-Type 头，以及 GET、POST、DELETE、OPTIONS 方法。音频 CDN 同样需要支持对应来源。
 
@@ -31,13 +35,57 @@
 | GET /v1/matches/{id} | 匹配任务 ID | Match | 等待中轮询，获得候选人 |
 | DELETE /v1/matches/{id} | 匹配任务 ID | {"ok":true} | 取消任务，重复取消成功 |
 
+## 核心关系
+
+每个方框列出英文表名和中文表注释。以房间收藏为例，每条收藏记录对应一名用户和一个房间。一个用户可以收藏多个房间，一个房间也可以被多名用户收藏。
+
+<!-- er:overview -->
+
+```mermaid
+erDiagram
+    accounts["accounts<br/>用户账号"]
+    auth_sessions["auth_sessions<br/>登录会话"]
+    sms_challenges["sms_challenges<br/>短信验证码"]
+    profiles["profiles<br/>用户资料"]
+    follows["follows<br/>用户关注关系"]
+    profile_labels["profile_labels<br/>用户标签与技能"]
+    moments["moments<br/>广场动态"]
+    rooms["rooms<br/>语音房间"]
+    room_presence["room_presence<br/>房间在线成员"]
+    room_favorites["room_favorites<br/>房间收藏"]
+    conversations["conversations<br/>双人私聊会话"]
+    messages["messages<br/>私聊消息"]
+    match_requests["match_requests<br/>陪伴匹配任务"]
+    match_candidates["match_candidates<br/>匹配候选人"]
+
+    accounts ||--o{ auth_sessions : "建立会话"
+    accounts ||--o| profiles : "建立资料"
+    profiles ||--o{ profile_labels : "添加标签或技能"
+    profiles ||--o{ follows : "发起关注"
+    profiles ||--o{ follows : "被关注"
+    profiles ||--o{ rooms : "创建房间"
+    rooms ||--o{ room_favorites : "被收藏"
+    profiles ||--o{ room_favorites : "收藏房间"
+    rooms ||--o{ room_presence : "容纳成员"
+    profiles ||--o{ room_presence : "进入房间"
+    profiles ||--o{ moments : "发布动态"
+    profiles ||--o{ conversations : "成员 A"
+    profiles ||--o{ conversations : "成员 B"
+    conversations ||--o{ messages : "包含消息"
+    profiles ||--o{ match_requests : "发起匹配"
+    profiles ||--o{ match_candidates : "作为候选人"
+    match_requests ||--o{ match_candidates : "列出候选"
+```
+
+<!-- /er:overview -->
+
 ## 开发顺序与联调规则
 
 ### 1. 登录和恢复
 
 手机号为以 1 开头的 11 位数字字符串，验证码为 6 位数字字符串。短信接口返回正整数秒数。演示模式只使用 13800000000 和 123456，点击获取后自动填入，不发送短信。真实服务需使用自己的短信供应商、频控、过期和一次性校验逻辑，不返回验证码，不接受演示凭证。
 
-客户端收到 token 后先拉取当前账号，成功后写入安全存储。重启时带令牌访问 /me。401 会清理当前令牌并返回登录，其他网络故障可重试。本版没有 refresh 接口。服务端需支持令牌过期及注销撤销。
+客户端收到 token 后先拉取当前账号，成功后写入安全存储。重启时带令牌访问 /me。401 会清理当前令牌并返回登录，其他网络故障可重试。本版没有 refresh 接口，示例查询假设已存在完成资料建档的账号。服务端需支持令牌过期及注销撤销。
 
 ### 2. 推荐、资料和动态
 

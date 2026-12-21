@@ -1,0 +1,127 @@
+erDiagram
+    direction TB
+    accounts["accounts · 用户账号"] {
+        public_id id PK
+        bytea phone_key UK
+        timestamptz created_at
+        timestamptz disabled_at
+    }
+    sms_challenges["sms_challenges · 短信验证码"] {
+        bytea phone_key PK
+        public_id challenge_id UK
+        bytea code_mac
+        smallint attempts
+        timestamptz issued_at
+        timestamptz resend_at
+        timestamptz expires_at
+        timestamptz consumed_at
+    }
+    auth_sessions["auth_sessions · 登录会话"] {
+        bytea token_digest PK
+        public_id user_id FK
+        timestamptz issued_at
+        timestamptz expires_at
+        timestamptz revoked_at
+    }
+    profiles["profiles · 用户资料"] {
+        public_id user_id PK, FK
+        varchar display_name
+        smallint avatar
+        varchar bio
+        text gender
+        text role
+        smallint age
+        varchar city
+        varchar tone
+        integer coins_per_minute
+        text voice_url
+        boolean verified
+        timestamptz last_seen_at
+        integer rank_score
+    }
+    profile_labels["profile_labels · 用户标签与技能"] {
+        public_id user_id PK, FK
+        text kind PK
+        varchar label PK
+        smallint position
+    }
+    follows["follows · 用户关注关系"] {
+        public_id follower_id PK, FK
+        public_id target_id PK, FK
+        timestamptz created_at
+    }
+    rooms["rooms · 语音房间"] {
+        public_id id PK
+        public_id owner_id FK
+        varchar title
+        varchar category
+        smallint avatar
+        integer popularity
+        boolean playing
+        integer rank_score
+        timestamptz closed_at
+    }
+    room_favorites["room_favorites · 房间收藏"] {
+        public_id room_id PK, FK
+        public_id user_id PK, FK
+        timestamptz created_at
+    }
+    room_presence["room_presence · 房间在线成员"] {
+        public_id room_id PK, FK
+        public_id user_id PK, FK
+        timestamptz valid_until
+    }
+    moments["moments · 广场动态"] {
+        public_id id PK
+        public_id author_id FK
+        text body
+        timestamptz created_at
+        timestamptz removed_at
+    }
+    conversations["conversations · 双人私聊会话"] {
+        public_id member_a PK, FK
+        public_id member_b PK, FK
+        timestamptz created_at
+    }
+    messages["messages · 私聊消息"] {
+        public_id id PK
+        public_id sender_id
+        public_id recipient_id
+        public_id member_a FK
+        public_id member_b FK
+        varchar body
+        timestamptz sent_at
+    }
+    match_requests["match_requests · 陪伴匹配任务"] {
+        public_id id PK
+        public_id requester_id FK
+        text kind
+        varchar requirement
+        text status
+        timestamptz created_at
+        timestamptz deadline_at
+        timestamptz finished_at
+    }
+    match_candidates["match_candidates · 匹配候选人"] {
+        public_id request_id PK, FK
+        public_id requester_id FK
+        public_id candidate_id PK, FK
+        smallint position
+    }
+    accounts ||--o{ auth_sessions : "建立会话"
+    accounts ||--o| profiles : "建立资料"
+    profiles ||--o{ profile_labels : "添加标签或技能"
+    profiles ||--o{ follows : "发起关注"
+    profiles ||--o{ follows : "被关注"
+    profiles ||--o{ rooms : "创建房间"
+    rooms ||--o{ room_favorites : "被收藏"
+    profiles ||--o{ room_favorites : "收藏房间"
+    rooms ||--o{ room_presence : "容纳成员"
+    profiles ||--o{ room_presence : "进入房间"
+    profiles ||--o{ moments : "发布动态"
+    profiles ||--o{ conversations : "成员 A"
+    profiles ||--o{ conversations : "成员 B"
+    conversations ||--o{ messages : "包含消息"
+    profiles ||--o{ match_requests : "发起匹配"
+    profiles ||--o{ match_candidates : "作为候选人"
+    match_requests ||--o{ match_candidates : "列出候选"

@@ -21,6 +21,10 @@
       "post": {
         "operationId": "sendSms",
         "summary": "获取登录验证码",
+        "description": "同一手机号在冷却期内重复请求返回 429。仅返回重发等待秒数。",
+        "x-sql-statements": [
+          "send_sms"
+        ],
         "tags": [
           "auth"
         ],
@@ -66,6 +70,20 @@
               }
             }
           },
+          "429": {
+            "description": "请求频率过高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "请稍后重试"
+                }
+              }
+            }
+          },
           "default": {
             "description": "其他业务或服务错误",
             "content": {
@@ -87,6 +105,12 @@
       "post": {
         "operationId": "login",
         "summary": "验证码登录",
+        "description": "一次性校验短信码并签发新会话。成功后客户端调用 getMe。",
+        "x-sql-statements": [
+          "lock_sms",
+          "verify_sms",
+          "login"
+        ],
         "tags": [
           "auth"
         ],
@@ -133,6 +157,20 @@
               }
             }
           },
+          "429": {
+            "description": "请求频率过高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "请稍后重试"
+                }
+              }
+            }
+          },
           "default": {
             "description": "其他业务或服务错误",
             "content": {
@@ -154,6 +192,10 @@
       "get": {
         "operationId": "getMe",
         "summary": "当前用户资料",
+        "description": "根据当前会话取本人的完整资料。",
+        "x-sql-statements": [
+          "get_profile"
+        ],
         "tags": [
           "me"
         ],
@@ -225,6 +267,10 @@
       "get": {
         "operationId": "findProfiles",
         "summary": "推荐或搜索用户",
+        "description": "排除本人，按昵称、ID、标签忽略大小写匹配子串。六组筛选由客户端处理。",
+        "x-sql-statements": [
+          "find_profiles"
+        ],
         "tags": [
           "profiles"
         ],
@@ -353,6 +399,10 @@
       "get": {
         "operationId": "getProfile",
         "summary": "查看用户主页",
+        "description": "按公开用户 ID 获取资料。",
+        "x-sql-statements": [
+          "get_profile"
+        ],
         "tags": [
           "profiles"
         ],
@@ -362,8 +412,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
+            "description": "对方用户 ID",
             "example": "u2"
           }
         ],
@@ -466,6 +518,10 @@
       "get": {
         "operationId": "listRooms",
         "summary": "房间大厅",
+        "description": "按推荐顺序返回未关闭房间。收藏、好友在玩与房主标志相对于当前用户。",
+        "x-sql-statements": [
+          "list_rooms"
+        ],
         "tags": [
           "rooms"
         ],
@@ -615,6 +671,10 @@
       "get": {
         "operationId": "listMoments",
         "summary": "动态广场",
+        "description": "已发布动态按创建时间倒序，附带作者资料。",
+        "x-sql-statements": [
+          "list_moments"
+        ],
         "tags": [
           "moments"
         ],
@@ -784,6 +844,11 @@
       "post": {
         "operationId": "sendMessage",
         "summary": "发送私聊文字",
+        "description": "去除首尾空白后发送文字。首条消息和创建会话在同一事务完成。",
+        "x-sql-statements": [
+          "ensure_thread",
+          "send_message"
+        ],
         "tags": [
           "conversations"
         ],
@@ -793,8 +858,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
+            "description": "对方用户 ID",
             "example": "u2"
           }
         ],
@@ -889,6 +956,10 @@
       "get": {
         "operationId": "listMessages",
         "summary": "按时间正序查看消息",
+        "description": "按发送时间升序返回本人和对方的消息。无历史返回空数组。",
+        "x-sql-statements": [
+          "list_messages"
+        ],
         "tags": [
           "conversations"
         ],
@@ -898,8 +969,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
+            "description": "对方用户 ID",
             "example": "u2"
           }
         ],
@@ -987,6 +1060,10 @@
       "get": {
         "operationId": "listConversations",
         "summary": "按最新消息倒序查看会话",
+        "description": "按最后一条消息倒序返回双方有消息的会话。",
+        "x-sql-statements": [
+          "list_conversations"
+        ],
         "tags": [
           "conversations"
         ],
@@ -1073,6 +1150,10 @@
       "post": {
         "operationId": "publishMatch",
         "summary": "发布陪伴需求",
+        "description": "创建等待中的匹配任务。服务端负责候选计算和超时。",
+        "x-sql-statements": [
+          "publish_match"
+        ],
         "tags": [
           "matches"
         ],
@@ -1155,6 +1236,10 @@
       "get": {
         "operationId": "getMatch",
         "summary": "查询匹配状态与候选人",
+        "description": "仅任务所有者可读取。查询不改变状态，ready 时可能无人匹配。",
+        "x-sql-statements": [
+          "get_match"
+        ],
         "tags": [
           "matches"
         ],
@@ -1164,8 +1249,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
+            "description": "匹配任务 ID",
             "example": "r2"
           }
         ],
@@ -1296,6 +1383,11 @@
       "delete": {
         "operationId": "cancelMatch",
         "summary": "取消匹配",
+        "description": "仅任务所有者可取消，重复取消成功。已取消任务不能变回 ready。",
+        "x-sql-statements": [
+          "cancel_match",
+          "clear_candidates"
+        ],
         "tags": [
           "matches"
         ],
@@ -1305,8 +1397,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
+            "description": "匹配任务 ID",
             "example": "r3"
           }
         ],
@@ -1387,6 +1481,10 @@
       "delete": {
         "operationId": "logout",
         "summary": "退出当前会话",
+        "description": "仅撤销本次 Bearer 会话。",
+        "x-sql-statements": [
+          "logout"
+        ],
         "tags": [
           "auth"
         ],
@@ -1511,23 +1609,29 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
           },
           "avatar": {
             "type": "integer",
-            "minimum": 0,
+            "minimum": 1,
+            "maximum": 7,
             "description": "本版头像插画编号"
           },
           "bio": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           "tags": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 40
             }
           },
           "online": {
@@ -1540,7 +1644,8 @@
           },
           "age": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 150
           },
           "gender": {
             "type": "string",
@@ -1557,15 +1662,18 @@
             ]
           },
           "city": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 64
           },
           "tone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 32
           },
           "skills": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 40
             }
           },
           "verified": {
@@ -1620,17 +1728,22 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
           },
           "avatar": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 1,
+            "maximum": 7
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 40
           },
           "popularity": {
             "type": "integer",
@@ -1684,7 +1797,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
           },
           "author": {
             "$ref": "#/components/schemas/Profile"
@@ -1735,13 +1849,15 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
           },
           "text": {
             "type": "string"
           },
           "senderId": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
           },
           "sentAt": {
             "type": "string",
@@ -1822,7 +1938,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
           },
           "status": {
             "type": "string",

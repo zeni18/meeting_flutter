@@ -40,6 +40,12 @@ void main() {
           if (schema['format'] == 'date-time') {
             expect(DateTime.parse(value).isUtc, isTrue);
           }
+          if (schema['minLength'] != null) {
+            expect(value.length, greaterThanOrEqualTo(schema['minLength']));
+          }
+          if (schema['maxLength'] != null) {
+            expect(value.length, lessThanOrEqualTo(schema['maxLength']));
+          }
           if (schema['pattern'] != null) {
             expect(value, matches(schema['pattern']));
           }
@@ -47,15 +53,33 @@ void main() {
           expect(value, isA<bool>());
         case 'integer':
           expect(value, isA<int>());
+          if (schema['minimum'] != null) {
+            expect(value, greaterThanOrEqualTo(schema['minimum']));
+          }
+          if (schema['maximum'] != null) {
+            expect(value, lessThanOrEqualTo(schema['maximum']));
+          }
         default:
           fail('unexpected schema $schema');
       }
     }
 
+    final statements = RegExp(r'^PREPARE ([a-z_]+)\(', multiLine: true)
+        .allMatches(File('docs/backend/queries.sql').readAsStringSync())
+        .map((m) => m[1]!)
+        .toSet();
+    final operations = <String>{};
     var count = 0;
     for (final path in contract['paths'].values) {
       for (final operation in path.values) {
         count++;
+        final id = operation['operationId'] as String;
+        expect(operations.add(id), isTrue, reason: id);
+        final sql = operation['x-sql-statements'] as List;
+        expect(sql, isNotEmpty, reason: id);
+        for (final name in sql) {
+          expect(statements, contains(name), reason: id);
+        }
         for (final part in [
           if (operation['requestBody'] != null) operation['requestBody'],
           ...operation['responses'].values,
@@ -65,6 +89,7 @@ void main() {
         }
       }
     }
+    expect(operations, unorderedEquals(generator.bindings.keys));
     expect(count, 14);
   });
   test('登录失效、验证码错误和取消匹配', () async {
