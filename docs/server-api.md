@@ -95,7 +95,7 @@ q 可省略或传空串，最多 30 个字符。按昵称、ID 或任一标签�
 
 0.2 新增的 Profile 必填字段包括 age（整数）、gender（女生或男生）、role（陪伴师或消费用户）、city（可空字符串）、tone（音色）、skills（技能字符串数组）、verified（实名标识）、newcomer（新人）和 nearby（附近）。后面三个字段为布尔值。客户端在推荐列表上按身份、性别、年龄、技能、单价和音色组合过滤。单价分为小于 30、30 到 60 含两端、大于 60。活跃暂按 online 处理，附近只读 nearby，不请求定位。
 
-房间列表 Room 提供 id、title、category、avatar（同 Profile 的本地插画编号）、popularity（人气整数）、participants（当前人数）和 playing、favorite、friends、owned 四个布尔字段。分别表示游戏中、已收藏、好友在玩、本人所有。后面三个标识由服务端按当前登录用户计算。页面本地切换热门、游戏、好友在玩、收藏和我的房间，仅提供大厅浏览。没有进房、建房、实时语音或扣费请求。
+房间列表 Room 提供 id、title、category、avatar（同 Profile 的本地插画编号）、popularity（人气整数）、participants（当前人数）和 playing、favorite、friends、owned 四个布尔字段。分别表示游戏中、已收藏、好友在玩、本人所有。后面三个标识由服务端按当前登录用户计算。页面本地切换热门、游戏、好友在玩、收藏和我的房间。Mock 模式下，客户端路由 `/rooms/:id` 复用大厅数据，房间内的麦位、成员、公屏、礼物和收藏变更仅保存在本地内存。没有进房、建房、实时语音或扣费请求。
 
 ### 3. 私聊
 

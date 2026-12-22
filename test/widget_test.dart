@@ -35,6 +35,64 @@ class MemoryStore implements LocalStore {
 }
 
 void main() {
+  testWidgets('语音房小屏上麦、公屏、送礼、最小化恢复和收藏', (t) async {
+    t.view.physicalSize = const Size(320, 640);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          localProvider.overrideWithValue(
+            MemoryStore()..token = 'local-demo-only',
+          ),
+        ],
+        child: const VoiceApp(),
+      ),
+    );
+    Future<void> settle() async {
+      for (int i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> tap(Finder finder) async {
+      await t.tap(finder.last);
+      await settle();
+    }
+
+    Finder key(String label) => find.byKey(Key(label));
+    await settle();
+    await tap(find.text('房间'));
+    await tap(find.text('云朵电台'));
+    await tap(find.text('收藏'));
+    expect(find.text('已收藏'), findsOneWidget);
+    await tap(key('seat-3'));
+    await tap(find.text('申请上麦'));
+    await tap(key('麦克风'));
+    await tap(key('seat-3'));
+    await tap(find.text('下麦'));
+    expect(key('麦克风'), findsNothing);
+    await tap(key('公屏发言'));
+    await t.enterText(key('room-input'), '周末好');
+    await tap(find.text('发送'));
+    expect(find.textContaining('周末好', findRichText: true), findsOneWidget);
+    await tap(key('礼物'));
+    await tap(key('gift-0'));
+    await tap(find.text('赠送'));
+    expect(find.textContaining('圣诞福袋', findRichText: true), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await settle();
+    await tap(find.text('最小化'));
+    await tap(find.byTooltip('回到房间'));
+    expect(find.textContaining('周末好', findRichText: true), findsOneWidget);
+    await tap(key('room-menu'));
+    await tap(find.text('退出房间'));
+    await tap(find.text('退出房间'));
+    await tap(find.text('收藏'));
+    expect(find.text('云朵电台'), findsOneWidget);
+    expect(find.byTooltip('回到房间'), findsNothing);
+  });
+
   testWidgets('密码页只演示本地账号，勾选后可进入首页', (t) async {
     t.view.physicalSize = const Size(360, 740);
     t.view.devicePixelRatio = 1;

@@ -144,6 +144,36 @@ void main() {
     t.view.physicalSize = const Size(1080, 2340);
     await t.pump();
     await tap('本地演示 · 填入 1234');
+    await tap('房间');
+    await tap('云朵电台');
+    await capture('live');
+    for (final (seat, x, y) in [(0, 540, 323), (1, 135, 618), (8, 945, 914)]) {
+      final bounds = t.getRect(find.byKey(Key('seat-$seat')));
+      expect(bounds.center.dx * 2.75, closeTo(x, 3));
+      expect(bounds.top * 2.75 + 35 * 2.88, closeTo(y, 5));
+    }
+    expect(
+      t.getCenter(find.byKey(const Key('礼物'))).dy * 2.75,
+      closeTo(2250, 6),
+    );
+    await t.tap(find.byKey(const Key('礼物')));
+    await capture('live-gifts');
+    await t.tapAt(const Offset(20, 150));
+    await t.pumpAndSettle();
+    await t.tap(find.text('19人\n围观'));
+    await capture('live-members');
+    await t.tapAt(const Offset(20, 60));
+    await t.pumpAndSettle();
+    t.view.physicalSize = const Size(880, 1760);
+    await capture('live-small');
+    t.view.physicalSize = const Size(1080, 2340);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('room-menu')));
+    await capture('live-menu');
+    await tap('退出房间');
+    await capture('live-exit');
+    await tap('退出房间');
+    await tap('陪伴');
     await tap('南音');
     expect(find.text('关于她').hitTestable(), findsOneWidget);
     await capture('profile');

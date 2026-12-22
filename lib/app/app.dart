@@ -8,6 +8,7 @@ import '../features/chat/chat.dart';
 import '../features/discovery/discovery.dart';
 import '../features/discovery/profile_page.dart';
 import '../features/discovery/rooms.dart';
+import '../features/discovery/live_room.dart';
 import '../features/community/community.dart';
 import '../features/match/match.dart';
 import '../shared/providers.dart';
@@ -72,12 +73,22 @@ final routerProvider = Provider((ref) {
       GoRoute(path: '/search', builder: (_, _) => const SearchPage()),
       GoRoute(path: '/mine/posts', builder: (_, _) => const MyPostsPage()),
       GoRoute(path: '/mine/rooms', builder: (_, _) => const MyRoomsPage()),
+      GoRoute(
+        path: '/rooms/:id',
+        builder: (_, state) => LiveRoomPage(state.pathParameters['id']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, _, shell) => Scaffold(
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
-              child: shell,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  shell,
+                  const Positioned(right: 10, bottom: 20, child: RoomDock()),
+                ],
+              ),
             ),
           ),
           bottomNavigationBar: DecoratedBox(

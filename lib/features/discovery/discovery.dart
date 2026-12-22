@@ -608,7 +608,9 @@ class _SearchState extends ConsumerState<SearchPage> {
                                 subtitle: Text(
                                   '房间ID ${room.id} · ${room.participants}人在玩',
                                 ),
-                                onTap: () => notice(context, '演示版暂未接入语音房'),
+                                onTap: () => context.push(
+                                  '/rooms/${Uri.encodeComponent(room.id)}',
+                                ),
                               ),
                           ],
                         );

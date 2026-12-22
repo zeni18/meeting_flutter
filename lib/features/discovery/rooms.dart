@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../../shared/widgets.dart';
 import 'frame.dart';
+import 'live_room.dart';
 import 'promotion_art.dart';
 
 const _entries = [
@@ -26,11 +28,11 @@ class _RoomState extends ConsumerState<RoomPage> {
   String filter = '热门';
   void select(String next) =>
       setState(() => filter = next == filter ? '热门' : next);
-  bool matches(Lounge r) => switch (filter) {
+  bool matches(Lounge r, Map<String, bool> favorites) => switch (filter) {
     '热门' => true,
     '游戏' => r.playing || _entries.skip(2).any((e) => e.$1 == r.category),
     '好友在玩' => r.friends,
-    '收藏' => r.favorite,
+    '收藏' => favorites[r.id] ?? r.favorite,
     '我的房间' => r.owned,
     _ => filter == r.category,
   };
@@ -122,7 +124,8 @@ class _RoomState extends ConsumerState<RoomPage> {
       ref.watch(roomsProvider),
       () => ref.invalidate(roomsProvider),
       (rows) {
-        final rooms = rows.where(matches);
+        final favorites = ref.watch(roomFavoritesProvider);
+        final rooms = rows.where((r) => matches(r, favorites));
         if (rooms.isEmpty) {
           return RetryView('暂无房间', () => select('热门'), label: '查看热门');
         }
@@ -181,7 +184,7 @@ class _RoomCard extends StatelessWidget {
       Color(0xff232d41),
     ][r.avatar % 3];
     return GestureDetector(
-      onTap: () => notice(context, '${r.title} · ${r.category}，演示版暂未接入语音房'),
+      onTap: () => context.push('/rooms/${Uri.encodeComponent(r.id)}'),
       child: LayoutBuilder(
         builder: (context, box) => Stack(
           children: [
