@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import '../../shared/models.dart';
 
 const demoPhone = '13800000000';
-const demoCode = '123456';
+const demoCode = '1234';
 const _token = 'local-demo-only';
 Json _person(
   int index,
@@ -85,7 +85,34 @@ final _rooms = <Json>[
 ];
 
 class MockServer extends Interceptor {
-  MockServer({this.latency = const Duration(milliseconds: 180)});
+  MockServer({
+    this.latency = const Duration(milliseconds: 180),
+    bool seedInbox = false,
+  }) {
+    if (seedInbox) {
+      final time = DateTime.now().toUtc();
+      for (final (i, sample) in const [
+        '晚安，明天一起听歌吧。',
+        '你喜欢听哪首歌？',
+        '刚拍到了今天的晚霞。',
+        '要不要一起开黑呀？',
+        '今天有空一起听歌吗？',
+        '我刚更新了动态，去看看吧。',
+      ].indexed) {
+        final id = _people[i]['id'] as String;
+        _threads[id] = [
+          {
+            'id': 'welcome-$id',
+            'senderId': id,
+            'text': sample,
+            'sentAt': time
+                .subtract(Duration(minutes: 8 + i * 25))
+                .toIso8601String(),
+          },
+        ];
+      }
+    }
+  }
   final Duration latency;
   final Map<String, List<Json>> _threads = {};
   final Map<String, Json> _matches = {};
@@ -197,6 +224,15 @@ class MockServer extends Interceptor {
                     .subtract(Duration(minutes: 12 * (i + 1)))
                     .toIso8601String(),
               },
+            {
+              'id': 'p5',
+              'author': _people[1],
+              'text': '海边的日落，想分享给你。',
+              'createdAt': DateTime.now()
+                  .toUtc()
+                  .subtract(const Duration(days: 2))
+                  .toIso8601String(),
+            },
           ]..sort(
             (a, b) =>
                 (b['createdAt'] as String).compareTo(a['createdAt'] as String),

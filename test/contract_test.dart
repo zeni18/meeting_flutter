@@ -109,7 +109,7 @@ void main() {
     expect(expired, isTrue);
     expect(api.token, isNull);
     await repo.sms(demoPhone);
-    await expectLater(repo.login(demoPhone, '000000'), status(400));
+    await expectLater(repo.login(demoPhone, '0000'), status(400));
     api.token = await repo.login(demoPhone, demoCode);
     await expectLater(repo.profile('unknown'), status(404));
     await expectLater(repo.send('u1', '  '), status(400));

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:metting_flutter/app/app.dart';
+import 'package:metting_flutter/shared/widgets.dart';
 import 'package:metting_flutter/shared/providers.dart';
 import 'package:metting_flutter/core/storage/local_store.dart';
 
@@ -34,6 +35,73 @@ class MemoryStore implements LocalStore {
 }
 
 void main() {
+  testWidgets('密码页只演示本地账号，勾选后可进入首页', (t) async {
+    t.view.physicalSize = const Size(360, 740);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final store = MemoryStore();
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [localProvider.overrideWithValue(store)],
+        child: const VoiceApp(),
+      ),
+    );
+    Future<void> settle() async {
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> tap(String text) async {
+      await t.tap(find.text(text).last);
+      await settle();
+    }
+
+    await settle();
+    await tap('账号密码登录');
+    expect(
+      t.widget<TextField>(find.byKey(const Key('phone'))).readOnly,
+      isTrue,
+    );
+    expect(find.text('请输入密码'), findsOneWidget);
+    await tap('请输入密码');
+    await t.tap(find.byTooltip('显示示例密码'));
+    await settle();
+    expect(find.text('DEMO-ONLY'), findsOneWidget);
+    await tap('登 录');
+    expect(store.token, isNull);
+    await t.tap(find.byKey(const Key('agreement')));
+    await settle();
+    await tap('登 录');
+    expect(store.token, isNotNull);
+    expect(find.text('精选'), findsOneWidget);
+  });
+
+  testWidgets('皇冠位于头像上方，照片与金圈同心并压在描边下', (t) async {
+    for (final diameter in [86.0, 79.0]) {
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(child: CrownedPortrait(2, diameter: diameter)),
+        ),
+      );
+      final frame = t.getRect(
+        find.image(const AssetImage('assets/ui/biz_ic_rank_avatar_1.webp')),
+      );
+      final photo = t.getRect(find.byType(Portrait));
+      final ring = Rect.fromLTWH(
+        frame.left,
+        frame.bottom - diameter,
+        diameter,
+        diameter,
+      );
+      expect(frame.size, Size(diameter, diameter * 1.25));
+      expect((photo.center - ring.center).distance, lessThan(.01));
+      expect(photo.width, photo.height);
+      expect(photo.width, inExclusiveRange(diameter * 224 / 240, diameter));
+    }
+  });
+
   testWidgets('本地会话恢复与失效后重新登录', (t) async {
     final store = MemoryStore()..token = 'local-demo-only';
     Future<void> start() async {
@@ -54,8 +122,155 @@ void main() {
     store.token = 'expired';
     await start();
     expect(store.token, isNull);
-    expect(find.text('登录'), findsOneWidget);
+    expect(find.text('手机号验证码登录'), findsOneWidget);
   });
+  testWidgets('相册翻页、消息已读、发布动态和个人菜单', (t) async {
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    final store = MemoryStore()..token = 'local-demo-only';
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [localProvider.overrideWithValue(store)],
+        child: const VoiceApp(),
+      ),
+    );
+    Future<void> waitForUi() async {
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> tap(String title) async {
+      await t.tap(find.text(title).last);
+      await waitForUi();
+    }
+
+    Future<void> back() async {
+      await t.binding.handlePopRoute();
+      await waitForUi();
+    }
+
+    await waitForUi();
+    await t.tap(find.bySemanticsLabel('查看照片 1').first);
+    await waitForUi();
+    expect(find.text('1 / 4'), findsOneWidget);
+    await t.drag(find.byType(PageView).last, const Offset(-320, 0));
+    await waitForUi();
+    expect(find.text('2 / 4'), findsOneWidget);
+    await back();
+    await tap('南音');
+    final cover = find.byKey(const Key('profile-cover'));
+    expect(t.getSize(cover).height, closeTo(360 * 320 / 375, .01));
+    expect(find.text('关于她').hitTestable(), findsOneWidget);
+    expect(find.text('个性签名').hitTestable(), findsOneWidget);
+    await t.drag(cover, const Offset(-310, 0));
+    await waitForUi();
+    await t.tapAt(const Offset(140, 105));
+    await waitForUi();
+    expect(find.text('2 / 5'), findsOneWidget);
+    await back();
+    await t.tap(find.byTooltip('更多'));
+    await waitForUi();
+    await tap('查看相册');
+    await waitForUi();
+    expect(find.text('1 / 4'), findsOneWidget);
+    await back();
+    expect(find.text('亲友'), findsOneWidget);
+    expect(find.text('收到的礼物'), findsOneWidget);
+    expect(find.text('相册'), findsNothing);
+    await tap('已关注');
+    expect(find.text('关注'), findsOneWidget);
+    await tap('关注');
+    await tap('欣赏');
+    expect(find.text('已欣赏'), findsOneWidget);
+    await back();
+    await tap('消息');
+    expect(find.text('7'), findsOneWidget);
+    await tap('小满');
+    await back();
+    expect(find.text('6'), findsOneWidget);
+    await tap('联系人');
+    expect(find.text('系统通知'), findsNothing);
+    await tap('广场');
+    await tap('发布');
+    await t.enterText(find.byType(TextField), '这是一条本地动态');
+    await tap('发布');
+    expect(find.textContaining('这是一条本地动态', findRichText: true), findsWidgets);
+    await tap('我的');
+    await tap('我的动态');
+    expect(find.text('这是一条本地动态'), findsOneWidget);
+    await back();
+    await tap('我的房间');
+    expect(find.text('热门'), findsNothing);
+    await back();
+    await tap('个人资料');
+    expect(find.text('听风的人'), findsOneWidget);
+    expect(find.text('欣赏'), findsNothing);
+  });
+  testWidgets('四位验证码：未同意、错误重试、返回、倒计时、重发和粘贴', (t) async {
+    t.view.physicalSize = const Size(360, 740);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    final store = MemoryStore();
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [localProvider.overrideWithValue(store)],
+        child: const VoiceApp(),
+      ),
+    );
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> tap(String text) async {
+      await t.tap(find.text(text));
+      await settle();
+    }
+
+    await settle();
+    await tap('手机号验证码登录');
+    await t.tap(find.byKey(const Key('phone')));
+    await t.pump();
+    await tap('获取验证码');
+    expect(find.text('输入验证码'), findsNothing);
+    await t.tap(find.byKey(const Key('agreement')));
+    await settle();
+    await tap('获取验证码');
+    final field = find.byKey(const Key('sms-code'));
+    expect(field, findsOneWidget);
+    expect(find.text('登录'), findsNothing);
+    final slots = [
+      for (int i = 0; i < 4; i++) t.getRect(find.byKey(ValueKey('digit-$i'))),
+    ];
+    expect(slots.first.left, 38);
+    expect(slots.last.right, 322);
+    for (int i = 1; i < 4; i++) {
+      expect(slots[i].left - slots[i - 1].right, 32);
+    }
+    await t.enterText(field, '0000');
+    await settle();
+    expect(store.token, isNull);
+    expect(t.widget<TextField>(field).controller!.text, isEmpty);
+    await t.binding.handlePopRoute();
+    await settle();
+    await tap('继续输入验证码');
+    await t.pump(const Duration(seconds: 61));
+    await tap('重新获取验证码');
+    expect(find.textContaining('后重新获取'), findsOneWidget);
+    await t.enterText(field, '12x3');
+    await settle();
+    expect(t.widget<TextField>(field).controller!.text, '123');
+    expect(store.token, isNull);
+    await t.enterText(field, '12 34');
+    await settle();
+    expect(store.token, isNotNull);
+  });
+
   testWidgets('登录、搜索、私聊、会话列表、匹配与登出', (t) async {
     t.view.physicalSize = const Size(375, 812);
     t.view.devicePixelRatio = 1;
@@ -80,8 +295,14 @@ void main() {
     }
 
     await settle();
+    await tap('手机号验证码登录');
+    await t.tap(find.byKey(const Key('phone')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('agreement')));
+    await settle();
     await tap('获取验证码');
-    await tap('登录');
+    expect(find.text('输入验证码'), findsOneWidget);
+    await tap('本地演示 · 填入 1234');
     expect(store.token, isNotNull);
     expect(find.text('小满'), findsOneWidget);
     await tap('房间');
@@ -99,7 +320,7 @@ void main() {
     await settle();
     expect(store.terms, ['小满']);
     await tap('小满');
-    await tap('发消息');
+    await tap('聊天');
     await t.enterText(find.byType(TextField), '晚上好');
     await tap('发送');
     expect(find.text('晚上好'), findsOneWidget);
@@ -111,6 +332,8 @@ void main() {
     await tap('消息');
     expect(find.text('晚上好'), findsOneWidget);
     await tap('广场');
+    expect(find.text('推荐'), findsOneWidget);
+    await tap('关注');
     expect(find.text('南音'), findsOneWidget);
     await tap('陪伴');
     await tap('滴个陪伴');
@@ -124,8 +347,9 @@ void main() {
     await t.binding.handlePopRoute();
     await settle();
     await tap('我的');
+    await tap('设置');
     await tap('退出登录');
     expect(store.token, isNull);
-    expect(find.text('登录'), findsOneWidget);
+    expect(find.text('手机号验证码登录'), findsOneWidget);
   });
 }

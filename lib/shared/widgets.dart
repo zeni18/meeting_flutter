@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/theme.dart';
 import '../core/network/api.dart';
 import 'models.dart';
+import 'demo_media.dart';
 
 void notice(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
@@ -102,8 +103,42 @@ class Portrait extends StatelessWidget {
   final int id;
   final double size;
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _Portrait(id));
+  Widget build(BuildContext context) => useMock && id >= 1 && id <= 16
+      ? DemoPhoto(id, size, radius: size / 2)
+      : CustomPaint(size: Size.square(size), painter: _Portrait(id));
+}
+
+class CrownedPortrait extends StatelessWidget {
+  const CrownedPortrait(this.id, {super.key, required this.diameter});
+  final int id;
+  final double diameter;
+
+  @override
+  Widget build(BuildContext context) {
+    // The 240×300 asset has a 60px crown above a 240px circular frame.
+    // End the photo halfway under the 8px gold stroke to avoid a visible seam.
+    final scale = diameter / 240;
+    return SizedBox(
+      width: diameter,
+      height: 300 * scale,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 4 * scale,
+            top: 64 * scale,
+            child: Portrait(id, 232 * scale),
+          ),
+          Positioned.fill(
+            child: Image.asset(
+              'assets/ui/biz_ic_rank_avatar_1.webp',
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Portrait extends CustomPainter {
@@ -200,13 +235,75 @@ class _Playback extends Notifier<String?> {
 }
 
 class VoiceButton extends ConsumerWidget {
-  const VoiceButton(this.profile, {super.key, this.compact = false});
+  const VoiceButton(
+    this.profile, {
+    super.key,
+    this.compact = false,
+    this.profileScale,
+  });
+  final double? profileScale;
   final bool compact;
   final Profile profile;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final url = profile.voiceUrl;
     final playing = ref.watch(_playingProvider) == url;
+    Future<void> toggle() async {
+      try {
+        await ref.read(_playingProvider.notifier).toggle(url);
+      } catch (_) {
+        if (context.mounted) notice(context, '语音暂时无法播放');
+      }
+    }
+
+    final u = profileScale;
+    if (u != null) {
+      const durations = {1: 4, 2: 3, 3: 4, 4: 3, 5: 3, 6: 4};
+      final length = useMock ? durations[profile.avatar] : null;
+      return Semantics(
+        label: playing ? '暂停试听' : '试听${profile.name}',
+        button: true,
+        child: GestureDetector(
+          onTap: toggle,
+          child: Container(
+            width: 90 * u,
+            height: 67 * u,
+            padding: EdgeInsets.fromLTRB(3 * u, 0, 5 * u, 0),
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/ui/bxuser_ic_voice_bg.webp'),
+                fit: BoxFit.fill,
+              ),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (playing)
+                    Icon(Icons.pause_circle_filled, size: 20 * u, color: accent)
+                  else
+                    Image.asset(
+                      'assets/ui/ic_audio_bubble_2_play.webp',
+                      width: 20 * u,
+                    ),
+                  SizedBox(width: 3 * u),
+                  Text(profile.tone, style: TextStyle(fontSize: 12 * u)),
+                  if (length != null)
+                    Text(
+                      '  $length″',
+                      style: TextStyle(
+                        fontSize: 11 * u,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       label: playing ? '暂停试听' : '试听${profile.name}',
       child: TextButton.icon(
@@ -219,13 +316,7 @@ class VoiceButton extends ConsumerWidget {
               : const Color(0xff493372),
           padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 12),
         ),
-        onPressed: () async {
-          try {
-            await ref.read(_playingProvider.notifier).toggle(url);
-          } catch (_) {
-            if (context.mounted) notice(context, '语音暂时无法播放');
-          }
-        },
+        onPressed: toggle,
         icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
         label: compact
             ? Text(

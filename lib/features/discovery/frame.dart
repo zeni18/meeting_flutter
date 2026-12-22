@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'promotion_art.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../shared/widgets.dart';
@@ -120,10 +123,7 @@ class _Header extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            entry(
-              '活动',
-              const Text('🌟', style: TextStyle(fontSize: 19, height: 1.2)),
-            ),
+            entry('活动', const PromoArt(Promo.star, size: 23)),
             entry('榜单', Image.asset('assets/ui/ic_rank_home.webp', height: 23)),
           ],
         ),

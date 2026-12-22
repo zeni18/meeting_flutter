@@ -32,7 +32,7 @@ class ApiClient {
         },
       ),
     );
-    if (mock) dio.interceptors.add(server ?? MockServer());
+    if (mock) dio.interceptors.add(server ?? MockServer(seedInbox: true));
     dio.interceptors.add(
       InterceptorsWrapper(
         onError: (e, h) {

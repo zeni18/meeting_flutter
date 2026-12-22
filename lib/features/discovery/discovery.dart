@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme.dart';
 import '../../shared/providers.dart';
 import '../../shared/widgets.dart';
 
 import '../../shared/models.dart';
+import '../../shared/demo_media.dart';
 import 'filter.dart';
 import 'frame.dart';
+import 'promotion_art.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -101,16 +102,26 @@ class _Promotions extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontSize: large ? 19 : 14,
+                      fontStyle: large ? FontStyle.italic : FontStyle.normal,
                       height: 1.25,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: large ? 15 : 10,
-                      height: 1.5,
-                      color: large ? Colors.white : Colors.white70,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: large ? 15 : 10,
+                          fontWeight: large
+                              ? FontWeight.w700
+                              : FontWeight.normal,
+                          height: 1.5,
+                          color: large ? Colors.white : Colors.white70,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -134,9 +145,48 @@ class _Promotions extends StatelessWidget {
                       '花选APP',
                       '11月平台治理月报',
                       const [Color(0xff437cff), Color(0xff3d64ff)],
-                      Image.asset(
-                        'assets/ui/ic_verified_success.webp',
-                        width: 93,
+                      const Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.bottomRight,
+                        children: [
+                          Positioned(
+                            right: 35,
+                            bottom: -35,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  colors: [
+                                    Color(0xffa4f3ff),
+                                    Color(0x008dcdff),
+                                  ],
+                                ),
+                              ),
+                              child: SizedBox.square(dimension: 158),
+                            ),
+                          ),
+                          Positioned(
+                            right: 120,
+                            bottom: 37,
+                            child: Icon(
+                              Icons.person_pin_outlined,
+                              color: Colors.white60,
+                              size: 24,
+                            ),
+                          ),
+                          Positioned(
+                            right: 12,
+                            bottom: 58,
+                            child: Icon(
+                              Icons.auto_awesome,
+                              size: 24,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(right: 13),
+                            child: PromoArt(Promo.shield, size: 94),
+                          ),
+                        ],
                       ),
                       () => notice(context, '演示活动，暂无详情'),
                       large: true,
@@ -145,7 +195,7 @@ class _Promotions extends StatelessWidget {
                       '一起聊天',
                       '交个朋友',
                       const [Color(0xff852595), Color(0xff502050)],
-                      const Text('💬', style: TextStyle(fontSize: 62)),
+                      const PromoArt(Promo.chat, size: 70),
                       () => context.go('/rooms'),
                       large: true,
                     ),
@@ -160,9 +210,12 @@ class _Promotions extends StatelessWidget {
                     Expanded(
                       child: tile(
                         '语音速配',
-                        '成熟御姐  ▶ ─╂─',
+                        '知心少御\n▶ ━╂━',
                         const [Color(0xff51268e), Color(0xffa932c0)],
-                        const Portrait(2, 54),
+                        const Padding(
+                          padding: EdgeInsets.only(right: 7),
+                          child: Portrait(2, 60),
+                        ),
                         () => context.push('/meet'),
                       ),
                     ),
@@ -172,7 +225,10 @@ class _Promotions extends StatelessWidget {
                         '挑个好声音',
                         '总有声音，让你心动',
                         const [Color(0xff673aff), Color(0xff995bff)],
-                        const Text('🎤', style: TextStyle(fontSize: 36)),
+                        const Padding(
+                          padding: EdgeInsets.only(right: 5),
+                          child: PromoArt(Promo.microphone, size: 52),
+                        ),
                         () => context.push('/search'),
                       ),
                     ),
@@ -241,6 +297,8 @@ class _UserCard extends StatelessWidget {
   final Profile p;
   @override
   Widget build(BuildContext context) {
+    final photos = albumFor(p.id);
+    final crowned = p.newcomer && photos.isNotEmpty;
     Widget tag(String text, {Color? color, Color? fill}) => Container(
       decoration: BoxDecoration(
         color: fill ?? Colors.white.withValues(alpha: .09),
@@ -271,15 +329,22 @@ class _UserCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              width: 84,
-              height: 88,
+              width: 86,
+              height: crowned ? 109 : 89,
               child: Stack(
+                clipBehavior: Clip.none,
                 alignment: Alignment.bottomCenter,
                 children: [
-                  Positioned(
-                    top: 3,
-                    child: Avatar(p, size: 82, showOnline: false),
-                  ),
+                  if (crowned)
+                    Positioned(
+                      top: -4,
+                      child: CrownedPortrait(p.avatar, diameter: 86),
+                    )
+                  else
+                    Positioned(
+                      top: 3,
+                      child: Avatar(p, size: 82, showOnline: false),
+                    ),
                   if (p.voiceUrl.isNotEmpty) VoiceButton(p, compact: true),
                 ],
               ),
@@ -351,6 +416,10 @@ class _UserCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13, color: Colors.white70),
                   ),
+                  if (photos.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    PhotoStrip(photos),
+                  ],
                   const SizedBox(height: 9),
                   Text.rich(
                     TextSpan(
@@ -549,60 +618,6 @@ class _SearchState extends ConsumerState<SearchPage> {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class ProfilePage extends ConsumerWidget {
-  const ProfilePage(this.id, {super.key});
-  final String id;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final provider = profileProvider(id);
-    return Scaffold(
-      appBar: AppBar(title: const Text('个人主页')),
-      body: Result(
-        ref.watch(provider),
-        () => ref.invalidate(provider),
-        (p) => Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                children: [
-                  Avatar(p, size: 128),
-                  const SizedBox(height: 20),
-                  Text(
-                    p.name,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  Text(
-                    'ID ${p.id} · ${p.online ? "在线" : "离线"}',
-                    style: const TextStyle(color: muted),
-                  ),
-                  Wrap(
-                    spacing: 10,
-                    children: [
-                      for (final tag in p.tags) Chip(label: Text(tag)),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Text(p.bio),
-                  if (p.voiceUrl.isNotEmpty) VoiceButton(p),
-                  const SizedBox(height: 20),
-                  Text(
-                    '陪伴价格  ${p.coinsPerMinute} 金币/分钟',
-                    style: const TextStyle(color: muted),
-                  ),
-                  const SizedBox(height: 16),
-                  PrimaryButton('发消息', () => context.push('/chat/${p.id}')),
-                ],
-              ),
-            ),
-          ),
         ),
       ),
     );

@@ -54,7 +54,7 @@ final models = {
   }),
   'LoginRequest': object({
     'phone': phone,
-    'code': {...text, 'pattern': r'^[0-9]{6}$'},
+    'code': {...text, 'pattern': r'^[0-9]{4}$'},
   }),
   'Session': object({'accessToken': text}),
   'Ok': object({'ok': boolean}),

@@ -124,7 +124,7 @@
               },
               "example": {
                 "phone": "13800000000",
-                "code": "123456"
+                "code": "1234"
               }
             }
           }
@@ -802,6 +802,36 @@
                         "voiceUrl": "asset:assets/audio/5.wav"
                       },
                       "text": "戴上耳机，陪你听听雨声。",
+                      "createdAt": "2026-01-01T12:00:00Z"
+                    },
+                    {
+                      "id": "p5",
+                      "author": {
+                        "id": "u2",
+                        "name": "南音",
+                        "avatar": 2,
+                        "bio": "来听歌吧，分享一下你的歌单。",
+                        "tags": [
+                          "治愈",
+                          "听歌"
+                        ],
+                        "online": true,
+                        "age": 27,
+                        "gender": "女生",
+                        "role": "陪伴师",
+                        "city": "湖南",
+                        "tone": "少女音",
+                        "skills": [
+                          "私密树洞",
+                          "睡前晚安"
+                        ],
+                        "verified": true,
+                        "newcomer": true,
+                        "nearby": false,
+                        "coinsPerMinute": 59,
+                        "voiceUrl": "asset:assets/audio/2.wav"
+                      },
+                      "text": "海边的日落，想分享给你。",
                       "createdAt": "2026-01-01T12:00:00Z"
                     }
                   ]
@@ -1575,7 +1605,7 @@
           },
           "code": {
             "type": "string",
-            "pattern": "^[0-9]{6}$"
+            "pattern": "^[0-9]{4}$"
           }
         },
         "required": [

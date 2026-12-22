@@ -5,14 +5,15 @@ import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../../shared/widgets.dart';
 import 'frame.dart';
+import 'promotion_art.dart';
 
 const _entries = [
-  ('一起聊天', '交个朋友', '💬', 0xff9729a4, 0xff452447),
-  ('一起K歌', '在线KTV', '🎙️', 0xffb03776, 0xff802048),
-  ('一起玩游戏', '快速组队', '🎮', 0xff5795dd, 0xff592394),
-  ('桌球', '欢乐碰撞', '🎱', 0xff278e77, 0xff185441),
-  ('方块大师', '经典俄罗斯方块', '🧩', 0xff3264a2, 0xff235278),
-  ('合成大西瓜', '专门解压', '🍉', 0xff13b7c6, 0xff0794b1),
+  ('一起聊天', '交个朋友', Promo.chat, 0xff9729a4, 0xff452447),
+  ('一起K歌', '在线KTV', Promo.karaoke, 0xffb03776, 0xff802048),
+  ('一起玩游戏', '快速组队', Promo.games, 0xff5795dd, 0xff592394),
+  ('桌球', '欢乐碰撞', Promo.billiards, 0xff278e77, 0xff185441),
+  ('方块大师', '经典怀旧', Promo.blocks, 0xff3264a2, 0xff235278),
+  ('合成大西瓜', '专门解压', Promo.melon, 0xff13b7c6, 0xff0794b1),
 ];
 
 class RoomPage extends ConsumerStatefulWidget {
@@ -61,11 +62,7 @@ class _RoomState extends ConsumerState<RoomPage> {
               ),
               child: Stack(
                 children: [
-                  Positioned(
-                    right: 3,
-                    bottom: 0,
-                    child: Text(entry.$3, style: const TextStyle(fontSize: 25)),
-                  ),
+                  Positioned(right: 3, bottom: 0, child: PromoArt(entry.$3)),
                   Positioned(
                     top: 5,
                     left: 6,
@@ -145,6 +142,30 @@ class _RoomState extends ConsumerState<RoomPage> {
   );
 }
 
+class MyRoomsPage extends ConsumerWidget {
+  const MyRoomsPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: AppBar(title: const Text('我的房间')),
+    body: Result(
+      ref.watch(roomsProvider),
+      () => ref.invalidate(roomsProvider),
+      (items) {
+        final owned = items.where((r) => r.owned);
+        if (owned.isEmpty) return const Center(child: Text('暂无房间'));
+        return GridView.extent(
+          padding: const EdgeInsets.all(16),
+          maxCrossAxisExtent: 240,
+          childAspectRatio: 480 / 408,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 16,
+          children: [for (final room in owned) _RoomCard(room)],
+        );
+      },
+    ),
+  );
+}
+
 class _RoomCard extends StatelessWidget {
   const _RoomCard(this.room);
   final Lounge room;
@@ -186,7 +207,17 @@ class _RoomCard extends StatelessWidget {
                 child: Container(
                   color: Colors.black26,
                   padding: const EdgeInsets.all(4),
-                  child: const Text('🎙 游戏中', style: TextStyle(fontSize: 10)),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.graphic_eq,
+                        color: Color(0xffffdb68),
+                        size: 13,
+                      ),
+                      Text(' 游戏中', style: TextStyle(fontSize: 10)),
+                    ],
+                  ),
                 ),
               ),
             Positioned(

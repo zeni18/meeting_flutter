@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../features/account/account.dart';
 import '../features/chat/chat.dart';
 import '../features/discovery/discovery.dart';
+import '../features/discovery/profile_page.dart';
 import '../features/discovery/rooms.dart';
 import '../features/community/community.dart';
 import '../features/match/match.dart';
 import '../shared/providers.dart';
 import '../shared/widgets.dart';
+import '../shared/social.dart';
 import 'theme.dart';
 
 const tabs = [
@@ -68,6 +70,8 @@ final routerProvider = Provider((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/meet', builder: (_, _) => const MatchPage()),
       GoRoute(path: '/search', builder: (_, _) => const SearchPage()),
+      GoRoute(path: '/mine/posts', builder: (_, _) => const MyPostsPage()),
+      GoRoute(path: '/mine/rooms', builder: (_, _) => const MyRoomsPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, _, shell) => Scaffold(
           body: Center(
@@ -96,10 +100,9 @@ final routerProvider = Provider((ref) {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Image.asset(
+                              NavArt(
                                 'assets/ui/ic_nav_${tabs[i].$3}${shell.currentIndex == i ? "_select" : ""}.webp',
-                                width: 28,
-                                height: 28,
+                                tabs[i].$1,
                               ),
                               Text(
                                 tabs[i].$2,
