@@ -147,6 +147,14 @@ void main() {
     await tap('房间');
     await tap('云朵电台');
     await capture('live');
+    final audience = t.getRect(find.byKey(const Key('audience-strip')));
+    expect(audience.top * 2.75, closeTo(1109, 4));
+    expect(audience.height * 2.75, closeTo(115, 3));
+    expect(
+      t.getCenter(find.byKey(const Key('room-menu'))).dx * 2.75,
+      closeTo(1008, 4),
+    );
+    expect(find.text('豪气初显'), findsWidgets);
     for (final (seat, x, y) in [(0, 540, 323), (1, 135, 618), (8, 945, 914)]) {
       final bounds = t.getRect(find.byKey(Key('seat-$seat')));
       expect(bounds.center.dx * 2.75, closeTo(x, 3));
@@ -158,6 +166,9 @@ void main() {
     );
     await t.tap(find.byKey(const Key('礼物')));
     await capture('live-gifts');
+    expect(t.getCenter(find.text('全麦')).dy * 2.75, closeTo(1251, 6));
+    expect(t.getCenter(find.text('赠送')).dy * 2.75, closeTo(2248, 5));
+    expect(find.text('福袋'), findsOneWidget);
     await t.tapAt(const Offset(20, 150));
     await t.pumpAndSettle();
     await t.tap(find.text('19人\n围观'));

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import '../../shared/providers.dart';
 import '../../shared/social.dart';
 import '../../shared/widgets.dart';
 import 'room_gifts.dart';
+import 'room_art.dart';
 
 final roomFavoritesProvider =
     NotifierProvider.autoDispose<RoomFavorites, Map<String, bool>>(
@@ -23,7 +25,20 @@ class RoomFavorites extends Notifier<Map<String, bool>> {
       state = {...state, room.id: !(state[room.id] ?? room.favorite)};
 }
 
-typedef _Line = ({String name, String text, bool special});
+class _Line {
+  const _Line(
+    this.name,
+    this.text, {
+    this.rank,
+    this.premium = false,
+    this.sticker = false,
+    this.colored = false,
+  });
+  final String name, text;
+  final RoomRank? rank;
+  final bool premium, sticker, colored;
+}
+
 const _pink = Color(0xffec31fa);
 const _action = LinearGradient(colors: [Color(0xfff52fff), Color(0xff7947ff)]);
 const _panel = LinearGradient(
@@ -51,19 +66,25 @@ class _Session {
       room.avatar,
       for (final offset in [1, 2]) (room.avatar + offset - 1) % 6 + 1,
       null,
-      null,
+      room.participants >= 7 ? (room.avatar + 3) % 6 + 1 : null,
       (room.avatar + 2) % 6 + 1,
       null,
       null,
-      null,
+      room.participants >= 7 ? (room.avatar + 4) % 6 + 1 : null,
     ];
   }
   final Lounge room;
   late final List<int?> seats;
   final locked = {6, 7};
   final lines = <_Line>[
-    for (final name in ['时光', '星河', '半夏', '一颗小橙子', '七月', '蓝色气泡', '木棉', '听风的人'])
-      (name: name, text: '进入了房间', special: name == '星河' || name == '蓝色气泡'),
+    const _Line('听风的人', '进入了房间', rank: RoomRank.gold, premium: true),
+    const _Line('星河', '进入了房间', rank: RoomRank.bronze),
+    const _Line('七月', '进入了房间', colored: true),
+    const _Line('晚风轻轻', '进入了房间', rank: RoomRank.bronze),
+    const _Line('月光里的橘子', '进入了房间', rank: RoomRank.rookie, colored: true),
+    const _Line('一颗小橙子', '进入了房间', rank: RoomRank.rookie, colored: true),
+    const _Line('海边的晚风', '进入了房间', rank: RoomRank.rookie),
+    const _Line('快乐的小麦', '', rank: RoomRank.rookie, sticker: true),
   ];
   bool speaker = true, muted = true;
   int balance = 2026;
@@ -86,7 +107,7 @@ class _Session {
         ][(id - 8) % 12]
       : const ['', '小满', '南音', '晚星', '可可', '青禾', '阿梨', '听风的人'][id];
   void add(String text) {
-    lines.add((name: name(7), text: text, special: false));
+    lines.add(_Line(name(7), text, rank: RoomRank.rookie));
     if (lines.length > 150) lines.removeAt(0);
   }
 }
@@ -166,11 +187,19 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
   late final _Session live;
   final scroll = ScrollController();
   bool menu = false;
-  int promo = 0;
+  int promo = 1;
+  Timer? rotation;
   RoomGift? effect;
   @override
   void initState() {
     super.initState();
+    rotation = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!menu &&
+          ModalRoute.of(context)?.isCurrent == true &&
+          !MediaQuery.disableAnimationsOf(context)) {
+        setState(() => promo = (promo + 1) % 5);
+      }
+    });
     final previous = ref.read(_minimized);
     live = previous != null && previous.room.id == widget.room.id
         ? previous
@@ -184,6 +213,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
 
   @override
   void dispose() {
+    rotation?.cancel();
     scroll.dispose();
     super.dispose();
   }
@@ -429,7 +459,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
               ),
               child: Column(
                 children: [
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 38),
                   const TabBar(
                     isScrollable: true,
                     tabAlignment: TabAlignment.center,
@@ -447,11 +477,11 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                     unselectedLabelColor: Colors.white70,
                     labelStyle: TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w400,
                     ),
                     tabs: [
-                      Tab(text: '房间贵族'),
-                      Tab(text: '在线成员'),
+                      Tab(height: 40, text: '房间贵族'),
+                      Tab(height: 40, text: '在线成员'),
                     ],
                   ),
                   Expanded(
@@ -459,6 +489,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                       children: [
                         for (final list in [people.take(3).toList(), people])
                           ListView.builder(
+                            padding: const EdgeInsets.only(top: 4),
                             itemCount: math.min(
                               live.room.participants,
                               list.length,
@@ -479,7 +510,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                 ),
-                                horizontalTitleGap: 10,
+                                horizontalTitleGap: 11,
                                 minTileHeight: 64,
                                 leading: SizedBox.square(
                                   dimension: 56,
@@ -507,20 +538,68 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                                   ),
                                 ),
                                 subtitle: Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Row(
-                                    children: [
-                                      if (i == 1)
-                                        badge('管理', Colors.deepOrange),
-                                      badge('✓ 实名', const Color(0xff18b8d0)),
-                                      if (i % 3 == 0)
-                                        badge('豪气初显', const Color(0xff986838)),
-                                      if (i == 0)
-                                        badge('人气之星', const Color(0xffdf45a7)),
-                                    ],
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (i == 1)
+                                            badge('管理', Colors.deepOrange),
+                                          Container(
+                                            margin: const EdgeInsets.only(
+                                              right: 6,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 2,
+                                              vertical: 1,
+                                            ),
+                                            decoration: _pill(
+                                              const Color(0xff23bcdc),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.verified_user_outlined,
+                                                  color: Colors.white,
+                                                  size: 10,
+                                                ),
+                                                Text('实名', style: _style(7.5)),
+                                              ],
+                                            ),
+                                          ),
+                                          for (final rank in switch (i) {
+                                            0 => [
+                                              RoomRank.star,
+                                              RoomRank.gold,
+                                              RoomRank.rose,
+                                            ],
+                                            5 => [RoomRank.rose, RoomRank.gold],
+                                            6 => [
+                                              RoomRank.silver,
+                                              RoomRank.bronze,
+                                            ],
+                                            8 => [RoomRank.silver],
+                                            _ => <RoomRank>[],
+                                          })
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                right: 6,
+                                              ),
+                                              child: RoomBadge(
+                                                rank,
+                                                scale: .94,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                trailing: ids.contains(id)
+                                trailing: i != 0 && ids.contains(id)
                                     ? Text(
                                         '已上麦',
                                         style: _style(12, Colors.white38),
@@ -554,7 +633,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
       children: [
         Container(
           height: 36,
-          padding: const EdgeInsets.only(left: 12, right: 6),
+          padding: const EdgeInsets.only(left: 21, right: 6),
           decoration: const BoxDecoration(
             color: Colors.black12,
             borderRadius: BorderRadius.horizontal(right: Radius.circular(30)),
@@ -562,24 +641,27 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
           child: Row(
             children: [
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 122),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      room.title,
-                      style: _style(13),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      'ID：${room.id} 人气${(room.popularity / 1000).toStringAsFixed(1)}k',
-                      style: _style(9, Colors.white60),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                constraints: const BoxConstraints.tightFor(width: 112),
+                child: Transform.translate(
+                  offset: const Offset(0, -3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        room.title,
+                        style: _style(13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        'ID：${room.id} 人气${(room.popularity / 1000).toStringAsFixed(1)}k',
+                        style: _style(9, Colors.white60),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -587,9 +669,9 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                 onTap: () =>
                     ref.read(roomFavoritesProvider.notifier).toggle(room),
                 child: Container(
-                  decoration: _pill(Colors.white10),
+                  decoration: _pill(Colors.black12),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
+                    horizontal: 10,
                     vertical: 5,
                   ),
                   child: Text(favorite ? '已收藏' : '收藏', style: _style(11)),
@@ -669,10 +751,10 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
     final id = live.seats[index];
     final empty = id == null;
     final self = id == 7;
-    final mute = self ? live.muted : index == 2 || index == 5;
+    final mute = self ? live.muted : index == 2 || index == 4 || index == 8;
     final highlighted = index == 0 || index == 5;
     final locked = live.locked.contains(index);
-    final hot = index == 1;
+    final hot = index == 4;
     return GestureDetector(
       key: Key('seat-$index'),
       behavior: HitTestBehavior.opaque,
@@ -694,7 +776,11 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                       55,
                     )
                   else ...[
-                    if (hot || self && !mute)
+                    if (self &&
+                        !mute &&
+                        !MediaQuery.disableAnimationsOf(context))
+                      const SpeakingRings(key: Key('speaking-rings')),
+                    if (index == 1 || self && !mute)
                       Container(
                         width: 56,
                         height: 56,
@@ -708,8 +794,43 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                           ],
                         ),
                       ),
-                    Portrait(id, highlighted ? 51 : 55),
-                    if (highlighted) _frame(index == 0 ? 0 : 1, 69),
+                    Portrait(
+                      id,
+                      highlighted
+                          ? 51
+                          : index == 1
+                          ? 52
+                          : 55,
+                    ),
+                    if (index == 1)
+                      Container(
+                        width: 55,
+                        height: 55,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.transparent,
+                              Color(0xb2ef32da),
+                            ],
+                            stops: [0, .54, 1],
+                          ),
+                        ),
+                      ),
+                    if (highlighted)
+                      CustomPaint(
+                        foregroundPainter: const Glints(),
+                        child: _frame(index == 0 ? 0 : 1, index == 0 ? 70 : 66),
+                      ),
+                    if (index == 5)
+                      const Positioned(
+                        bottom: 6,
+                        right: 2,
+                        child: GiftArt(2, 20),
+                      ),
                     if (hot)
                       Positioned(
                         top: 0,
@@ -726,32 +847,66 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                 ],
               ),
             ),
-            Text(
-              empty ? '$index号麦' : live.name(id),
-              style: _style(
-                11,
-                empty
-                    ? Colors.white54
-                    : highlighted || index == 2
-                    ? _pink
-                    : Colors.white,
+            if (empty)
+              Text('$index号麦', style: _style(11, Colors.white54))
+            else if (index == 0)
+              ShaderMask(
+                shaderCallback: (rect) => const LinearGradient(
+                  colors: [
+                    Color(0xffffd054),
+                    Color(0xffff8548),
+                    Color(0xffea27f7),
+                  ],
+                ).createShader(rect),
+                child: Text('${live.name(id)}老师', style: _style(11)),
+              )
+            else
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      self
+                          ? live.name(id)
+                          : switch (index) {
+                              4 => '${live.name(id)}爱听歌',
+                              8 => '${live.name(id)}呀',
+                              _ => live.name(id),
+                            },
+                      style: _style(
+                        11,
+                        highlighted || index == 2 || index == 4
+                            ? _pink
+                            : Colors.white,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (index == 2)
+                    const Icon(Icons.favorite, color: _pink, size: 10),
+                ],
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
             if (!empty)
               Container(
                 decoration: _pill(Colors.black12),
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _art(
-                      'ic_room_seat_charm_${index == 0 || id == 5 ? "male" : "female"}',
+                      'ic_room_seat_charm_${index == 0 || index == 8 ? "male" : "female"}',
                       9,
                     ),
                     const SizedBox(width: 2),
-                    Text(index == 0 || self ? '0' : '495', style: _style(8)),
+                    Text(
+                      index == 0 || self || index == 8
+                          ? '0'
+                          : index == 4
+                          ? '1485'
+                          : '495',
+                      style: _style(8),
+                    ),
                   ],
                 ),
               ),
@@ -776,12 +931,20 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: math.min(live.room.participants, 16),
-              separatorBuilder: (_, _) => const SizedBox(width: 4),
+              separatorBuilder: (_, _) => const SizedBox(width: 2),
               itemBuilder: (_, i) => Stack(
                 alignment: Alignment.center,
                 children: [
-                  Portrait([2, 5, 4, 3, 1, 6, 7, 8][i % 8], 28),
-                  if (i % 4 != 3) _frame([1, 2, 3, 0, 3, 2, 1, 0][i % 8], 34),
+                  SizedBox.square(
+                    dimension: 34,
+                    child: Center(
+                      child: i % 8 == 5
+                          ? const GiftArt(12, 18)
+                          : Portrait([2, 5, 4, 3, 1, 6, 7, 8][i % 8], 28),
+                    ),
+                  ),
+                  if (i % 8 != 5 && i % 8 != 6 && i % 4 != 3)
+                    _frame([1, 2, 3, 0, 3, 2, 1, 0][i % 8], 34),
                 ],
               ),
             ),
@@ -828,7 +991,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
     height: 407,
     child: Stack(
       children: [
-        Positioned(left: 10, right: 0, top: 11, child: header()),
+        Positioned(left: 0, right: 0, top: 11, child: header()),
         Positioned(
           left: 12,
           top: 55,
@@ -904,12 +1067,12 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
   );
 
   Widget feed(double scale) {
-    final style = _style(13 * scale);
+    final style = _style(13 * scale).copyWith(height: 1.14);
     return Stack(
       children: [
         Positioned.fill(
           left: 20 * scale,
-          top: 18 * scale,
+          top: 12 * scale,
           right: 96 * scale,
           bottom: 35 * scale,
           child: ShaderMask(
@@ -917,7 +1080,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Colors.transparent, Colors.white, Colors.white],
-              stops: [0, .18, 1],
+              stops: [0, .17, 1],
             ).createShader(r),
             blendMode: BlendMode.dstIn,
             child: ListView.builder(
@@ -929,54 +1092,68 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                 final line = live.lines.reversed.elementAtOrNull(i);
                 return Align(
                   alignment: Alignment.centerLeft,
-                  child: Container(
-                    margin: EdgeInsets.only(top: 5.5 * scale),
-                    padding: EdgeInsets.symmetric(
-                      vertical: 5 * scale,
-                      horizontal: 9 * scale,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      top: 6 * scale,
+                      left: line?.premium == true ? 2 : 0,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.black26,
-                      borderRadius: BorderRadius.circular(12 * scale),
-                    ),
-                    child: line == null
-                        ? Text(
-                            '欢迎来到${live.room.title}，请文明交流。当前为本地模拟房间，不会录音、扣费或对外发送消息。',
-                            style: style.copyWith(color: Colors.amberAccent),
-                          )
-                        : Text.rich(
-                            TextSpan(
-                              style: style,
-                              children: [
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: Container(
-                                    margin: EdgeInsets.only(right: 4 * scale),
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 8 * scale,
-                                      vertical: 1 * scale,
-                                    ),
-                                    decoration: _pill(
-                                      line.special
-                                          ? const Color(0xff956e46)
-                                          : const Color(0xff368811),
-                                    ),
-                                    child: Text(
-                                      line.special ? '豪气初显' : '新人',
-                                      style: _style(8 * scale),
-                                    ),
-                                  ),
+                    child: CustomPaint(
+                      foregroundPainter: line?.premium == true
+                          ? const ArrivalTrim()
+                          : null,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 5 * scale,
+                          horizontal: 9 * scale,
+                        ),
+
+                        decoration: BoxDecoration(
+                          color: line?.premium == true
+                              ? const Color(0x91295051)
+                              : Colors.black26,
+                          borderRadius: BorderRadius.circular(12 * scale),
+                        ),
+                        child: line == null
+                            ? Text(
+                                '欢迎来到${live.room.title}，请文明交流。当前为本地模拟房间，不会录音、扣费或对外发送消息。',
+                                style: style.copyWith(
+                                  color: Colors.amberAccent,
                                 ),
+                              )
+                            : Text.rich(
                                 TextSpan(
-                                  text: '${line.name}：',
-                                  style: style.copyWith(
-                                    color: line.special ? _pink : Colors.white,
-                                  ),
+                                  style: style,
+                                  children: [
+                                    if (line.rank case final rank?)
+                                      WidgetSpan(
+                                        alignment: PlaceholderAlignment.middle,
+                                        child: Padding(
+                                          padding: EdgeInsets.only(
+                                            right: 4 * scale,
+                                          ),
+                                          child: RoomBadge(rank, scale: scale),
+                                        ),
+                                      ),
+                                    TextSpan(
+                                      text: '${line.name}：',
+                                      style: style.copyWith(
+                                        color: line.colored
+                                            ? _pink
+                                            : Colors.white,
+                                      ),
+                                    ),
+                                    if (line.sticker)
+                                      WidgetSpan(
+                                        alignment: PlaceholderAlignment.middle,
+                                        child: GiftArt(2, 25 * scale),
+                                      )
+                                    else
+                                      TextSpan(text: line.text),
+                                  ],
                                 ),
-                                TextSpan(text: line.text),
-                              ],
-                            ),
-                          ),
+                              ),
+                      ),
+                    ),
                   ),
                 );
               },
@@ -984,24 +1161,51 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
           ),
         ),
         Positioned(
-          bottom: 0,
-          right: 12 * scale,
+          bottom: 6 * scale,
+          right: 13 * scale,
           child: GestureDetector(
             onTap: () => setState(() => promo = (promo + 1) % 5),
+            onHorizontalDragEnd: (d) => setState(
+              () => promo =
+                  (promo + (d.velocity.pixelsPerSecond.dx > 0 ? 4 : 1)) % 5,
+            ),
             child: Column(
               children: [
-                GiftArt([7, 3, 2, 5, 12][promo], 53 * scale),
-                Text(
-                  ['麋鹿竞速', '圣诞奇遇记', '温暖小熊', '平安喵', '欢乐派对'][promo],
-                  style: _style(12 * scale, Colors.amber).copyWith(
-                    fontWeight: FontWeight.w900,
-                    shadows: const [
-                      Shadow(
-                        color: Colors.red,
-                        blurRadius: 2,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: SizedBox(
+                    key: ValueKey(promo),
+                    height: 62 * scale,
+                    width: 66 * scale,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        CustomPaint(
+                          foregroundPainter: const Glints(),
+                          child: GiftArt([7, 3, 2, 5, 12][promo], 56 * scale),
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          child: Text(
+                            ['麋鹿竞速', '圣诞奇遇记', '温暖小熊', '平安喵', '欢乐派对'][promo],
+                            style: _style(12 * scale, const Color(0xffffe543))
+                                .copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  shadows: [
+                                    for (int i = 0; i < 8; i++)
+                                      Shadow(
+                                        color: const Color(0xffc42b07),
+                                        offset: Offset.fromDirection(
+                                          i * math.pi / 4,
+                                          1.4 * scale,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 SizedBox(height: 8 * scale),
@@ -1103,25 +1307,13 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            live.room.category == '一起聊天'
-                ? 'assets/ui/room_ocean.png'
-                : 'assets/ui/bg_live_room_default.webp',
-            fit: BoxFit.cover,
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0x38144575),
-                  Color(0x34206fbd),
-                  Color(0x70122037),
-                ],
-              ),
+          if (live.room.category == '一起聊天')
+            const RoomOcean()
+          else
+            Image.asset(
+              'assets/ui/bg_live_room_default.webp',
+              fit: BoxFit.cover,
             ),
-          ),
           SafeArea(
             child: LayoutBuilder(
               builder: (_, box) {

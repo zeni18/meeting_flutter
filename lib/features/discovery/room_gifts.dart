@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/widgets.dart';
+import 'room_art.dart';
 
 class GiftArt extends StatelessWidget {
   const GiftArt(this.index, this.size, {super.key});
@@ -151,7 +152,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                               }),
                               child: Container(
                                 width: 38 * s,
-                                alignment: Alignment.center,
+                                alignment: const Alignment(0, .35),
                                 child: Stack(
                                   alignment: Alignment.topCenter,
                                   children: [
@@ -199,16 +200,14 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                       recipient = null;
                       error = null;
                     }),
-                    child: Container(
-                      width: 30 * s,
-                      height: 30 * s,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: _pink),
-                        color: recipient == null ? _pink : Colors.transparent,
+                    child: CustomPaint(
+                      painter: _AllSeatsRing(recipient == null),
+                      child: SizedBox.square(
+                        dimension: 30 * s,
+                        child: Center(
+                          child: Text('全麦', style: TextStyle(fontSize: 10 * s)),
+                        ),
                       ),
-                      child: Text('全麦', style: TextStyle(fontSize: 10 * s)),
                     ),
                   ),
                   SizedBox(width: 14 * s),
@@ -233,18 +232,18 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            SizedBox(height: 8 * s),
+                            SizedBox(height: 5 * s),
                             Text(
                               name,
                               style: TextStyle(
-                                fontSize: 13 * s,
+                                fontSize: tab == index ? 14 * s : 13 * s,
                                 fontWeight: tab == index
                                     ? FontWeight.bold
                                     : FontWeight.normal,
                                 color: tab == index ? _pink : Colors.white54,
                               ),
                             ),
-                            SizedBox(height: 5 * s),
+                            SizedBox(height: 7 * s),
                             Container(
                               height: 3,
                               width: 12,
@@ -263,14 +262,25 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                     onTap: () => setState(() => syncWall = !syncWall),
                     child: Row(
                       children: [
-                        Icon(
-                          syncWall
-                              ? Icons.check_circle
-                              : Icons.radio_button_unchecked,
-                          size: 14 * s,
-                          color: _pink,
+                        Container(
+                          width: 12 * s,
+                          height: 12 * s,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: syncWall ? _gradient : null,
+                            border: syncWall
+                                ? null
+                                : Border.all(color: Colors.white54),
+                          ),
+                          child: syncWall
+                              ? Icon(
+                                  Icons.check,
+                                  size: 9 * s,
+                                  color: Colors.white,
+                                )
+                              : null,
                         ),
-                        Text(' 同步到心意墙', style: TextStyle(fontSize: 11 * s)),
+                        Text(' 同步到心意墙', style: TextStyle(fontSize: 12 * s)),
                       ],
                     ),
                   ),
@@ -279,65 +289,76 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
               ),
             ),
             Expanded(
-              child: GridView.count(
-                key: ValueKey(tab),
-                padding: EdgeInsets.zero,
-                crossAxisCount: 4,
-                childAspectRatio: .93,
-                children: [
-                  for (final i in _items[tab])
-                    GestureDetector(
-                      key: Key('gift-$i'),
-                      onTap: () => setState(() {
-                        selected = i;
-                        error = null;
-                      }),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: selected == i ? _pink : Colors.transparent,
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Colors.white, Colors.transparent],
+                  stops: [0, .90, 1],
+                ).createShader(rect),
+                child: GridView.count(
+                  key: ValueKey(tab),
+                  padding: EdgeInsets.zero,
+                  crossAxisCount: 4,
+                  childAspectRatio: .93,
+                  children: [
+                    for (final i in _items[tab])
+                      GestureDetector(
+                        key: Key('gift-$i'),
+                        onTap: () => setState(() {
+                          selected = i;
+                          error = null;
+                        }),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: selected == i ? _pink : Colors.transparent,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            color: selected == i ? Colors.white10 : null,
                           ),
-                          borderRadius: BorderRadius.circular(10),
-                          color: selected == i ? Colors.white10 : null,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: FittedBox(child: GiftArt(i, 60 * s)),
-                            ),
-                            SizedBox(height: 5 * s),
-                            Text(
-                              _catalog[i].$1,
-                              style: TextStyle(
-                                fontSize: 10 * s,
-                                color: Colors.white,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: FittedBox(
+                                  child: _GiftTileArt(i, seasonal: tab == 0),
+                                ),
                               ),
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/ui/ic_coin_14.webp',
-                                  width: 10 * s,
+                              SizedBox(height: 5 * s),
+                              Text(
+                                _catalog[i].$1,
+                                style: TextStyle(
+                                  fontSize: 10 * s,
+                                  color: Colors.white,
                                 ),
-                                Text(
-                                  ' ${_catalog[i].$2}',
-                                  style: TextStyle(fontSize: 9 * s),
-                                ),
-                              ],
-                            ),
-                          ],
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/ui/ic_coin_14.webp',
+                                    width: 10 * s,
+                                  ),
+                                  Text(
+                                    ' ${_catalog[i].$2}',
+                                    style: TextStyle(fontSize: 9 * s),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
             SizedBox(
               height: 56 * s,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10 * s),
+                padding: EdgeInsets.fromLTRB(10 * s, 0, 10 * s, 8 * s),
                 child: Row(
                   children: [
                     Image.asset('assets/ui/ic_coin_14.webp', width: 18 * s),
@@ -386,8 +407,11 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
+                                  const Spacer(),
                                   Text('$count'),
+                                  const Spacer(),
                                   const Icon(Icons.keyboard_arrow_up, size: 16),
+                                  const SizedBox(width: 4),
                                 ],
                               ),
                             ),
@@ -424,4 +448,104 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
       ),
     );
   }
+}
+
+class _GiftTileArt extends StatelessWidget {
+  const _GiftTileArt(this.id, {required this.seasonal});
+  final int id;
+  final bool seasonal;
+  @override
+  Widget build(BuildContext context) {
+    final marker = switch (id) {
+      0 => '福袋',
+      1 => '',
+      8 || 10 || 11 => '全 特',
+      _ => '特',
+    };
+    final ribbon = switch (id) {
+      1 || 2 => '限时活动',
+      3 || 4 || 5 => '圣诞节',
+      _ => '',
+    };
+    return SizedBox(
+      width: 82,
+      height: 58,
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          CustomPaint(
+            foregroundPainter: const Glints(),
+            child: GiftArt(id, 55),
+          ),
+          if (seasonal && marker.isNotEmpty)
+            Positioned(
+              right: 2,
+              top: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 1),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(3),
+                  color: Colors.white10,
+                ),
+                child: Text(
+                  marker,
+                  style: const TextStyle(
+                    fontSize: 8,
+                    height: 1.2,
+                    color: Color(0xffec62ff),
+                  ),
+                ),
+              ),
+            ),
+          if (seasonal && ribbon.isNotEmpty)
+            Positioned(
+              left: 11,
+              bottom: 1,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: id < 3
+                      ? const Color(0xff44ac22)
+                      : const Color(0xffff3000),
+                  borderRadius: BorderRadius.circular(1),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+                child: Text(
+                  ribbon,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 5,
+                    height: 1,
+                    letterSpacing: 0,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AllSeatsRing extends CustomPainter {
+  const _AllSeatsRing(this.selected);
+  final bool selected;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()..color = _pink;
+    if (selected) {
+      canvas.drawOval(Offset.zero & size, pen);
+      return;
+    }
+    pen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .75;
+    const step = 6.283185307179586 / 30;
+    for (int i = 0; i < 30; i++) {
+      canvas.drawArc(Offset.zero & size, step * i, step * .52, false, pen);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_AllSeatsRing old) => old.selected != selected;
 }
