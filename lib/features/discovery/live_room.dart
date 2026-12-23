@@ -1232,10 +1232,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
   }
 
   Widget bar() {
-    final unread = ref
-        .watch(unreadProvider)
-        .where((id) => id != 'square')
-        .length;
+    final unread = ref.watch(unreadProvider).messageTotal;
     Widget action(String label, String icon, VoidCallback tap) => Semantics(
       label: label,
       button: true,

@@ -70,10 +70,12 @@ class RoomGiftPanel extends StatefulWidget {
     required this.seats,
     required this.balance,
     this.target,
+    this.direct = false,
   });
   final List<int?> seats;
   final int balance;
   final int? target;
+  final bool direct;
   @override
   State<RoomGiftPanel> createState() => _RoomGiftPanelState();
 }
@@ -115,106 +117,119 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
     final size = MediaQuery.sizeOf(context);
     final s = (size.width / 375).clamp(.78, 1.2);
     return Container(
-      height: (403 * s + MediaQuery.paddingOf(context).bottom).clamp(
-        0.0,
-        size.height * .92,
-      ),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xff0a3336), Color(0xff04161b), Color(0xff050e13)],
-        ),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+      height:
+          ((widget.direct ? 353 : 403) * s +
+                  MediaQuery.paddingOf(context).bottom)
+              .clamp(0.0, size.height * .92),
+      decoration: BoxDecoration(
+        color: widget.direct ? const Color(0xff0b0012) : null,
+        gradient: widget.direct
+            ? null
+            : const LinearGradient(
+                colors: [
+                  Color(0xff0a3336),
+                  Color(0xff04161b),
+                  Color(0xff050e13),
+                ],
+              ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
       ),
       child: SafeArea(
         top: false,
         child: Column(
           children: [
-            SizedBox(
-              height: 50 * s,
-              child: Row(
-                children: [
-                  SizedBox(width: 16 * s),
-                  Text(
-                    '送给',
-                    style: TextStyle(fontSize: 12 * s, color: Colors.white60),
-                  ),
-                  SizedBox(width: 10 * s),
-                  Expanded(
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        for (final (pos, id) in widget.seats.indexed)
-                          if (id != null && id != 7)
-                            GestureDetector(
-                              onTap: () => setState(() {
-                                recipient = id;
-                                error = null;
-                              }),
-                              child: Container(
-                                width: 38 * s,
-                                alignment: const Alignment(0, .35),
-                                child: Stack(
-                                  alignment: Alignment.topCenter,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(1),
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color:
-                                            recipient == id || recipient == null
-                                            ? _pink
-                                            : Colors.transparent,
-                                      ),
-                                      child: Portrait(id, 28 * s),
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsets.only(top: 25 * s),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 3,
-                                        ),
+            if (!widget.direct) ...[
+              SizedBox(
+                height: 50 * s,
+                child: Row(
+                  children: [
+                    SizedBox(width: 16 * s),
+                    Text(
+                      '送给',
+                      style: TextStyle(fontSize: 12 * s, color: Colors.white60),
+                    ),
+                    SizedBox(width: 10 * s),
+                    Expanded(
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          for (final (pos, id) in widget.seats.indexed)
+                            if (id != null && id != 7)
+                              GestureDetector(
+                                onTap: () => setState(() {
+                                  recipient = id;
+                                  error = null;
+                                }),
+                                child: Container(
+                                  width: 38 * s,
+                                  alignment: const Alignment(0, .35),
+                                  child: Stack(
+                                    alignment: Alignment.topCenter,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(1),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
+                                          shape: BoxShape.circle,
+                                          color:
+                                              recipient == id ||
+                                                  recipient == null
+                                              ? _pink
+                                              : Colors.transparent,
                                         ),
-                                        child: Text(
-                                          pos == 0 ? '房主' : '$pos麦',
-                                          style: TextStyle(
-                                            color: Colors.black,
-                                            fontSize: 8 * s,
+                                        child: Portrait(id, 28 * s),
+                                      ),
+                                      Padding(
+                                        padding: EdgeInsets.only(top: 25 * s),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            pos == 0 ? '房主' : '$pos麦',
+                                            style: TextStyle(
+                                              color: Colors.black,
+                                              fontSize: 8 * s,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  GestureDetector(
-                    onTap: () => setState(() {
-                      recipient = null;
-                      error = null;
-                    }),
-                    child: CustomPaint(
-                      painter: _AllSeatsRing(recipient == null),
-                      child: SizedBox.square(
-                        dimension: 30 * s,
-                        child: Center(
-                          child: Text('全麦', style: TextStyle(fontSize: 10 * s)),
+                    GestureDetector(
+                      onTap: () => setState(() {
+                        recipient = null;
+                        error = null;
+                      }),
+                      child: CustomPaint(
+                        painter: _AllSeatsRing(recipient == null),
+                        child: SizedBox.square(
+                          dimension: 30 * s,
+                          child: Center(
+                            child: Text(
+                              '全麦',
+                              style: TextStyle(fontSize: 10 * s),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 14 * s),
-                ],
+                    SizedBox(width: 14 * s),
+                  ],
+                ),
               ),
-            ),
-            const Divider(height: 1, color: Colors.white10),
+              const Divider(height: 1, color: Colors.white10),
+            ],
             SizedBox(
               height: 47 * s,
               child: Row(

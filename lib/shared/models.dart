@@ -53,6 +53,9 @@ abstract class Message with _$Message {
     required String senderId,
     required String text,
     required DateTime sentAt,
+    @Default('text') String type,
+    @Default('') String mediaUrl,
+    @Default(0) int durationSeconds,
   }) = _Message;
   factory Message.fromJson(Json json) => _$MessageFromJson(json);
 }

@@ -9,6 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:metting_flutter/app/app.dart';
 import 'package:metting_flutter/core/network/api.dart' show useMock;
 import 'package:metting_flutter/shared/providers.dart';
+import 'package:metting_flutter/shared/social.dart' show unreadProvider;
+import 'package:metting_flutter/features/chat/media_device.dart';
+
+import 'fake_media.dart';
 
 import 'widget_test.dart' show MemoryStore;
 
@@ -55,6 +59,41 @@ Future<void> checkLoginInk(ui.Image image, {required bool password}) async {
   );
 }
 
+// Check painted digit bounds independently of the Text widget's line box.
+Future<void> checkUnreadInk(ui.Image image) async {
+  final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+  void check(String label, Rect pill, int color) {
+    var x0 = image.width, y0 = image.height, x1 = 0, y1 = 0;
+    var fill = 0;
+    for (var y = pill.top.toInt(); y < pill.bottom; y++) {
+      for (var x = pill.left.toInt(); x < pill.right; x++) {
+        final pixel = data.getUint32((y * image.width + x) * 4) >>> 8;
+        if (pixel == color) fill++;
+        if (((pixel >> 8) & 255) < 165) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+    expect(
+      fill,
+      greaterThan(pill.width * pill.height * .4),
+      reason: '$label 底色',
+    );
+    expect(y1 - y0, greaterThan(10), reason: '$label 数字可见');
+    final ink = Rect.fromLTRB(x0.toDouble(), y0.toDouble(), x1 + 1.0, y1 + 1.0);
+    expect(ink.center.dx, closeTo(pill.center.dx, 1), reason: '$label 水平居中');
+    expect(ink.center.dy, closeTo(pill.center.dy, 1), reason: '$label 垂直居中');
+  }
+
+  check('晚星', const Rect.fromLTWH(994, 936, 40, 34), 0xf74c31);
+  check('可可', const Rect.fromLTWH(994, 1162, 40, 34), 0xf74c31);
+  check('系统通知', const Rect.fromLTWH(978, 1388, 56, 34), 0xf74c31);
+  check('广场', const Rect.fromLTWH(351, 2208, 25, 33), 0xee60f8);
+  check('消息', const Rect.fromLTWH(777, 2208, 38, 33), 0xee60f8);
+}
+
 void main() {
   testWidgets('capture verification flow', (t) async {
     expect(useMock, isTrue, reason: '界面预览只能使用本地 Mock 数据');
@@ -79,15 +118,22 @@ void main() {
       }
       await loader.load();
       await (FontLoader(
+        'BadgeDigits',
+      )..addFont(rootBundle.load('assets/fonts/Roboto-Regular.ttf'))).load();
+      await (FontLoader(
         'MaterialIcons',
       )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
     });
     final key = GlobalKey();
+    final media = TestMediaDevice();
     await t.pumpWidget(
       RepaintBoundary(
         key: key,
         child: ProviderScope(
-          overrides: [localProvider.overrideWithValue(MemoryStore())],
+          overrides: [
+            localProvider.overrideWithValue(MemoryStore()),
+            mediaDeviceProvider.overrideWithValue(media),
+          ],
           child: const VoiceApp(),
         ),
       ),
@@ -111,6 +157,7 @@ void main() {
           if (name == 'password' || name == 'phone') {
             await checkLoginInk(img, password: name == 'password');
           }
+          if (name == 'inbox') await checkUnreadInk(img);
         } finally {
           img.dispose();
         }
@@ -234,5 +281,216 @@ void main() {
     await t.pumpAndSettle();
     await tap('查看相册');
     await capture('album');
+    Future<void> back() async {
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+    }
+
+    Future<void> control(String id) async {
+      await t.tap(find.byKey(Key('chat-$id')));
+      await t.pumpAndSettle();
+    }
+
+    await back();
+    await tap('聊天');
+    await capture('chat');
+    // Coordinates measured on the 1080 x 2340 Android reference.
+    final intro = t.getRect(find.byKey(const Key('chat-intro')));
+    expect(intro.bottom * 2.75, closeTo(702, 5));
+    void checkCenter(String key, double x, double y) {
+      final point = t.getCenter(find.byKey(Key('chat-$key'))) * 2.75;
+      expect(point.dx, closeTo(x, 6), reason: '$key center x');
+      expect(point.dy, closeTo(y, 6), reason: '$key center y');
+    }
+
+    checkCenter('send', 942, 2150);
+    checkCenter('gift', 737, 2270);
+    checkCenter('face', 954, 2270);
+    await control('face');
+    await capture('chat-faces');
+    checkCenter('keyboard', 954, 1623);
+    await back();
+    await control('voice');
+    await capture('chat-voice');
+    await control('keyboard');
+    await control('gift');
+    await capture('chat-gift');
+    await back();
+    await t.tap(find.byTooltip('聊天菜单'));
+    await capture('chat-options');
+    await back();
+    await tap('添加快捷回复');
+    await capture('chat-quick');
+    await tap('添加快捷文字');
+    await capture('chat-quick-edit');
+    await back();
+    await back();
+    await tap('小姐姐聊会');
+    await capture('chat-thread');
+    expect(
+      t.getRect(find.byKey(const Key('chat-intro'))).bottom,
+      closeTo(intro.bottom, 1),
+    );
+    t.view.physicalSize = const Size(880, 1760);
+    t.view.viewInsets = FakeViewPadding(bottom: 660);
+    await capture('chat-small');
+    t.view.resetViewInsets();
+    t.view.physicalSize = const Size(1080, 2340);
+    await back();
+    await back();
+    await tap('消息');
+    await capture('notification');
+    await t.tap(find.byTooltip('关闭通知提示'));
+    await capture('inbox');
+    Future<void> menu(String tooltip) async {
+      await t.tap(find.byTooltip(tooltip));
+      await t.pumpAndSettle();
+    }
+
+    await menu('消息管理');
+    await capture('inbox-manage');
+    await tap('设置通知');
+    await capture('notification-settings');
+    await back();
+    await t.longPress(find.text('小满'));
+    await capture('conversation-menu');
+    await back();
+    await menu('消息管理');
+    await tap('批量删除');
+    await capture('batch');
+    await tap('我知道了');
+    await t.tap(find.byKey(const ValueKey('select-u1')));
+    await capture('batch-selected');
+    await tap('取消');
+    expect(find.text('小姐姐聊会'), findsOneWidget);
+    await tap('小满');
+    await capture('conversation');
+    expect(find.text('今晚有空吗？'), findsOneWidget);
+    await tap('好呀，八点见！');
+    await capture('conversation-reply');
+    expect(find.text('灵感回复推荐'), findsNothing);
+    await t.enterText(find.byType(TextField), '我去准备耳机');
+    await t.pump();
+    await control('send');
+    await capture('conversation-long');
+    expect(find.text('我去准备耳机').hitTestable(), findsOneWidget);
+    await back();
+    await tap('晚星');
+    await capture('received');
+    await t.longPress(find.text('早上好呀'));
+    await capture('bubble-menu');
+    await back();
+    await control('warmth');
+    await capture('warmth');
+    await tap('亲密规则');
+    await capture('warmth-rules');
+    await t.scrollUntilVisible(
+      find.text('100℃'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await capture('warmth-levels');
+    await back();
+    await back();
+    await tap('加好友');
+    await capture('friend');
+    await back();
+    await control('call');
+    await capture('call-modal');
+    await back();
+    for (final action in ['备注', '举报', '拉黑']) {
+      await menu('聊天菜单');
+      await tap(action);
+      await capture(
+        const {'备注': 'note', '举报': 'report', '拉黑': 'block'}[action]!,
+      );
+      if (action == '举报') {
+        await tap('举报须知');
+        await capture('report-rules');
+        await back();
+      }
+      await back();
+    }
+    final incoming = t.getRect(find.byKey(const ValueKey('bubble-welcome-u3')));
+    expect(incoming.left * 2.75, closeTo(178, 3));
+    expect(incoming.top * 2.75, closeTo(817, 5));
+    expect(incoming.height * 2.75, closeTo(109, 4));
+    expect(find.text('灵感回复推荐'), findsOneWidget);
+    await tap('早上好呀，朋友！');
+    await capture('answered');
+    expect(find.text('灵感回复推荐'), findsNothing);
+    await back();
+    await capture('after-reply');
+    expect(
+      t.getTopLeft(find.text('晚星')).dy,
+      lessThan(t.getTopLeft(find.text('南音')).dy),
+    );
+
+    await tap('可可');
+    await capture('media-thread');
+    await t.tap(find.bySemanticsLabel('查看聊天图片'));
+    await capture('media-enlarged');
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(find.byKey(const Key('confirm-photo')), findsNothing);
+    await back();
+    await control('camera');
+    await capture('camera-confirm');
+    expect(media.camera, isTrue);
+    await tap('取消');
+    expect(find.bySemanticsLabel('查看聊天图片'), findsOneWidget);
+    await control('photo');
+    await capture('media-photo');
+    expect(media.camera, isFalse);
+    await tap('发送图片');
+    await capture('media-sent-photo');
+    await control('voice');
+    final press = await t.startGesture(
+      t.getCenter(find.byKey(const Key('hold-record'))),
+    );
+    await t.pump(const Duration(milliseconds: 600));
+    await capture('recording');
+    await press.moveBy(const Offset(0, -95));
+    await capture('record-cancel');
+    await press.up();
+    await t.pumpAndSettle();
+    expect(media.cancelled, 1);
+    expect(media.saved, 0);
+    final again = await t.startGesture(
+      t.getCenter(find.byKey(const Key('hold-record'))),
+    );
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 4100));
+    await again.up();
+    await capture('sent-media');
+    expect(media.saved, 1);
+    await back();
+    await capture('media-inbox');
+    expect(find.text('[语音]'), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+    final emptyStore = MemoryStore()..token = 'local-demo-only';
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: ProviderScope(
+          overrides: [
+            localProvider.overrideWithValue(emptyStore),
+            conversationsProvider.overrideWith((_) async => []),
+          ],
+          child: const VoiceApp(),
+        ),
+      ),
+    );
+    for (int i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await tap('消息');
+    await t.tap(find.byTooltip('关闭通知提示'));
+    await t.pumpAndSettle();
+    ProviderScope.containerOf(
+      t.element(find.text('联系人')),
+      listen: false,
+    ).read(unreadProvider.notifier).clearMessages();
+    await capture('inbox-empty');
+    expect(find.text('去首页'), findsOneWidget);
   });
 }

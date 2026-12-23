@@ -643,7 +643,7 @@ as bool,
 /// @nodoc
 mixin _$Message {
 
- String get id; String get senderId; String get text; DateTime get sentAt;
+ String get id; String get senderId; String get text; DateTime get sentAt; String get type; String get mediaUrl; int get durationSeconds;
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -657,20 +657,20 @@ $MessageCopyWith<Message> get copyWith => _$MessageCopyWithImpl<Message>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Message;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Message&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.senderId, _this.senderId) || other.senderId == _this.senderId)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Message&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.senderId, _this.senderId) || other.senderId == _this.senderId)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.sentAt, _this.sentAt) || other.sentAt == _this.sentAt)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.mediaUrl, _this.mediaUrl) || other.mediaUrl == _this.mediaUrl)&&(identical(other.durationSeconds, _this.durationSeconds) || other.durationSeconds == _this.durationSeconds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Message;
-  return Object.hash(runtimeType,_this.id,_this.senderId,_this.text,_this.sentAt);
+  return Object.hash(runtimeType,_this.id,_this.senderId,_this.text,_this.sentAt,_this.type,_this.mediaUrl,_this.durationSeconds);
 }
 
 @override
 String toString() {
   final _this = this as Message;
-  return 'Message(id: ${_this.id}, senderId: ${_this.senderId}, text: ${_this.text}, sentAt: ${_this.sentAt})';
+  return 'Message(id: ${_this.id}, senderId: ${_this.senderId}, text: ${_this.text}, sentAt: ${_this.sentAt}, type: ${_this.type}, mediaUrl: ${_this.mediaUrl}, durationSeconds: ${_this.durationSeconds})';
 }
 
 
@@ -681,7 +681,7 @@ abstract mixin class $MessageCopyWith<$Res>  {
   factory $MessageCopyWith(Message value, $Res Function(Message) _then) = _$MessageCopyWithImpl;
 @useResult
 $Res call({
- String id, String senderId, String text, DateTime sentAt
+ String id, String senderId, String text, DateTime sentAt, String type, String mediaUrl, int durationSeconds
 });
 
 
@@ -698,13 +698,16 @@ class _$MessageCopyWithImpl<$Res>
 
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? senderId = null,Object? text = null,Object? sentAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? senderId = null,Object? text = null,Object? sentAt = null,Object? type = null,Object? mediaUrl = null,Object? durationSeconds = null,}) {
   return _then(Message(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,sentAt: null == sentAt ? _self.sentAt : sentAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,mediaUrl: null == mediaUrl ? _self.mediaUrl : mediaUrl // ignore: cast_nullable_to_non_nullable
+as String,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -789,10 +792,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String senderId,  String text,  DateTime sentAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String senderId,  String text,  DateTime sentAt,  String type,  String mediaUrl,  int durationSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Message() when $default != null:
-return $default(_that.id,_that.senderId,_that.text,_that.sentAt);case _:
+return $default(_that.id,_that.senderId,_that.text,_that.sentAt,_that.type,_that.mediaUrl,_that.durationSeconds);case _:
   return orElse();
 
 }
@@ -810,10 +813,10 @@ return $default(_that.id,_that.senderId,_that.text,_that.sentAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String senderId,  String text,  DateTime sentAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String senderId,  String text,  DateTime sentAt,  String type,  String mediaUrl,  int durationSeconds)  $default,) {final _that = this;
 switch (_that) {
 case _Message():
-return $default(_that.id,_that.senderId,_that.text,_that.sentAt);case _:
+return $default(_that.id,_that.senderId,_that.text,_that.sentAt,_that.type,_that.mediaUrl,_that.durationSeconds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -830,10 +833,10 @@ return $default(_that.id,_that.senderId,_that.text,_that.sentAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String senderId,  String text,  DateTime sentAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String senderId,  String text,  DateTime sentAt,  String type,  String mediaUrl,  int durationSeconds)?  $default,) {final _that = this;
 switch (_that) {
 case _Message() when $default != null:
-return $default(_that.id,_that.senderId,_that.text,_that.sentAt);case _:
+return $default(_that.id,_that.senderId,_that.text,_that.sentAt,_that.type,_that.mediaUrl,_that.durationSeconds);case _:
   return null;
 
 }
@@ -845,13 +848,16 @@ return $default(_that.id,_that.senderId,_that.text,_that.sentAt);case _:
 @JsonSerializable()
 
 class _Message implements Message {
-  const _Message({required this.id, required this.senderId, required this.text, required this.sentAt});
+  const _Message({required this.id, required this.senderId, required this.text, required this.sentAt, this.type = 'text', this.mediaUrl = '', this.durationSeconds = 0});
   factory _Message.fromJson(Map<String, dynamic> json) => _$MessageFromJson(json);
 
 @override final  String id;
 @override final  String senderId;
 @override final  String text;
 @override final  DateTime sentAt;
+@override@JsonKey() final  String type;
+@override@JsonKey() final  String mediaUrl;
+@override@JsonKey() final  int durationSeconds;
 
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
@@ -866,18 +872,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Message&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.text, text) || other.text == text)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Message&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.text, text) || other.text == text)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.type, type) || other.type == type)&&(identical(other.mediaUrl, mediaUrl) || other.mediaUrl == mediaUrl)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,senderId,text,sentAt);
+    return Object.hash(runtimeType,id,senderId,text,sentAt,type,mediaUrl,durationSeconds);
 }
 
 @override
 String toString() {
-    return 'Message(id: $id, senderId: $senderId, text: $text, sentAt: $sentAt)';
+    return 'Message(id: $id, senderId: $senderId, text: $text, sentAt: $sentAt, type: $type, mediaUrl: $mediaUrl, durationSeconds: $durationSeconds)';
 }
 
 
@@ -888,7 +894,7 @@ abstract mixin class _$MessageCopyWith<$Res> implements $MessageCopyWith<$Res> {
   factory _$MessageCopyWith(_Message value, $Res Function(_Message) _then) = __$MessageCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String senderId, String text, DateTime sentAt
+ String id, String senderId, String text, DateTime sentAt, String type, String mediaUrl, int durationSeconds
 });
 
 
@@ -905,13 +911,16 @@ class __$MessageCopyWithImpl<$Res>
 
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? senderId = null,Object? text = null,Object? sentAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? senderId = null,Object? text = null,Object? sentAt = null,Object? type = null,Object? mediaUrl = null,Object? durationSeconds = null,}) {
   return _then(_Message(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,sentAt: null == sentAt ? _self.sentAt : sentAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,mediaUrl: null == mediaUrl ? _self.mediaUrl : mediaUrl // ignore: cast_nullable_to_non_nullable
+as String,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

@@ -77,6 +77,9 @@ _Message _$MessageFromJson(Map<String, dynamic> json) => _Message(
   senderId: json['senderId'] as String,
   text: json['text'] as String,
   sentAt: DateTime.parse(json['sentAt'] as String),
+  type: json['type'] as String? ?? 'text',
+  mediaUrl: json['mediaUrl'] as String? ?? '',
+  durationSeconds: (json['durationSeconds'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$MessageToJson(_Message instance) => <String, dynamic>{
@@ -84,6 +87,9 @@ Map<String, dynamic> _$MessageToJson(_Message instance) => <String, dynamic>{
   'senderId': instance.senderId,
   'text': instance.text,
   'sentAt': instance.sentAt.toIso8601String(),
+  'type': instance.type,
+  'mediaUrl': instance.mediaUrl,
+  'durationSeconds': instance.durationSeconds,
 };
 
 _Conversation _$ConversationFromJson(Map<String, dynamic> json) =>

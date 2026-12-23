@@ -181,7 +181,7 @@ class _SquareState extends ConsumerState<SquarePage> {
   @override
   Widget build(BuildContext context) {
     final drafts = ref.watch(_draftsProvider);
-    final unread = ref.watch(unreadProvider).contains('square');
+    final unread = ref.watch(unreadProvider)['square'] ?? 0;
     final following = ref.watch(followsProvider);
     final liked = ref.watch(momentLikesProvider);
     return SocialBackground(
@@ -205,11 +205,11 @@ class _SquareState extends ConsumerState<SquarePage> {
                       interactions,
                       icon: Icons.notifications_none_rounded,
                     ),
-                    if (unread)
-                      const Positioned(
+                    if (unread > 0)
+                      Positioned(
                         top: -3,
                         right: -3,
-                        child: CountBadge(1, pink: true),
+                        child: CountBadge(unread, pink: true),
                       ),
                   ],
                 ),
@@ -224,8 +224,7 @@ class _SquareState extends ConsumerState<SquarePage> {
               () => ref.invalidate(momentsProvider),
               (items) {
                 final feed = [...drafts, ...items].where((p) {
-                  if (topic != null &&
-                      demoPostExtras[p.id]?.$1 != topic) {
+                  if (topic != null && demoPostExtras[p.id]?.$1 != topic) {
                     return false;
                   }
                   return switch (tab) {

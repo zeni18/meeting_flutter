@@ -21,6 +21,9 @@ dependencies:
   just_audio: ^0.10.6
   flutter_localizations:
     sdk: flutter
+  image_picker: ^1.2.4
+  record: ^7.2.0
+  path_provider: ^2.1.7
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -31,6 +34,10 @@ dev_dependencies:
   drift_dev: ^2.36.0
 flutter:
   uses-material-design: true
+  fonts:
+    - family: BadgeDigits
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
   assets:
     - assets/audio/
     - assets/ui/

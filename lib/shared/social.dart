@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/network/api.dart';
+import '../core/network/mock_server.dart' show demoInbox;
 import '../features/discovery/frame.dart' show highlight, dim;
 
 const demoPostExtras = {
@@ -34,19 +35,33 @@ class DemoFollows extends Notifier<Set<String>> {
   }
 }
 
-final unreadProvider = NotifierProvider.autoDispose<Unread, Set<String>>(
+final unreadProvider = NotifierProvider.autoDispose<Unread, Map<String, int>>(
   Unread.new,
 );
 
-class Unread extends Notifier<Set<String>> {
+extension UnreadCounts on Map<String, int> {
+  int get messageTotal => entries.fold(
+    0,
+    (total, entry) => entry.key == 'square' ? total : total + entry.value,
+  );
+}
+
+class Unread extends Notifier<Map<String, int>> {
   @override
-  Set<String> build() =>
-      useMock ? {'square', 'system', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6'} : {};
+  Map<String, int> build() => useMock
+      ? {
+          'square': 1,
+          'system': 40,
+          // The seeded photo thread ends in two incoming messages.
+          for (final id in demoInbox.keys) id: id == 'u4' ? 2 : 1,
+        }
+      : {};
   void read(String id) {
-    if (state.contains(id)) state = {...state}..remove(id);
+    if (state.containsKey(id)) state = {...state}..remove(id);
   }
 
-  void clearMessages() => state = state.where((id) => id == 'square').toSet();
+  void clearMessages() =>
+      state = {...state}..removeWhere((id, _) => id != 'square');
 }
 
 class CountBadge extends StatelessWidget {
@@ -54,19 +69,48 @@ class CountBadge extends StatelessWidget {
   final int count;
   final bool pink;
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minWidth: 13, minHeight: 13),
-    padding: const EdgeInsets.symmetric(horizontal: 3),
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: pink ? const Color(0xffe842ce) : const Color(0xffff4b27),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Text(
-      '$count',
-      style: const TextStyle(fontSize: 10, color: Colors.white, height: 1.1),
-    ),
-  );
+  Widget build(BuildContext context) {
+    if (count <= 0) return const SizedBox.shrink();
+    final label = count > 99 ? '99+' : '$count';
+    // Physical dimensions measured on the 1080px reference, at 2.75 DPR.
+    final unit = pink
+        ? 1 / 2.75
+        : (MediaQuery.sizeOf(context).width / 1080).clamp(.27, .41);
+    final width = pink
+        ? 25 + 13 * (label.length - 1)
+        : 40 + 16 * (label.length - 1);
+    return Container(
+      width: width * unit,
+      height: (pink ? 33 : 34) * unit,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: pink ? const Color(0xffee60f8) : const Color(0xfff74c31),
+        borderRadius: BorderRadius.circular(18 * unit),
+      ),
+      // Center the painted digits. Roboto's "1" leaves more space on the right.
+      child: Transform.translate(
+        offset: Offset(
+          label == '1' ? (pink ? 1 : 1.5) * unit : 0,
+          pink ? 0 : unit,
+        ),
+        child: Text(
+          label,
+          semanticsLabel: '$count 条未读',
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            inherit: false,
+            fontFamily: 'BadgeDigits',
+            fontSize: (pink ? 23 : 29) * unit,
+            color: Colors.white,
+            height: 1,
+            leadingDistribution: TextLeadingDistribution.even,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class NavArt extends ConsumerWidget {
@@ -76,8 +120,8 @@ class NavArt extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadProvider);
     final count = switch (route) {
-      '/square' => unread.contains('square') ? 1 : 0,
-      '/message' => unread.where((i) => i != 'square').length,
+      '/square' => unread['square'] ?? 0,
+      '/message' => unread.messageTotal,
       _ => 0,
     };
     return Stack(
@@ -85,7 +129,11 @@ class NavArt extends ConsumerWidget {
       children: [
         Image.asset(asset, width: 28, height: 28),
         if (count > 0)
-          Positioned(left: 23, top: -1, child: CountBadge(count, pink: true)),
+          Positioned(
+            left: count > 9 ? 22 : 24,
+            top: -1.4,
+            child: CountBadge(count, key: ValueKey('unread$route'), pink: true),
+          ),
       ],
     );
   }
@@ -114,18 +162,20 @@ class SocialTabs extends StatelessWidget {
     this.trailing, {
     super.key,
     this.badge = false,
+    this.inbox = false,
   });
   final List<String> labels;
   final int current;
   final ValueChanged<int> select;
   final Widget trailing;
   final bool badge;
+  final bool inbox;
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 54,
     child: Row(
       children: [
-        const SizedBox(width: 16),
+        SizedBox(width: inbox ? 12 : 16),
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -136,27 +186,41 @@ class SocialTabs extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => select(i),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 7),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: inbox ? 9.5 : 7,
+                      ),
                       child: Stack(
                         clipBehavior: Clip.none,
                         alignment: Alignment.center,
                         children: [
                           SizedBox(
                             height: 50,
-                            child: Center(
+                            child: Align(
+                              alignment: inbox
+                                  ? const Alignment(0, -.14)
+                                  : Alignment.center,
+                              widthFactor: 1,
                               child: Text(
                                 label,
                                 style: TextStyle(
-                                  fontSize: i == current ? 21 : 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: i == current ? Colors.white : dim,
+                                  fontSize: i == current
+                                      ? 21
+                                      : (inbox ? 14.5 : 15),
+                                  fontWeight: inbox
+                                      ? FontWeight.w600
+                                      : FontWeight.bold,
+                                  color: inbox
+                                      ? (i == current
+                                            ? const Color(0xffeae6ff)
+                                            : const Color(0xff7b788c))
+                                      : (i == current ? Colors.white : dim),
                                 ),
                               ),
                             ),
                           ),
                           if (i == current)
                             Positioned(
-                              bottom: 6,
+                              bottom: inbox ? 7 : 6,
                               child: Container(
                                 width: 16,
                                 height: 3,
@@ -184,7 +248,7 @@ class SocialTabs extends StatelessWidget {
           ),
         ),
         trailing,
-        const SizedBox(width: 14),
+        SizedBox(width: inbox ? 4 : 14),
       ],
     ),
   );

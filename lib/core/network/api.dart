@@ -7,7 +7,9 @@ const useMock = bool.fromEnvironment('USE_MOCK', defaultValue: true);
 const apiBase = String.fromEnvironment('API_BASE_URL');
 
 class ApiClient {
-  ApiClient({bool mock = useMock, String base = apiBase, MockServer? server}) {
+  final bool isMock;
+  ApiClient({bool mock = useMock, String base = apiBase, MockServer? server})
+    : isMock = mock {
     if (!mock &&
         (!base.startsWith('https://') ||
             Uri.tryParse(base)?.host.isEmpty != false)) {

@@ -84,6 +84,15 @@ final _rooms = <Json>[
     },
 ];
 
+// Leave u2 without a thread so the first-contact screen is reachable.
+const demoInbox = {
+  'u1': '那就说好了，晚上八点见！',
+  'u3': '早上好呀',
+  'u4': '你那边的海也这么蓝吗？',
+  'u5': '今天有空一起听歌吗？',
+  'u6': '我刚更新了动态，去看看吧。',
+};
+
 class MockServer extends Interceptor {
   MockServer({
     this.latency = const Duration(milliseconds: 180),
@@ -91,23 +100,59 @@ class MockServer extends Interceptor {
   }) {
     if (seedInbox) {
       final time = DateTime.now().toUtc();
-      for (final (i, sample) in const [
-        '晚安，明天一起听歌吧。',
-        '你喜欢听哪首歌？',
-        '刚拍到了今天的晚霞。',
-        '要不要一起开黑呀？',
-        '今天有空一起听歌吗？',
-        '我刚更新了动态，去看看吧。',
-      ].indexed) {
-        final id = _people[i]['id'] as String;
+      for (final (i, entry) in demoInbox.entries.indexed) {
+        final id = entry.key;
+        final last = time.subtract(Duration(minutes: 8 + i * 29));
         _threads[id] = [
+          if (id == 'u4') ...[
+            {
+              ..._message(id, '今天去看海了，给你看看'),
+              'sentAt': last
+                  .subtract(const Duration(minutes: 3))
+                  .toIso8601String(),
+            },
+            {
+              ..._message(id, '[图片]'),
+              'type': 'image',
+              'mediaUrl': 'asset:assets/ui/room_ocean.png',
+              'sentAt': last
+                  .subtract(const Duration(minutes: 2))
+                  .toIso8601String(),
+            },
+            {
+              ..._message(_me['id'], '好漂亮！海边风大吗？'),
+              'sentAt': last
+                  .subtract(const Duration(minutes: 1))
+                  .toIso8601String(),
+            },
+            {
+              ..._message(id, '[语音]'),
+              'type': 'voice',
+              'mediaUrl': 'asset:assets/audio/4.wav',
+              'durationSeconds': 3,
+              'sentAt': last.toIso8601String(),
+            },
+          ],
+          if (id == 'u1')
+            for (final (minutes, sender, text) in [
+              (12, id, '今天想听什么歌？'),
+              (11, _me['id'], '想听你上次唱的那首民谣'),
+              (10, id, '好呀，我刚好练了新的版本 😊'),
+              (2, _me['id'], '今晚有空吗？'),
+              (1, id, '八点左右可以，你呢？'),
+              (1, _me['id'], '可以，到时候我来找你'),
+            ])
+              {
+                ..._message(sender, text),
+                'sentAt': last
+                    .subtract(Duration(minutes: minutes))
+                    .toIso8601String(),
+              },
           {
             'id': 'welcome-$id',
             'senderId': id,
-            'text': sample,
-            'sentAt': time
-                .subtract(Duration(minutes: 8 + i * 25))
-                .toIso8601String(),
+            'text': entry.value,
+            'sentAt': last.toIso8601String(),
           },
         ];
       }
@@ -253,9 +298,40 @@ class MockServer extends Interceptor {
       case ('GET', ['v1', 'conversations', final id, 'messages']):
         person(id);
         return list(_threads[id] ?? []);
+      case ('DELETE', ['v1', 'conversations']):
+        final ids = body['ids'];
+        if (ids is! List<String>) throw invalid;
+        for (final id in ids) {
+          person(id);
+        }
+        for (final id in ids) {
+          _threads.remove(id);
+        }
+        return {'ok': true};
+      case (
+        'DELETE',
+        ['v1', 'conversations', final id, 'messages', final messageId],
+      ):
+        person(id);
+        _threads[id]?.removeWhere((m) => m['id'] == messageId);
+        return {'ok': true};
       case ('POST', ['v1', 'conversations', final id, 'messages']):
         person(id);
-        final message = _message(_me['id'], field('text', 500));
+        final type = body['type'] ?? 'text';
+        if (!const ['text', 'image', 'voice'].contains(type)) throw invalid;
+        final duration = body['durationSeconds'];
+        if (type == 'voice' &&
+            (duration is! int || duration < 1 || duration > 60)) {
+          throw invalid;
+        }
+        final message = type == 'text'
+            ? _message(_me['id'], field('text', 500))
+            : {
+                ..._message(_me['id'], type == 'voice' ? '[语音]' : '[图片]'),
+                'type': type,
+                'mediaUrl': field('mediaUrl', 4096),
+                if (type == 'voice') 'durationSeconds': duration,
+              };
         (_threads[id] ??= []).add(message);
         return message;
       case ('POST', ['v1', 'matches']):

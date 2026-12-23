@@ -260,10 +260,29 @@ void main() {
     expect(find.text('已欣赏'), findsOneWidget);
     await back();
     await tap('消息');
-    expect(find.text('7'), findsOneWidget);
+    await t.tap(find.byTooltip('关闭通知提示'));
+    await waitForUi();
+    Finder unread(String value) => find.descendant(
+      of: find.byKey(const ValueKey('unread/message')),
+      matching: find.text(value),
+    );
+    expect(unread('46'), findsOneWidget);
     await tap('小满');
+    expect(find.text('今天想听什么歌？'), findsOneWidget);
+    expect(find.text('今晚有空吗？'), findsOneWidget);
     await back();
-    expect(find.text('6'), findsOneWidget);
+    expect(unread('45'), findsOneWidget);
+    await tap('晚星');
+    expect(find.text('灵感回复推荐'), findsOneWidget);
+    await tap('早上好呀，朋友！');
+    expect(find.text('灵感回复推荐'), findsNothing);
+    await back();
+    expect(unread('44'), findsOneWidget);
+    expect(find.text('早上好呀，朋友！'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.text('晚星')).dy,
+      lessThan(t.getTopLeft(find.text('小满')).dy),
+    );
     await tap('联系人');
     expect(find.text('系统通知'), findsNothing);
     await tap('广场');
@@ -394,8 +413,35 @@ void main() {
     expect(store.terms, ['小满']);
     await tap('小满');
     await tap('聊天');
+    await tap('添加快捷回复');
+    await tap('添加快捷文字');
+    await t.enterText(find.byType(TextFormField), '聊点什么');
+    await tap('确定');
+    await t.binding.handlePopRoute();
+    await settle();
+    await tap('聊点什么');
+    final draft = t.widget<TextField>(find.byType(TextField)).controller!;
+    expect(draft.text, '聊点什么');
+    Future<void> control(String key) async {
+      await t.tap(find.byKey(Key(key)));
+      await settle();
+    }
+
+    await control('chat-face');
+    await control('face-0');
+    expect(draft.text, '聊点什么😁');
+    await control('chat-delete');
+    expect(draft.text, '聊点什么');
+    await t.binding.handlePopRoute();
+    await settle();
+    await control('chat-voice');
+    expect(find.text('按住说话'), findsOneWidget);
+    await control('chat-keyboard');
+    expect(draft.text, '聊点什么');
     await t.enterText(find.byType(TextField), '晚上好');
-    await tap('发送');
+    await t.pump();
+    await t.tap(find.byKey(const Key('chat-send')));
+    await settle();
     expect(find.text('晚上好'), findsOneWidget);
     await t.binding.handlePopRoute();
     await settle();
@@ -403,6 +449,8 @@ void main() {
     await settle();
     await tap('取消');
     await tap('消息');
+    await t.tap(find.byTooltip('关闭通知提示'));
+    await settle();
     expect(find.text('晚上好'), findsOneWidget);
     await tap('广场');
     expect(find.text('推荐'), findsOneWidget);

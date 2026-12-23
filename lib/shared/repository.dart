@@ -42,9 +42,42 @@ class VoiceRepository {
       '/conversations/${Uri.encodeComponent(id)}/messages';
   Future<List<Message>> messages(String id) =>
       _list(_thread(id), Message.fromJson);
+  Future<void> deleteLocalChats(List<String> ids) async {
+    if (!api.isMock) throw StateError('仅支持本地会话');
+    await api.request('DELETE', '/conversations', data: {'ids': ids});
+  }
+
+  Future<void> deleteLocalMessage(String id, String messageId) async {
+    if (!api.isMock) throw StateError('仅支持本地消息');
+    await api.request(
+      'DELETE',
+      '${_thread(id)}/${Uri.encodeComponent(messageId)}',
+    );
+  }
+
   Future<Message> send(String id, String text) async => Message.fromJson(
     await api.request('POST', _thread(id), data: {'text': text}),
   );
+  // File and blob URLs belong to this device. Never send them to a server.
+  Future<Message> sendLocalMedia(
+    String id,
+    String url, {
+    int? voiceSeconds,
+  }) async {
+    if (!api.isMock) throw StateError('媒体上传尚未接入');
+    return Message.fromJson(
+      await api.request(
+        'POST',
+        _thread(id),
+        data: {
+          'type': voiceSeconds == null ? 'image' : 'voice',
+          'mediaUrl': url,
+          'durationSeconds': ?voiceSeconds,
+        },
+      ),
+    );
+  }
+
   Future<MatchResult> publish(String type, String requirement) async =>
       MatchResult.fromJson(
         await api.request(

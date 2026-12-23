@@ -2,6 +2,21 @@
 
 用用户提供的模拟器版 APK，在雷电 14 上登录后浏览。截图尺寸为 1080 × 2340 像素，屏幕密度为 440 dpi。以下数值是这台设备的物理像素，坐标从左上角算起。Flutter 在不同屏幕上需要按比例布局，并保留系统安全区。实拍参考图仅保存在本机，未纳入代码仓库。
 
+## 消息、私聊及 H5 页面
+
+在雷电中通过 Android 当前 Activity 和无障碍控件树核对。WebView 的范围以设备物理像素记录。未获取网页源码、私有链接或登录凭据。
+
+| 入口 | 原版实际容器 | Flutter 本地实现 |
+| --- | --- | --- |
+| 消息列表 | MainActivity，RecyclerView 和原生文本控件 | 消息管理、设置通知、置顶、批量选择与删除 |
+| 对话 | ImChatActivity，原生列表和输入框 | 消息气泡、长按复制与本地删除、输入工具栏 |
+| 对话右上角心形 | 同一 Activity 内嵌 WebView，从 y=468 到 2340，占屏高 80% | 可滚动底部面板，展示模拟亲密度和互动入口 |
+| 亲密规则 | WebViewActivity，网页覆盖全屏 | 本地滚动说明页，含关系类型、陪伴值增长与 10℃ 至 100℃ 阈值表，后续规则仅摘要 |
+| 举报表单 | ReportActivity，原生 GridView 和 EditText | 本地类型选择、图片和描述校验，无真实提交 |
+| 举报须知 | WebViewActivity，网页从 y=230 到 2340，顶部原生标题栏 | 本地须知页 |
+
+备注页、通知引导和批量操作提示已对照可见界面。加好友、通话选择按 APK 布局资源实现，未向原版用户发起好友申请、通话、举报、拉黑或送礼。确认提示和模拟结果由 Flutter 提供。演示数据仅保留在当前运行期间。
+
 ## 首页与房间的测量基准
 
 | 元素 | 左上角 x, y | 宽 × 高 | 观察 |
@@ -77,7 +92,9 @@
 
 ### 重复检查
 
-运行 `flutter test` 验证布局与交互。运行 `flutter test test/ui_preview.dart` 会从登录引导进入密码页、手机号验证、语音房和用户详情，检查上表中的位置，并在 `build/ui-preview/` 输出 16 张 PNG。小屏验证码图预留了 240dp 键盘区域。默认加载 Windows 微软雅黑，其他环境可用 `--dart-define=PREVIEW_FONT=/path/to/font.ttf` 指定中文字体。截图只允许在本地 Mock 模式生成。
+运行 `flutter test` 验证布局与交互。运行 `flutter test test/ui_preview.dart` 会从登录引导进入密码页、手机号验证、语音房、用户详情和私聊，检查上表中的位置，并在 `build/ui-preview/` 输出 PNG。亲密互动、规则首页、陪伴值表与举报须知分别输出为 `warmth.png`、`warmth-rules.png`、`warmth-levels.png`、`report-rules.png`。小屏验证码图预留了 240dp 键盘区域。默认加载 Windows 微软雅黑，其他环境可用 `--dart-define=PREVIEW_FONT=/path/to/font.ttf` 指定中文字体。截图只允许在本地 Mock 模式生成。
+
+通知引导铃铛、亲密互动装饰和规则页标题插画取自原版实拍，已移除头像、昵称、系统状态栏和互动数值。当前用户和对方头像、昵称、数值、按钮及规则正文由 Flutter 单独渲染。
 
 ## 覆盖范围
 

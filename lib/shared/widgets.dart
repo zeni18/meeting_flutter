@@ -199,11 +199,11 @@ class _Portrait extends CustomPainter {
   bool shouldRepaint(_Portrait old) => old.seed != seed;
 }
 
-final _playingProvider = NotifierProvider.autoDispose<_Playback, String?>(
-  _Playback.new,
+final playingProvider = NotifierProvider.autoDispose<VoicePlayback, String?>(
+  VoicePlayback.new,
 );
 
-class _Playback extends Notifier<String?> {
+class VoicePlayback extends Notifier<String?> {
   AudioPlayer? _player;
   @override
   String? build() {
@@ -213,13 +213,14 @@ class _Playback extends Notifier<String?> {
     return null;
   }
 
+  Future<void> stop() async {
+    state = null;
+    await _player?.stop();
+  }
+
   Future<void> toggle(String url) async {
+    if (state == url) return stop();
     final player = _player ??= AudioPlayer();
-    if (state == url) {
-      state = null;
-      await player.stop();
-      return;
-    }
     state = url;
     try {
       await player.setAudioSource(
@@ -240,26 +241,71 @@ class VoiceButton extends ConsumerWidget {
     super.key,
     this.compact = false,
     this.profileScale,
+    this.chatScale,
   });
   final double? profileScale;
+  final double? chatScale;
   final bool compact;
   final Profile profile;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final url = profile.voiceUrl;
-    final playing = ref.watch(_playingProvider) == url;
+    final playing = ref.watch(playingProvider) == url;
     Future<void> toggle() async {
       try {
-        await ref.read(_playingProvider.notifier).toggle(url);
+        await ref.read(playingProvider.notifier).toggle(url);
       } catch (_) {
         if (context.mounted) notice(context, '语音暂时无法播放');
       }
     }
 
+    const durations = {1: 4, 2: 3, 3: 4, 4: 3, 5: 3, 6: 4};
+    final length = useMock ? durations[profile.avatar] : null;
+    if (chatScale case final s?) {
+      return Semantics(
+        button: true,
+        label: playing ? '暂停试听' : '试听${profile.name}',
+        child: GestureDetector(
+          onTap: toggle,
+          child: Container(
+            width: 65 * s,
+            height: 20 * s,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xff4c2979), Color(0xff822772)],
+              ),
+              borderRadius: BorderRadius.circular(20 * s),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                if (playing)
+                  Icon(Icons.pause_circle_filled, size: 16 * s, color: accent)
+                else
+                  Image.asset(
+                    'assets/ui/ic_tweet_voice_play_female.webp',
+                    width: 16 * s,
+                  ),
+                Image.asset(
+                  'assets/ui/biz_ic_sound_wave_13.webp',
+                  width: 24 * s,
+                ),
+                if (length != null)
+                  Text(
+                    '$length″',
+                    style: TextStyle(
+                      color: const Color(0xffff95e6),
+                      fontSize: 10 * s,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final u = profileScale;
     if (u != null) {
-      const durations = {1: 4, 2: 3, 3: 4, 4: 3, 5: 3, 6: 4};
-      final length = useMock ? durations[profile.avatar] : null;
       return Semantics(
         label: playing ? '暂停试听' : '试听${profile.name}',
         button: true,
