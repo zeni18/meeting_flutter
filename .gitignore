@@ -50,3 +50,4 @@ app.*.map.json
 # Local reference APKs
 /*.apk
 android/.kotlin/
+/tool/backend/node_modules/

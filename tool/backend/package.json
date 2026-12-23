@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "@resvg/resvg-js": "^2.6.2",
+    "@viz-js/viz": "^3.32.0",
+    "ajv-draft-04": "^1.0.0"
+  }
+}

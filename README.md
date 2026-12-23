@@ -24,7 +24,8 @@ Android 设备可以用 `flutter devices` 确认设备后执行 `flutter run -d 
 ## 服务端联调
 
 - [服务端设计、接口与数据表映射](docs/backend/README.md)
-- [核心关系总图](#核心关系) · [字段级 ER 图](docs/backend/README.md#字段级-er-图) · [PostgreSQL 建表脚本](docs/backend/schema.sql)
+- [接口与表对照](docs/backend/operations.md) · [数据字典与分区 ER 图](docs/backend/dictionary.md) · [PostgreSQL 建表脚本](docs/backend/schema.sql)
+- [50 张表高清 ER 图](docs/backend/er.png) · [矢量图](docs/backend/er.svg) · [旧库升级](docs/backend/upgrade_03.sql)
 - [服务端实现说明和验收项](docs/server-api.md)
 - [OpenAPI 3.0.3 定义和 JSON 示例](docs/openapi.json)
 
@@ -35,6 +36,8 @@ flutter run -d chrome --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=ht
 ```
 
 ## 核心关系
+
+下图展示基础版本。完整 0.3 设计包含 91 个 HTTP 操作和 50 张表，见[全部业务关系](docs/backend/dictionary.md)。
 
 每个方框列出英文表名和中文表注释。读一条记录能关联多少条目标记录时，看连线靠近目标表的一端。双短线表示恰好一条，圆圈加短线表示零或一条，圆圈加三叉表示零到多条。
 
@@ -94,5 +97,7 @@ flutter analyze
 flutter test
 flutter build web
 ```
+
+服务端资料的生成与验证步骤见 [工具说明](tool/backend/README.md)。
 
 修改 Freezed 模型或 Drift 表后重跑代码生成。接口改动同步更新 tool/export_api.dart 中的约束和调用样例，再导出 OpenAPI。契约测试会比较样例与仓库中的文档，并校验必填字段和类型。

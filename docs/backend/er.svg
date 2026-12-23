@@ -1,326 +1,1091 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" role="img" aria-labelledby="title desc">
-<title id="title">花选 · 核心关系</title>
-<desc id="desc">用户资料连接关注、动态、房间、私聊和匹配。双短线表示恰好一条，圆圈与短线表示零或一条，圆圈与三叉表示零到多条。</desc>
-<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif} .link:hover path,.link:hover circle{stroke:#97caff;stroke-width:3}.link:hover text{fill:#97caff}</style>
-<rect width="1800" height="1250" fill="#292929"/>
-<style>.entity:is(:hover,:focus) rect{stroke:#badaff;stroke-width:4}svg:has(#accounts:is(:hover,:focus)) .link:not(.rel-accounts){opacity:.18}svg:has(#accounts:is(:hover,:focus)) .rel-accounts path{stroke:#92c2ff;stroke-width:2.6}svg:has(#accounts:is(:hover,:focus)) .rel-accounts text{fill:#badaff}
-svg:has(#auth_sessions:is(:hover,:focus)) .link:not(.rel-auth_sessions){opacity:.18}svg:has(#auth_sessions:is(:hover,:focus)) .rel-auth_sessions path{stroke:#92c2ff;stroke-width:2.6}svg:has(#auth_sessions:is(:hover,:focus)) .rel-auth_sessions text{fill:#badaff}
-svg:has(#sms_challenges:is(:hover,:focus)) .link:not(.rel-sms_challenges){opacity:.18}svg:has(#sms_challenges:is(:hover,:focus)) .rel-sms_challenges path{stroke:#92c2ff;stroke-width:2.6}svg:has(#sms_challenges:is(:hover,:focus)) .rel-sms_challenges text{fill:#badaff}
-svg:has(#profiles:is(:hover,:focus)) .link:not(.rel-profiles){opacity:.18}svg:has(#profiles:is(:hover,:focus)) .rel-profiles path{stroke:#92c2ff;stroke-width:2.6}svg:has(#profiles:is(:hover,:focus)) .rel-profiles text{fill:#badaff}
-svg:has(#follows:is(:hover,:focus)) .link:not(.rel-follows){opacity:.18}svg:has(#follows:is(:hover,:focus)) .rel-follows path{stroke:#92c2ff;stroke-width:2.6}svg:has(#follows:is(:hover,:focus)) .rel-follows text{fill:#badaff}
-svg:has(#profile_labels:is(:hover,:focus)) .link:not(.rel-profile_labels){opacity:.18}svg:has(#profile_labels:is(:hover,:focus)) .rel-profile_labels path{stroke:#92c2ff;stroke-width:2.6}svg:has(#profile_labels:is(:hover,:focus)) .rel-profile_labels text{fill:#badaff}
-svg:has(#moments:is(:hover,:focus)) .link:not(.rel-moments){opacity:.18}svg:has(#moments:is(:hover,:focus)) .rel-moments path{stroke:#92c2ff;stroke-width:2.6}svg:has(#moments:is(:hover,:focus)) .rel-moments text{fill:#badaff}
-svg:has(#rooms:is(:hover,:focus)) .link:not(.rel-rooms){opacity:.18}svg:has(#rooms:is(:hover,:focus)) .rel-rooms path{stroke:#92c2ff;stroke-width:2.6}svg:has(#rooms:is(:hover,:focus)) .rel-rooms text{fill:#badaff}
-svg:has(#room_presence:is(:hover,:focus)) .link:not(.rel-room_presence){opacity:.18}svg:has(#room_presence:is(:hover,:focus)) .rel-room_presence path{stroke:#92c2ff;stroke-width:2.6}svg:has(#room_presence:is(:hover,:focus)) .rel-room_presence text{fill:#badaff}
-svg:has(#room_favorites:is(:hover,:focus)) .link:not(.rel-room_favorites){opacity:.18}svg:has(#room_favorites:is(:hover,:focus)) .rel-room_favorites path{stroke:#92c2ff;stroke-width:2.6}svg:has(#room_favorites:is(:hover,:focus)) .rel-room_favorites text{fill:#badaff}
-svg:has(#conversations:is(:hover,:focus)) .link:not(.rel-conversations){opacity:.18}svg:has(#conversations:is(:hover,:focus)) .rel-conversations path{stroke:#92c2ff;stroke-width:2.6}svg:has(#conversations:is(:hover,:focus)) .rel-conversations text{fill:#badaff}
-svg:has(#messages:is(:hover,:focus)) .link:not(.rel-messages){opacity:.18}svg:has(#messages:is(:hover,:focus)) .rel-messages path{stroke:#92c2ff;stroke-width:2.6}svg:has(#messages:is(:hover,:focus)) .rel-messages text{fill:#badaff}
-svg:has(#match_requests:is(:hover,:focus)) .link:not(.rel-match_requests){opacity:.18}svg:has(#match_requests:is(:hover,:focus)) .rel-match_requests path{stroke:#92c2ff;stroke-width:2.6}svg:has(#match_requests:is(:hover,:focus)) .rel-match_requests text{fill:#badaff}
-svg:has(#match_candidates:is(:hover,:focus)) .link:not(.rel-match_candidates){opacity:.18}svg:has(#match_candidates:is(:hover,:focus)) .rel-match_candidates path{stroke:#92c2ff;stroke-width:2.6}svg:has(#match_candidates:is(:hover,:focus)) .rel-match_candidates text{fill:#badaff}</style>
-<text x="58" y="68" font-size="36" font-weight="700" text-anchor="start" fill="#f5f3ef">花选 · 核心关系</text>
-<text x="59" y="106" font-size="19" font-weight="400" text-anchor="start" fill="#c4c6ca">14 张表    /    17 条外键关系</text>
-<path d="M760 75 h72" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(760 75) rotate(0)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="844" y="82" font-size="20" font-weight="400" text-anchor="start" fill="#f5f3ef">恰好一条</text>
-<path d="M1011 75 h72" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(1011 75) rotate(0)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<text x="1095" y="82" font-size="20" font-weight="400" text-anchor="start" fill="#f5f3ef">零或一条</text>
-<path d="M1262 75 h72" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(1262 75) rotate(0)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<text x="1346" y="82" font-size="20" font-weight="400" text-anchor="start" fill="#f5f3ef">零到多条</text>
-<path d="M1513 75 h72" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(1513 75) rotate(0)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="1597" y="82" font-size="20" font-weight="400" text-anchor="start" fill="#f5f3ef">一到多条</text>
-<path d="M59 132 H1741" stroke="#4c4c4e" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g class="link rel-accounts rel-auth_sessions"><title>auth_sessions.user_id → accounts.id</title>
-<path d="M760 224 L428 224" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(760 224) rotate(180)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(428 224) rotate(0)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="542" y="207" width="106" height="34" fill="#292929"/>
-<text x="595" y="232" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">建立会话</text>
-</g>
-<g class="link rel-accounts rel-profiles"><title>profiles.user_id → accounts.id</title>
-<path d="M900 278 L900 420" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(900 278) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(900 420) rotate(-90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="847" y="329" width="106" height="34" fill="#292929"/>
-<text x="900" y="354" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">建立资料</text>
-</g>
-<g class="link rel-profiles rel-profile_labels"><title>profile_labels.user_id → profiles.user_id</title>
-<path d="M718 445 L652 445 Q642 445 642 435 L642 407 Q642 397 632 397 L377 397" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(718 445) rotate(180)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(377 397) rotate(0)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="429" y="380" width="172" height="34" fill="#292929"/>
-<text x="515" y="405" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">添加标签或技能</text>
-</g>
-<g class="link rel-profiles rel-follows"><title>follows.follower_id → profiles.user_id</title>
-<path d="M1082 448 L1423 448" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(1082 448) rotate(0)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(1423 448) rotate(180)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="1200" y="431" width="106" height="34" fill="#292929"/>
-<text x="1253" y="456" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">发起关注</text>
-</g>
-<g class="link rel-profiles rel-follows"><title>follows.target_id → profiles.user_id</title>
-<path d="M1082 500 L1423 500" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(1082 500) rotate(0)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(1423 500) rotate(180)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="1211" y="483" width="84" height="34" fill="#292929"/>
-<text x="1253" y="508" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">被关注</text>
-</g>
-<g class="link rel-profiles rel-rooms"><title>rooms.owner_id → profiles.user_id</title>
-<path d="M804 528 L804 655 Q804 665 794 665 L457 665 Q447 665 447 675 L447 774" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(804 528) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(447 774) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="394" y="694" width="106" height="34" fill="#292929"/>
-<text x="447" y="719" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">创建房间</text>
-</g>
-<g class="link rel-rooms rel-room_favorites"><title>room_favorites.room_id → rooms.id</title>
-<path d="M391 882 L391 920 Q391 930 381 930 L282 930 Q272 930 272 940 L272 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(391 882) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(272 1058) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="230" y="967" width="84" height="34" fill="#292929"/>
-<text x="272" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">被收藏</text>
-</g>
-<g class="link rel-profiles rel-room_favorites"><title>room_favorites.user_id → profiles.user_id</title>
-<path d="M756 528 L756 626 Q756 636 746 636 L163 636 Q153 636 153 646 L153 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(756 528) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(153 1058) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="100" y="967" width="106" height="34" fill="#292929"/>
-<text x="153" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">收藏房间</text>
-</g>
-<g class="link rel-rooms rel-room_presence"><title>room_presence.room_id → rooms.id</title>
-<path d="M503 882 L503 920 Q503 930 513 930 L612 930 Q622 930 622 940 L622 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(503 882) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(622 1058) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="569" y="967" width="106" height="34" fill="#292929"/>
-<text x="622" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">容纳成员</text>
-</g>
-<g class="link rel-profiles rel-room_presence"><title>room_presence.user_id → profiles.user_id</title>
-<path d="M852 528 L852 696 Q852 706 842 706 L759 706 Q749 706 749 716 L749 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(852 528) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(749 1058) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="696" y="967" width="106" height="34" fill="#292929"/>
-<text x="749" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">进入房间</text>
-</g>
-<g class="link rel-profiles rel-moments"><title>moments.author_id → profiles.user_id</title>
-<path d="M718 504 L652 504 Q642 504 642 514 L642 544 Q642 554 632 554 L377 554" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(718 504) rotate(180)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(377 554) rotate(0)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="466" y="537" width="106" height="34" fill="#292929"/>
-<text x="519" y="562" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">发布动态</text>
-</g>
-<g class="link rel-profiles rel-conversations"><title>conversations.member_a → profiles.user_id</title>
-<path d="M900 528 L900 663 Q900 673 910 673 L973 673 Q983 673 983 683 L983 774" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(900 528) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(983 774) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="940" y="693" width="86" height="34" fill="#292929"/>
-<text x="983" y="718" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">成员 A</text>
-</g>
-<g class="link rel-profiles rel-conversations"><title>conversations.member_b → profiles.user_id</title>
-<path d="M948 528 L948 632 Q948 642 958 642 L1107 642 Q1117 642 1117 652 L1117 774" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(948 528) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(1117 774) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="1074" y="693" width="86" height="34" fill="#292929"/>
-<text x="1117" y="718" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">成员 B</text>
-</g>
-<g class="link rel-conversations rel-messages"><title>messages.member_a,member_b → conversations.member_a, member_b</title>
-<path d="M1050 882 L1050 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(1050 882) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(1050 1058) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="997" y="957" width="106" height="34" fill="#292929"/>
-<text x="1050" y="982" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">包含消息</text>
-</g>
-<g class="link rel-profiles rel-match_requests"><title>match_requests.requester_id → profiles.user_id</title>
-<path d="M996 528 L996 601 Q996 611 1006 611 L1400 611 Q1410 611 1410 621 L1410 774" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(996 528) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(1410 774) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="1357" y="693" width="106" height="34" fill="#292929"/>
-<text x="1410" y="718" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">发起匹配</text>
-</g>
-<g class="link rel-profiles rel-match_candidates"><title>match_candidates.candidate_id → profiles.user_id</title>
-<path d="M1044 528 L1044 570 Q1044 580 1054 580 L1640 580 Q1650 580 1650 590 L1650 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(1044 528) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(1650 1058) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="1586" y="967" width="128" height="34" fill="#292929"/>
-<text x="1650" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">作为候选人</text>
-</g>
-<g class="link rel-match_requests rel-match_candidates"><title>match_candidates.request_id,requester_id → match_requests.id, requester_id</title>
-<path d="M1410 882 L1410 917 Q1410 927 1420 927 L1440 927 Q1450 927 1450 937 L1450 1058" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(1410 882) rotate(90)">
-<path d="M12 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 -12 V12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(1450 1058) rotate(-90)">
-<path d="M0 -12 L20 0 L0 12" stroke="#babbbd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="0" r="7.6" fill="#292929" stroke="#f5f3ef" stroke-width="2"/>
-</g>
-<rect x="1397" y="967" width="106" height="34" fill="#292929"/>
-<text x="1450" y="992" font-size="21" font-weight="700" text-anchor="middle" fill="#f5f3ef">列出候选</text>
-</g>
-<g id="auth_sessions" class="entity" tabindex="0" aria-label="auth_sessions 登录会话"><rect x="128" y="170" width="300" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="152" y="219" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">auth_sessions</text>
-<text x="152" y="252" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">登录会话</text>
-</g>
-<g id="accounts" class="entity" tabindex="0" aria-label="accounts 用户账号"><rect x="760" y="170" width="280" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="784" y="219" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">accounts</text>
-<text x="784" y="252" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">用户账号</text>
-</g>
-<g id="sms_challenges" class="entity" tabindex="0" aria-label="sms_challenges 短信验证码"><rect x="1368" y="170" width="308" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="1392" y="219" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">sms_challenges</text>
-<text x="1392" y="252" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">短信验证码</text>
-</g>
-<g id="profile_labels" class="entity" tabindex="0" aria-label="profile_labels 用户标签与技能"><rect x="63" y="343" width="314" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="87" y="392" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">profile_labels</text>
-<text x="87" y="425" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">用户标签与技能</text>
-</g>
-<g id="moments" class="entity" tabindex="0" aria-label="moments 广场动态"><rect x="63" y="500" width="314" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="87" y="549" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">moments</text>
-<text x="87" y="582" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">广场动态</text>
-</g>
-<g id="profiles" class="entity" tabindex="0" aria-label="profiles 用户资料"><rect x="718" y="420" width="364" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="742" y="469" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">profiles</text>
-<text x="742" y="502" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">用户资料</text>
-</g>
-<g id="follows" class="entity" tabindex="0" aria-label="follows 用户关注关系"><rect x="1423" y="420" width="314" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="1447" y="469" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">follows</text>
-<text x="1447" y="502" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">用户关注关系</text>
-</g>
-<g id="rooms" class="entity" tabindex="0" aria-label="rooms 语音房间"><rect x="305" y="774" width="284" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="329" y="823" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">rooms</text>
-<text x="329" y="856" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">语音房间</text>
-</g>
-<g id="conversations" class="entity" tabindex="0" aria-label="conversations 双人私聊会话"><rect x="904" y="774" width="292" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="928" y="823" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">conversations</text>
-<text x="928" y="856" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">双人私聊会话</text>
-</g>
-<g id="match_requests" class="entity" tabindex="0" aria-label="match_requests 陪伴匹配任务"><rect x="1264" y="774" width="292" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="1288" y="823" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">match_requests</text>
-<text x="1288" y="856" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">陪伴匹配任务</text>
-</g>
-<g id="room_favorites" class="entity" tabindex="0" aria-label="room_favorites 房间收藏"><rect x="59" y="1058" width="306" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="83" y="1107" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">room_favorites</text>
-<text x="83" y="1140" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">房间收藏</text>
-</g>
-<g id="room_presence" class="entity" tabindex="0" aria-label="room_presence 房间在线成员"><rect x="533" y="1058" width="306" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="557" y="1107" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">room_presence</text>
-<text x="557" y="1140" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">房间在线成员</text>
-</g>
-<g id="messages" class="entity" tabindex="0" aria-label="messages 私聊消息"><rect x="904" y="1058" width="292" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="928" y="1107" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">messages</text>
-<text x="928" y="1140" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">私聊消息</text>
-</g>
-<g id="match_candidates" class="entity" tabindex="0" aria-label="match_candidates 匹配候选人"><rect x="1377" y="1058" width="346" height="108" fill="#321f18" stroke="#83afe7" stroke-width="1.8"/>
-<text x="1401" y="1107" font-size="23" font-weight="400" text-anchor="start" fill="#f5f3ef">match_candidates</text>
-<text x="1401" y="1140" font-size="22" font-weight="700" text-anchor="start" fill="#f5f3ef">匹配候选人</text>
-</g>
-<text x="1522" y="311" font-size="18" font-weight="400" text-anchor="middle" fill="#c4c6ca">注册前即可验证，无账号外键</text>
-<text x="900" y="1223" font-size="19" font-weight="400" text-anchor="middle" fill="#c4c6ca">从一张表沿连线看向另一张表。靠近目标表的符号表示一条来源记录能关联多少条目标记录。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="2680" height="3650" viewBox="0 0 2680 3650">
+<rect width="100%" height="100%" fill="#0d172a"/>
+<text x="66" y="95" font-family="Microsoft YaHei" font-size="52" fill="#f1f5ff" font-weight="700">花选   /   数据库实体关系图</text>
+<text x="68" y="158" font-family="Microsoft YaHei" font-size="28" fill="#a9c1dd" font-weight="400">PostgreSQL    ·    v0.3     /     50 张表 · 292 个字段 · 80 个外键</text>
+<text x="1490" y="90" font-family="Microsoft YaHei" font-size="26" fill="#cedbec" font-weight="400">箭头由父表指向子表，虚线表示外键可空。</text>
+<text x="1490" y="148" font-family="Microsoft YaHei" font-size="26" fill="#cedbec" font-weight="400">浅灰节点为跨区引用，连线上标注外键列名。</text>
+<rect x="50" y="207" width="1275" height="823" rx="28" fill="#f5f8fd"/>
+<text x="85" y="267" font-family="Microsoft YaHei" font-size="33" fill="#135f93" font-weight="700">01     账户、认证与匹配</text>
+<text x="1050" y="263" font-family="Microsoft YaHei" font-size="22" fill="#526580" font-weight="400">8 张表   /   7 个外键</text>
+<g transform="translate(92.5 452.0031948881789) scale(1.2673056443024495)"><g id="d0-graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.2 295.92)">
+<title>ER</title>
+<!-- accounts -->
+<g id="d0-node1" class="node">
+<title>accounts</title>
+<path fill="#ffffff" stroke="#135f93" stroke-width="1.3" d="M111.94,-171.72C111.94,-171.72 37.34,-171.72 37.34,-171.72 31.34,-171.72 25.34,-165.72 25.34,-159.72 25.34,-159.72 25.34,-129 25.34,-129 25.34,-123 31.34,-117 37.34,-117 37.34,-117 111.94,-117 111.94,-117 117.94,-117 123.94,-123 123.94,-129 123.94,-129 123.94,-159.72 123.94,-159.72 123.94,-165.72 117.94,-171.72 111.94,-171.72"/>
+<text xml:space="preserve" text-anchor="middle" x="74.64" y="-149.16" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">用户账号</text>
+<text xml:space="preserve" text-anchor="middle" x="74.64" y="-129.96" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">accounts</text>
+</g>
+<!-- auth_sessions -->
+<g id="d0-node3" class="node">
+<title>auth_sessions</title>
+<path fill="#ffffff" stroke="#135f93" stroke-width="1.3" d="M374.08,-288.72C374.08,-288.72 261.23,-288.72 261.23,-288.72 255.23,-288.72 249.23,-282.72 249.23,-276.72 249.23,-276.72 249.23,-246 249.23,-246 249.23,-240 255.23,-234 261.23,-234 261.23,-234 374.08,-234 374.08,-234 380.08,-234 386.08,-240 386.08,-246 386.08,-246 386.08,-276.72 386.08,-276.72 386.08,-282.72 380.08,-288.72 374.08,-288.72"/>
+<text xml:space="preserve" text-anchor="middle" x="317.66" y="-266.16" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">登录会话</text>
+<text xml:space="preserve" text-anchor="middle" x="317.66" y="-246.96" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">auth_sessions</text>
+</g>
+<!-- accounts&#45;&gt;auth_sessions -->
+<g id="d0-edge1" class="edge">
+<title>accounts&#45;&gt;auth_sessions</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M124.42,-170.2C167.08,-192.79 222.36,-222.06 223,-222.36 228.96,-225.17 235.17,-227.99 241.44,-230.76"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="241.51,-230.79 247.03,-236.88 245.37,-232.47 247.95,-233.6 247.95,-233.6 247.95,-233.6 245.37,-232.47 249.73,-230.7 241.51,-230.79"/>
+<text xml:space="preserve" text-anchor="middle" x="186.15" y="-215.95" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- password_credentials -->
+<g id="d0-node4" class="node">
+<title>password_credentials</title>
+<path fill="#ffffff" stroke="#135f93" stroke-width="1.3" d="M400.31,-210.72C400.31,-210.72 235,-210.72 235,-210.72 229,-210.72 223,-204.72 223,-198.72 223,-198.72 223,-168 223,-168 223,-162 229,-156 235,-156 235,-156 400.31,-156 400.31,-156 406.31,-156 412.31,-162 412.31,-168 412.31,-168 412.31,-198.72 412.31,-198.72 412.31,-204.72 406.31,-210.72 400.31,-210.72"/>
+<text xml:space="preserve" text-anchor="middle" x="317.66" y="-188.16" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">账号密码凭据</text>
+<text xml:space="preserve" text-anchor="middle" x="317.66" y="-168.96" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">password_credentials</text>
+</g>
+<!-- accounts&#45;&gt;password_credentials -->
+<g id="d0-edge6" class="edge">
+<title>accounts&#45;&gt;password_credentials</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M124.42,-152.25C150.08,-156.41 182.57,-161.66 213.5,-166.67"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="212.69,-169.2 220.52,-167.8 213.53,-164.01 212.69,-169.2"/>
+<text xml:space="preserve" text-anchor="middle" x="186.15" y="-168.48" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- request_keys -->
+<g id="d0-node5" class="node">
+<title>request_keys</title>
+<path fill="#ffffff" stroke="#135f93" stroke-width="1.3" d="M370.52,-132.72C370.52,-132.72 264.8,-132.72 264.8,-132.72 258.8,-132.72 252.8,-126.72 252.8,-120.72 252.8,-120.72 252.8,-90 252.8,-90 252.8,-84 258.8,-78 264.8,-78 264.8,-78 370.52,-78 370.52,-78 376.52,-78 382.52,-84 382.52,-90 382.52,-90 382.52,-120.72 382.52,-120.72 382.52,-126.72 376.52,-132.72 370.52,-132.72"/>
+<text xml:space="preserve" text-anchor="middle" x="317.66" y="-110.16" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">请求幂等记录</text>
+<text xml:space="preserve" text-anchor="middle" x="317.66" y="-90.96" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">request_keys</text>
+</g>
+<!-- accounts&#45;&gt;request_keys -->
+<g id="d0-edge7" class="edge">
+<title>accounts&#45;&gt;request_keys</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M124.42,-136.47C158.98,-130.88 205.91,-123.28 244.75,-117"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="244.54,-117.03 252.48,-119.16 248.71,-116.36 251.48,-115.91 251.48,-115.91 251.48,-115.91 248.71,-116.36 251.41,-112.5 244.54,-117.03"/>
+<text xml:space="preserve" text-anchor="middle" x="186.15" y="-132.95" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles -->
+<g id="d0-node6" class="node">
+<title>profiles</title>
+<path fill="#ffffff" stroke="#135f93" stroke-width="1.3" d="M349.61,-54.72C349.61,-54.72 285.71,-54.72 285.71,-54.72 279.71,-54.72 273.71,-48.72 273.71,-42.72 273.71,-42.72 273.71,-12 273.71,-12 273.71,-6 279.71,0 285.71,0 285.71,0 349.61,0 349.61,0 355.61,0 361.61,-6 361.61,-12 361.61,-12 361.61,-42.72 361.61,-42.72 361.61,-48.72 355.61,-54.72 349.61,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="317.66" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">用户资料</text>
+<text xml:space="preserve" text-anchor="middle" x="317.66" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">profiles</text>
+</g>
+<!-- accounts&#45;&gt;profiles -->
+<g id="d0-edge2" class="edge">
+<title>accounts&#45;&gt;profiles</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M124.52,-117.03C152.94,-101.51 189.62,-82.1 223,-66.36 236.33,-60.07 250.95,-53.73 264.6,-48.04"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="265.51,-50.5 271.44,-45.21 263.51,-45.65 265.51,-50.5"/>
+<text xml:space="preserve" text-anchor="middle" x="186.15" y="-96.39" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- sms_challenges -->
+<g id="d0-node2" class="node">
+<title>sms_challenges</title>
+<path fill="#ffffff" stroke="#135f93" stroke-width="1.3" d="M137.29,-249.72C137.29,-249.72 12,-249.72 12,-249.72 6,-249.72 0,-243.72 0,-237.72 0,-237.72 0,-207 0,-207 0,-201 6,-195 12,-195 12,-195 137.29,-195 137.29,-195 143.29,-195 149.29,-201 149.29,-207 149.29,-207 149.29,-237.72 149.29,-237.72 149.29,-243.72 143.29,-249.72 137.29,-249.72"/>
+<text xml:space="preserve" text-anchor="middle" x="74.64" y="-227.16" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">短信验证码</text>
+<text xml:space="preserve" text-anchor="middle" x="74.64" y="-207.96" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">sms_challenges</text>
+</g>
+<!-- match_requests -->
+<g id="d0-node7" class="node">
+<title>match_requests</title>
+<path fill="#ffffff" stroke="#135f93" stroke-width="1.3" d="M648.64,-98.72C648.64,-98.72 524.24,-98.72 524.24,-98.72 518.24,-98.72 512.24,-92.72 512.24,-86.72 512.24,-86.72 512.24,-56 512.24,-56 512.24,-50 518.24,-44 524.24,-44 524.24,-44 648.64,-44 648.64,-44 654.64,-44 660.64,-50 660.64,-56 660.64,-56 660.64,-86.72 660.64,-86.72 660.64,-92.72 654.64,-98.72 648.64,-98.72"/>
+<text xml:space="preserve" text-anchor="middle" x="586.44" y="-76.16" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">陪伴匹配任务</text>
+<text xml:space="preserve" text-anchor="middle" x="586.44" y="-56.96" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">match_requests</text>
+</g>
+<!-- profiles&#45;&gt;match_requests -->
+<g id="d0-edge3" class="edge">
+<title>profiles&#45;&gt;match_requests</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M362.12,-34.53C400.36,-40.83 457.06,-50.19 503.76,-57.89"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="503.9,-57.91 510.75,-62.46 508.06,-58.6 510.84,-59.06 510.84,-59.06 510.84,-59.06 508.06,-58.6 511.85,-55.8 503.9,-57.91"/>
+<text xml:space="preserve" text-anchor="middle" x="462.28" y="-59.32" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">requester_id</text>
+</g>
+<!-- match_candidates -->
+<g id="d0-node8" class="node">
+<title>match_candidates</title>
+<path fill="#ffffff" stroke="#135f93" stroke-width="1.3" d="M912.99,-54.72C912.99,-54.72 772.57,-54.72 772.57,-54.72 766.57,-54.72 760.57,-48.72 760.57,-42.72 760.57,-42.72 760.57,-12 760.57,-12 760.57,-6 766.57,0 772.57,0 772.57,0 912.99,0 912.99,0 918.99,0 924.99,-6 924.99,-12 924.99,-12 924.99,-42.72 924.99,-42.72 924.99,-48.72 918.99,-54.72 912.99,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="842.78" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">匹配候选人</text>
+<text xml:space="preserve" text-anchor="middle" x="842.78" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#135f93">match_candidates</text>
+</g>
+<!-- profiles&#45;&gt;match_candidates -->
+<g id="d0-edge4" class="edge">
+<title>profiles&#45;&gt;match_candidates</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M362.08,-24.82C401.3,-22.66 460.61,-19.73 512.24,-18.56 578.18,-17.06 594.71,-16.96 660.64,-18.56 690.54,-19.29 723.2,-20.69 752.45,-22.16"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="752.25,-22.15 759.56,-25.9 756.46,-22.36 759.27,-22.51 759.27,-22.51 759.27,-22.51 756.46,-22.36 759.91,-19.16 752.25,-22.15"/>
+<text xml:space="preserve" text-anchor="middle" x="586.44" y="-22.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">candidate_id</text>
+</g>
+<!-- match_requests&#45;&gt;match_candidates -->
+<g id="d0-edge5" class="edge">
+<title>match_requests&#45;&gt;match_candidates</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M661.01,-58.63C689.56,-53.69 722.52,-47.99 752.42,-42.82"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="752.5,-42.8 760.47,-44.85 756.66,-42.09 759.43,-41.61 759.43,-41.61 759.43,-41.61 756.66,-42.09 759.32,-38.2 752.5,-42.8"/>
+<text xml:space="preserve" text-anchor="middle" x="710.6" y="-71.84" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">request_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="710.6" y="-58.04" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">requester_id</text>
+</g>
+</g>
+</g>
+<rect x="1355" y="207" width="1275" height="823" rx="28" fill="#f5f8fd"/>
+<text x="1390" y="267" font-family="Microsoft YaHei" font-size="33" fill="#087565" font-weight="700">02     用户展示与通讯录</text>
+<text x="2355" y="263" font-family="Microsoft YaHei" font-size="22" fill="#526580" font-weight="400">8 张表   /   15 个外键</text>
+<g transform="translate(1662.30198019802 299.00000000000006) scale(1.1386138613861385)"><g id="d1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.2 598.92)">
+<title>ER</title>
+<!-- profile_labels -->
+<g id="d1-node1" class="node">
+<title>profile_labels</title>
+<path fill="#ffffff" stroke="#087565" stroke-width="1.3" d="M301.06,-591.72C301.06,-591.72 196.22,-591.72 196.22,-591.72 190.22,-591.72 184.22,-585.72 184.22,-579.72 184.22,-579.72 184.22,-549 184.22,-549 184.22,-543 190.22,-537 196.22,-537 196.22,-537 301.06,-537 301.06,-537 307.06,-537 313.06,-543 313.06,-549 313.06,-549 313.06,-579.72 313.06,-579.72 313.06,-585.72 307.06,-591.72 301.06,-591.72"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-569.16" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">用户标签与技能</text>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-549.96" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">profile_labels</text>
+</g>
+<!-- follows -->
+<g id="d1-node2" class="node">
+<title>follows</title>
+<path fill="#ffffff" stroke="#087565" stroke-width="1.3" d="M293.93,-513.72C293.93,-513.72 203.35,-513.72 203.35,-513.72 197.35,-513.72 191.35,-507.72 191.35,-501.72 191.35,-501.72 191.35,-471 191.35,-471 191.35,-465 197.35,-459 203.35,-459 203.35,-459 293.93,-459 293.93,-459 299.93,-459 305.93,-465 305.93,-471 305.93,-471 305.93,-501.72 305.93,-501.72 305.93,-507.72 299.93,-513.72 293.93,-513.72"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-491.16" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">用户关注关系</text>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-471.96" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">follows</text>
+</g>
+<!-- profile_badges -->
+<g id="d1-node3" class="node">
+<title>profile_badges</title>
+<path fill="#ffffff" stroke="#087565" stroke-width="1.3" d="M306.41,-435.72C306.41,-435.72 190.88,-435.72 190.88,-435.72 184.88,-435.72 178.88,-429.72 178.88,-423.72 178.88,-423.72 178.88,-393 178.88,-393 178.88,-387 184.88,-381 190.88,-381 190.88,-381 306.41,-381 306.41,-381 312.41,-381 318.41,-387 318.41,-393 318.41,-393 318.41,-423.72 318.41,-423.72 318.41,-429.72 312.41,-435.72 306.41,-435.72"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-413.16" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">头像框与徽章</text>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-393.96" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">profile_badges</text>
+</g>
+<!-- media_assets -->
+<g id="d1-node4" class="node">
+<title>media_assets</title>
+<path fill="#ffffff" stroke="#087565" stroke-width="1.3" d="M303.28,-298.72C303.28,-298.72 194,-298.72 194,-298.72 188,-298.72 182,-292.72 182,-286.72 182,-286.72 182,-256 182,-256 182,-250 188,-244 194,-244 194,-244 303.28,-244 303.28,-244 309.28,-244 315.28,-250 315.28,-256 315.28,-256 315.28,-286.72 315.28,-286.72 315.28,-292.72 309.28,-298.72 303.28,-298.72"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-276.16" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">上传媒体</text>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-256.96" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">media_assets</text>
+</g>
+<!-- profile_media -->
+<g id="d1-node5" class="node">
+<title>profile_media</title>
+<path fill="#ffffff" stroke="#087565" stroke-width="1.3" d="M544.19,-408.72C544.19,-408.72 437.57,-408.72 437.57,-408.72 431.57,-408.72 425.57,-402.72 425.57,-396.72 425.57,-396.72 425.57,-366 425.57,-366 425.57,-360 431.57,-354 437.57,-354 437.57,-354 544.19,-354 544.19,-354 550.19,-354 556.19,-360 556.19,-366 556.19,-366 556.19,-396.72 556.19,-396.72 556.19,-402.72 550.19,-408.72 544.19,-408.72"/>
+<text xml:space="preserve" text-anchor="middle" x="490.88" y="-386.16" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">主页媒体</text>
+<text xml:space="preserve" text-anchor="middle" x="490.88" y="-366.96" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">profile_media</text>
+</g>
+<!-- media_assets&#45;&gt;profile_media -->
+<g id="d1-edge6" class="edge">
+<title>media_assets&#45;&gt;profile_media</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M310.31,-299.37C319.06,-303.4 327.96,-307.49 336.41,-311.36 364.14,-324.08 394.73,-338.04 421.25,-350.13"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="421.36,-350.18 426.79,-356.36 425.2,-351.93 427.76,-353.1 427.76,-353.1 427.76,-353.1 425.2,-351.93 429.59,-350.22 421.36,-350.18"/>
+<text xml:space="preserve" text-anchor="middle" x="367.1" y="-355.61" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="367.1" y="-341.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">media_id</text>
+</g>
+<!-- contact_settings -->
+<g id="d1-node6" class="node">
+<title>contact_settings</title>
+<path fill="#ffffff" stroke="#087565" stroke-width="1.3" d="M553.97,-149.72C553.97,-149.72 427.79,-149.72 427.79,-149.72 421.79,-149.72 415.79,-143.72 415.79,-137.72 415.79,-137.72 415.79,-107 415.79,-107 415.79,-101 421.79,-95 427.79,-95 427.79,-95 553.97,-95 553.97,-95 559.97,-95 565.97,-101 565.97,-107 565.97,-107 565.97,-137.72 565.97,-137.72 565.97,-143.72 559.97,-149.72 553.97,-149.72"/>
+<text xml:space="preserve" text-anchor="middle" x="490.88" y="-127.16" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">备注及黑名单</text>
+<text xml:space="preserve" text-anchor="middle" x="490.88" y="-107.96" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">contact_settings</text>
+</g>
+<!-- media_assets&#45;&gt;contact_settings -->
+<g id="d1-edge10" class="edge">
+<title>media_assets&#45;&gt;contact_settings</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M310.61,-243.44C337.96,-230.08 370.2,-213.12 397.79,-195.36 416.26,-183.46 435.49,-168.66 451.57,-155.49"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="451.65,-155.42 459.59,-153.25 454.91,-152.74 457.08,-150.94 457.08,-150.94 457.08,-150.94 454.91,-152.74 455.29,-148.04 451.65,-155.42"/>
+<text xml:space="preserve" text-anchor="middle" x="367.1" y="-246.7" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="367.1" y="-232.9" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">photo_id</text>
+</g>
+<!-- quick_replies -->
+<g id="d1-node7" class="node">
+<title>quick_replies</title>
+<path fill="#ffffff" stroke="#087565" stroke-width="1.3" d="M542.85,-282.72C542.85,-282.72 438.91,-282.72 438.91,-282.72 432.91,-282.72 426.91,-276.72 426.91,-270.72 426.91,-270.72 426.91,-240 426.91,-240 426.91,-234 432.91,-228 438.91,-228 438.91,-228 542.85,-228 542.85,-228 548.85,-228 554.85,-234 554.85,-240 554.85,-240 554.85,-270.72 554.85,-270.72 554.85,-276.72 548.85,-282.72 542.85,-282.72"/>
+<text xml:space="preserve" text-anchor="middle" x="490.88" y="-260.16" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">快捷回复</text>
+<text xml:space="preserve" text-anchor="middle" x="490.88" y="-240.96" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">quick_replies</text>
+</g>
+<!-- media_assets&#45;&gt;quick_replies -->
+<g id="d1-edge12" class="edge">
+<title>media_assets&#45;&gt;quick_replies</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M315.81,-277.7C341.47,-279.09 371.06,-279.37 397.79,-276.36 404.61,-275.59 411.66,-274.51 418.69,-273.25"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="418.46,-273.29 426.46,-275.21 422.6,-272.5 425.37,-271.98 425.37,-271.98 425.37,-271.98 422.6,-272.5 425.2,-268.58 418.46,-273.29"/>
+<text xml:space="preserve" text-anchor="middle" x="367.1" y="-295.95" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="367.1" y="-282.15" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">voice_id</text>
+</g>
+<!-- reports -->
+<g id="d1-node8" class="node">
+<title>reports</title>
+<path fill="#ffffff" stroke="#087565" stroke-width="1.3" d="M522.83,-54.72C522.83,-54.72 458.93,-54.72 458.93,-54.72 452.93,-54.72 446.93,-48.72 446.93,-42.72 446.93,-42.72 446.93,-12 446.93,-12 446.93,-6 452.93,0 458.93,0 458.93,0 522.83,0 522.83,0 528.83,0 534.83,-6 534.83,-12 534.83,-12 534.83,-42.72 534.83,-42.72 534.83,-48.72 528.83,-54.72 522.83,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="490.88" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">用户举报</text>
+<text xml:space="preserve" text-anchor="middle" x="490.88" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#087565">reports</text>
+</g>
+<!-- media_assets&#45;&gt;reports -->
+<g id="d1-edge15" class="edge">
+<title>media_assets&#45;&gt;reports</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M301.66,-243.39C307.94,-238.37 313.76,-232.68 318.41,-226.36 335.8,-202.68 321.54,-188.1 336.41,-162.76 361.65,-119.72 378.15,-116.13 415.79,-83.36 424.86,-75.46 434.95,-67.4 444.68,-59.95"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="444.66,-59.97 452.67,-58.13 448.02,-57.42 450.26,-55.72 450.26,-55.72 450.26,-55.72 448.02,-57.42 448.6,-52.75 444.66,-59.97"/>
+<text xml:space="preserve" text-anchor="middle" x="367.1" y="-180.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">reporter_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="367.1" y="-166.21" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">evidence_id</text>
+</g>
+<!-- profiles -->
+<g id="d1-node9" class="node">
+<title>profiles</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M75.9,-298.72C75.9,-298.72 12,-298.72 12,-298.72 6,-298.72 0,-292.72 0,-286.72 0,-286.72 0,-256 0,-256 0,-250 6,-244 12,-244 12,-244 75.9,-244 75.9,-244 81.9,-244 87.9,-250 87.9,-256 87.9,-256 87.9,-286.72 87.9,-286.72 87.9,-292.72 81.9,-298.72 75.9,-298.72"/>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-276.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">用户资料</text>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-256.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">profiles</text>
+</g>
+<!-- profiles&#45;&gt;profile_labels -->
+<g id="d1-edge1" class="edge">
+<title>profiles&#45;&gt;profile_labels</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M44.83,-299.06C46.09,-346.32 55.18,-443.14 105.9,-502.36 124.03,-523.53 150.75,-537.72 176.11,-547.12"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="176.07,-547.1 182.01,-552.78 180.04,-548.51 182.69,-549.45 182.69,-549.45 182.69,-549.45 180.04,-548.51 184.26,-546.42 176.07,-547.1"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-543.98" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;follows -->
+<g id="d1-edge2" class="edge">
+<title>profiles&#45;&gt;follows</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M51.64,-299.27C60.02,-329.25 76.93,-376.83 105.9,-408.36 117.79,-421.29 151.88,-440.2 183.64,-456.16"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="183.67,-456.17 188.88,-462.54 187.45,-458.05 189.96,-459.31 189.96,-459.31 189.96,-459.31 187.45,-458.05 191.89,-456.5 183.67,-456.17"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-446.57" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">follower_id</text>
+</g>
+<!-- profiles&#45;&gt;follows -->
+<g id="d1-edge3" class="edge">
+<title>profiles&#45;&gt;follows</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M45.55,-299.05C48.02,-340.46 59.07,-418.05 105.9,-459.36 126.85,-477.83 156.44,-485.34 183.16,-487.92"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="183.04,-487.91 190.25,-491.88 187.25,-488.25 190.05,-488.47 190.05,-488.47 190.05,-488.47 187.25,-488.25 190.79,-485.15 183.04,-487.91"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-487.35" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">target_id</text>
+</g>
+<!-- profiles&#45;&gt;profile_badges -->
+<g id="d1-edge7" class="edge">
+<title>profiles&#45;&gt;profile_badges</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M57.52,-298.97C67.89,-318.9 84.39,-345.07 105.9,-361.36 124.85,-375.7 148.39,-385.79 170.81,-392.85"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="170.74,-392.82 176.95,-398.22 174.78,-394.04 177.47,-394.85 177.47,-394.85 177.47,-394.85 174.78,-394.04 178.89,-391.76 170.74,-392.82"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-392.62" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;media_assets -->
+<g id="d1-edge4" class="edge">
+<title>profiles&#45;&gt;media_assets</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.43,-271.36C113.21,-271.36 144.92,-271.36 173.51,-271.36"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="173.51,-271.36 181.01,-274.74 177.73,-271.36 180.55,-271.36 180.55,-271.36 180.55,-271.36 177.73,-271.36 181.01,-267.99 173.51,-271.36"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-274.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">owner_id</text>
+</g>
+<!-- profiles&#45;&gt;profile_media -->
+<g id="d1-edge5" class="edge">
+<title>profiles&#45;&gt;profile_media</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.23,-284.88C94.17,-286.72 100.19,-288.59 105.9,-290.36 129.5,-297.66 296.84,-343.52 318.41,-355.56 327.7,-360.75 326.57,-367.29 336.41,-371.36 361.44,-381.73 390.75,-385.45 417.01,-386.16"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="417.09,-386.16 424.53,-389.66 421.3,-386.23 424.12,-386.28 424.12,-386.28 424.12,-386.28 421.3,-386.23 424.64,-382.91 417.09,-386.16"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-359.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;contact_settings -->
+<g id="d1-edge8" class="edge">
+<title>profiles&#45;&gt;contact_settings</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M73.23,-243.48C83.05,-234.72 94.48,-225.48 105.9,-218.36 197.92,-160.98 230.2,-160.25 336.41,-138.36 359.17,-133.67 384.14,-130.32 407.19,-127.94"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="407.33,-127.93 415.13,-130.54 411.53,-127.51 414.33,-127.23 414.33,-127.23 414.33,-127.23 411.53,-127.51 414.46,-123.83 407.33,-127.93"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-181.39" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;contact_settings -->
+<g id="d1-edge9" class="edge">
+<title>profiles&#45;&gt;contact_settings</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M59.01,-243.37C79.44,-206.51 121.28,-144 178.88,-123.56 252.95,-97.27 343.36,-100.49 407.56,-108.16"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="407.35,-108.14 414.38,-112.41 411.53,-108.66 414.33,-109 414.33,-109 414.33,-109 411.53,-108.66 415.21,-105.71 407.35,-108.14"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-127.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">peer_id</text>
+</g>
+<!-- profiles&#45;&gt;quick_replies -->
+<g id="d1-edge11" class="edge">
+<title>profiles&#45;&gt;quick_replies</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.34,-249.44C113.97,-237.73 147.45,-224.53 178.88,-218.56 274.48,-200.39 302.36,-204.27 397.79,-223.36 404.67,-224.74 411.75,-226.51 418.76,-228.51"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="418.71,-228.49 424.94,-233.87 422.75,-229.7 425.45,-230.5 425.45,-230.5 425.45,-230.5 422.75,-229.7 426.86,-227.4 418.71,-228.49"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-222.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;reports -->
+<g id="d1-edge13" class="edge">
+<title>profiles&#45;&gt;reports</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M51.22,-243.38C59.39,-212.13 76.26,-161.48 105.9,-127.36 130.71,-98.81 143.47,-96.87 178.88,-83.56 266.54,-50.59 375.57,-36.6 438.5,-30.94"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="438.38,-30.95 446.14,-33.66 442.58,-30.58 445.38,-30.34 445.38,-30.34 445.38,-30.34 442.58,-30.58 445.56,-26.94 438.38,-30.95"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-87.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">reporter_id</text>
+</g>
+<!-- profiles&#45;&gt;reports -->
+<g id="d1-edge14" class="edge">
+<title>profiles&#45;&gt;reports</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M48.84,-243.53C55.32,-205.03 71.2,-134.69 105.9,-85.36 129.55,-51.74 140.03,-41.98 178.88,-28.56 266.11,1.58 375.51,-8 438.58,-17.69"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="438.55,-17.68 445.42,-22.19 442.71,-18.34 445.49,-18.78 445.49,-18.78 445.49,-18.78 442.71,-18.34 446.48,-15.52 438.55,-17.68"/>
+<text xml:space="preserve" text-anchor="middle" x="248.64" y="-32.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">target_id</text>
+</g>
+</g>
+</g>
+<rect x="50" y="1062" width="1275" height="823" rx="28" fill="#f5f8fd"/>
+<text x="85" y="1122" font-family="Microsoft YaHei" font-size="33" fill="#5a49ad" font-weight="700">03     私聊与通知</text>
+<text x="1050" y="1118" font-family="Microsoft YaHei" font-size="22" fill="#526580" font-weight="400">6 张表   /   12 个外键</text>
+<g transform="translate(92.5 1200.826923076923) scale(1.3461538461538463)"><g id="d2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.2 436.26)">
+<title>ER</title>
+<!-- conversations -->
+<g id="d2-node1" class="node">
+<title>conversations</title>
+<path fill="#ffffff" stroke="#5a49ad" stroke-width="1.3" d="M335.73,-334.72C335.73,-334.72 226.45,-334.72 226.45,-334.72 220.45,-334.72 214.45,-328.72 214.45,-322.72 214.45,-322.72 214.45,-292 214.45,-292 214.45,-286 220.45,-280 226.45,-280 226.45,-280 335.73,-280 335.73,-280 341.73,-280 347.73,-286 347.73,-292 347.73,-292 347.73,-322.72 347.73,-322.72 347.73,-328.72 341.73,-334.72 335.73,-334.72"/>
+<text xml:space="preserve" text-anchor="middle" x="281.09" y="-312.16" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">双人私聊会话</text>
+<text xml:space="preserve" text-anchor="middle" x="281.09" y="-292.96" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">conversations</text>
+</g>
+<!-- messages -->
+<g id="d2-node2" class="node">
+<title>messages</title>
+<path fill="#ffffff" stroke="#5a49ad" stroke-width="1.3" d="M572.96,-303.72C572.96,-303.72 489.48,-303.72 489.48,-303.72 483.48,-303.72 477.48,-297.72 477.48,-291.72 477.48,-291.72 477.48,-261 477.48,-261 477.48,-255 483.48,-249 489.48,-249 489.48,-249 572.96,-249 572.96,-249 578.96,-249 584.96,-255 584.96,-261 584.96,-261 584.96,-291.72 584.96,-291.72 584.96,-297.72 578.96,-303.72 572.96,-303.72"/>
+<text xml:space="preserve" text-anchor="middle" x="531.22" y="-281.16" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">私聊消息</text>
+<text xml:space="preserve" text-anchor="middle" x="531.22" y="-261.96" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">messages</text>
+</g>
+<!-- conversations&#45;&gt;messages -->
+<g id="d2-edge3" class="edge">
+<title>conversations&#45;&gt;messages</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M348.26,-299.09C385.92,-294.39 432.76,-288.54 469.48,-283.95"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="469.25,-283.98 477.11,-286.4 473.44,-283.45 476.23,-283.11 476.23,-283.11 476.23,-283.11 473.44,-283.45 476.27,-279.7 469.25,-283.98"/>
+<text xml:space="preserve" text-anchor="middle" x="430.4" y="-309.11" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_a,</text>
+<text xml:space="preserve" text-anchor="middle" x="430.4" y="-295.31" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_b</text>
+</g>
+<!-- conversation_state -->
+<g id="d2-node3" class="node">
+<title>conversation_state</title>
+<path fill="#ffffff" stroke="#5a49ad" stroke-width="1.3" d="M857.76,-401.72C857.76,-401.72 712.89,-401.72 712.89,-401.72 706.89,-401.72 700.89,-395.72 700.89,-389.72 700.89,-389.72 700.89,-359 700.89,-359 700.89,-353 706.89,-347 712.89,-347 712.89,-347 857.76,-347 857.76,-347 863.76,-347 869.76,-353 869.76,-359 869.76,-359 869.76,-389.72 869.76,-389.72 869.76,-395.72 863.76,-401.72 857.76,-401.72"/>
+<text xml:space="preserve" text-anchor="middle" x="785.32" y="-379.16" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">会话偏好与已读游标</text>
+<text xml:space="preserve" text-anchor="middle" x="785.32" y="-359.96" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">conversation_state</text>
+</g>
+<!-- conversations&#45;&gt;conversation_state -->
+<g id="d2-edge6" class="edge">
+<title>conversations&#45;&gt;conversation_state</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M348.19,-328.88C412.44,-348.6 513.21,-376.34 602.96,-387.36 638.22,-391.69 647.44,-389.62 682.89,-387.36 685.99,-387.16 689.14,-386.93 692.32,-386.67"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="692.33,-386.67 700.1,-389.37 696.54,-386.3 699.34,-386.05 699.34,-386.05 699.34,-386.05 696.54,-386.3 699.51,-382.65 692.33,-386.67"/>
+<text xml:space="preserve" text-anchor="middle" x="531.22" y="-401.97" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_a,</text>
+<text xml:space="preserve" text-anchor="middle" x="531.22" y="-388.17" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_b</text>
+</g>
+<!-- messages&#45;&gt;conversation_state -->
+<g id="d2-edge7" class="edge">
+<title>messages&#45;&gt;conversation_state</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M585.34,-266.61C615.07,-263.48 652.22,-263.53 682.89,-275.96 714.9,-288.93 742.37,-317.39 760.63,-340.38"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="760.64,-340.41 762.57,-348.4 763.23,-343.74 764.95,-345.96 764.95,-345.96 764.95,-345.96 763.23,-343.74 767.91,-344.27 760.64,-340.41"/>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-307.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_a,</text>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-293.21" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_b,</text>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-279.41" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">read_id</text>
+</g>
+<!-- messages&#45;&gt;conversation_state -->
+<g id="d2-edge8" class="edge">
+<title>messages&#45;&gt;conversation_state</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M575.51,-304.23C584.39,-309.33 593.82,-314.3 602.96,-318.36 612,-322.37 652.43,-334.93 692.83,-347.14"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="692.74,-347.11 698.94,-352.51 696.78,-348.33 699.47,-349.15 699.47,-349.15 699.47,-349.15 696.78,-348.33 700.89,-346.05 692.74,-347.11"/>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-374.37" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_a,</text>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-360.57" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_b,</text>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-346.77" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">hidden_through</text>
+</g>
+<!-- hidden_messages -->
+<g id="d2-node4" class="node">
+<title>hidden_messages</title>
+<path fill="#ffffff" stroke="#5a49ad" stroke-width="1.3" d="M855.54,-214.72C855.54,-214.72 715.11,-214.72 715.11,-214.72 709.11,-214.72 703.11,-208.72 703.11,-202.72 703.11,-202.72 703.11,-172 703.11,-172 703.11,-166 709.11,-160 715.11,-160 715.11,-160 855.54,-160 855.54,-160 861.54,-160 867.54,-166 867.54,-172 867.54,-172 867.54,-202.72 867.54,-202.72 867.54,-208.72 861.54,-214.72 855.54,-214.72"/>
+<text xml:space="preserve" text-anchor="middle" x="785.32" y="-192.16" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">个人隐藏消息</text>
+<text xml:space="preserve" text-anchor="middle" x="785.32" y="-172.96" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">hidden_messages</text>
+</g>
+<!-- messages&#45;&gt;hidden_messages -->
+<g id="d2-edge10" class="edge">
+<title>messages&#45;&gt;hidden_messages</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M552.96,-248.37C565.64,-233.45 583.21,-216.3 602.96,-206.96 631.08,-193.66 664.32,-187.68 694.61,-185.36"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="694.71,-185.36 702.42,-188.23 698.92,-185.08 701.72,-184.89 701.72,-184.89 701.72,-184.89 698.92,-185.08 701.97,-181.49 694.71,-185.36"/>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-238.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_a,</text>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-224.21" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_b,</text>
+<text xml:space="preserve" text-anchor="middle" x="642.92" y="-210.41" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">message_id</text>
+</g>
+<!-- notifications -->
+<g id="d2-node5" class="node">
+<title>notifications</title>
+<path fill="#ffffff" stroke="#5a49ad" stroke-width="1.3" d="M328.62,-132.72C328.62,-132.72 233.57,-132.72 233.57,-132.72 227.57,-132.72 221.57,-126.72 221.57,-120.72 221.57,-120.72 221.57,-90 221.57,-90 221.57,-84 227.57,-78 233.57,-78 233.57,-78 328.62,-78 328.62,-78 334.62,-78 340.62,-84 340.62,-90 340.62,-90 340.62,-120.72 340.62,-120.72 340.62,-126.72 334.62,-132.72 328.62,-132.72"/>
+<text xml:space="preserve" text-anchor="middle" x="281.09" y="-110.16" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">站内通知</text>
+<text xml:space="preserve" text-anchor="middle" x="281.09" y="-90.96" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">notifications</text>
+</g>
+<!-- notification_preferences -->
+<g id="d2-node6" class="node">
+<title>notification_preferences</title>
+<path fill="#ffffff" stroke="#5a49ad" stroke-width="1.3" d="M371.31,-54.72C371.31,-54.72 190.87,-54.72 190.87,-54.72 184.87,-54.72 178.87,-48.72 178.87,-42.72 178.87,-42.72 178.87,-12 178.87,-12 178.87,-6 184.87,0 190.87,0 190.87,0 371.31,0 371.31,0 377.31,0 383.31,-6 383.31,-12 383.31,-12 383.31,-42.72 383.31,-42.72 383.31,-48.72 377.31,-54.72 371.31,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="281.09" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">通知开关</text>
+<text xml:space="preserve" text-anchor="middle" x="281.09" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#5a49ad">notification_preferences</text>
+</g>
+<!-- profiles -->
+<g id="d2-node7" class="node">
+<title>profiles</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M75.9,-243.72C75.9,-243.72 12,-243.72 12,-243.72 6,-243.72 0,-237.72 0,-231.72 0,-231.72 0,-201 0,-201 0,-195 6,-189 12,-189 12,-189 75.9,-189 75.9,-189 81.9,-189 87.9,-195 87.9,-201 87.9,-201 87.9,-231.72 87.9,-231.72 87.9,-237.72 81.9,-243.72 75.9,-243.72"/>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-221.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">用户资料</text>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-201.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">profiles</text>
+</g>
+<!-- profiles&#45;&gt;conversations -->
+<g id="d2-edge1" class="edge">
+<title>profiles&#45;&gt;conversations</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.5,-218.07C111.66,-220.8 139.66,-227.15 160.87,-241.56 172.74,-249.62 167.66,-259.41 178.87,-268.36 187.22,-275.02 196.84,-280.65 206.76,-285.37"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="206.76,-285.37 212.2,-291.53 210.6,-287.11 213.17,-288.26 213.17,-288.26 213.17,-288.26 210.6,-287.11 214.98,-285.38 206.76,-285.37"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-245.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_a</text>
+</g>
+<!-- profiles&#45;&gt;conversations -->
+<g id="d2-edge2" class="edge">
+<title>profiles&#45;&gt;conversations</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M83.64,-244.17C90.83,-248.63 98.44,-252.91 105.9,-256.36 137.68,-271.04 174.68,-282.59 206.39,-290.95"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="206.19,-290.9 212.61,-296.05 210.28,-291.96 213,-292.66 213,-292.66 213,-292.66 210.28,-291.96 214.3,-289.52 206.19,-290.9"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-279.71" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_b</text>
+</g>
+<!-- profiles&#45;&gt;conversation_state -->
+<g id="d2-edge5" class="edge">
+<title>profiles&#45;&gt;conversation_state</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M63.13,-244.01C74.38,-260 89.73,-279.94 105.9,-295.36 134.53,-322.67 142.77,-330.16 178.87,-346.36 303.33,-402.2 341.99,-401.47 477.48,-417.36 568.31,-428.01 593.44,-424.36 682.89,-405.36 686.13,-404.67 689.42,-403.93 692.73,-403.14"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="692.75,-403.13 700.85,-404.6 696.85,-402.12 699.58,-401.44 699.58,-401.44 699.58,-401.44 696.85,-402.12 699.22,-398.05 692.75,-403.13"/>
+<text xml:space="preserve" text-anchor="middle" x="430.4" y="-418.71" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;hidden_messages -->
+<g id="d2-edge9" class="edge">
+<title>profiles&#45;&gt;hidden_messages</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.39,-205.92C114.45,-200.16 148.37,-193.55 178.87,-190.36 361.29,-171.29 576.32,-176.83 694.75,-182.28"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="694.8,-182.28 702.14,-186.01 699.02,-182.48 701.83,-182.61 701.83,-182.61 701.83,-182.61 699.02,-182.48 702.45,-179.26 694.8,-182.28"/>
+<text xml:space="preserve" text-anchor="middle" x="430.4" y="-181.21" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;notifications -->
+<g id="d2-edge12" class="edge">
+<title>profiles&#45;&gt;notifications</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M59,-188.73C69.49,-170.98 85.52,-149 105.9,-136.56 137.83,-117.08 178.78,-109.07 212.96,-106.03"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="213.1,-106.02 220.84,-108.79 217.3,-105.68 220.11,-105.46 220.11,-105.46 220.11,-105.46 217.3,-105.68 220.31,-102.06 213.1,-106.02"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-140.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;notification_preferences -->
+<g id="d2-edge11" class="edge">
+<title>profiles&#45;&gt;notification_preferences</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M52.92,-188.39C61.85,-161.61 78.75,-121.67 105.9,-96.56 124.02,-79.81 146.68,-66.91 169.61,-57.05"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="170.51,-59.52 176.44,-54.23 168.51,-54.67 170.51,-59.52"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-100.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- media_assets -->
+<g id="d2-node8" class="node">
+<title>media_assets</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M335.73,-256.72C335.73,-256.72 226.45,-256.72 226.45,-256.72 220.45,-256.72 214.45,-250.72 214.45,-244.72 214.45,-244.72 214.45,-214 214.45,-214 214.45,-208 220.45,-202 226.45,-202 226.45,-202 335.73,-202 335.73,-202 341.73,-202 347.73,-208 347.73,-214 347.73,-214 347.73,-244.72 347.73,-244.72 347.73,-250.72 341.73,-256.72 335.73,-256.72"/>
+<text xml:space="preserve" text-anchor="middle" x="281.09" y="-234.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">上传媒体</text>
+<text xml:space="preserve" text-anchor="middle" x="281.09" y="-214.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">media_assets</text>
+</g>
+<!-- media_assets&#45;&gt;messages -->
+<g id="d2-edge4" class="edge">
+<title>media_assets&#45;&gt;messages</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M348.05,-226.24C381.92,-226.31 423.51,-229 459.48,-238.96 465.31,-240.58 471.21,-242.73 476.99,-245.18"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="476.95,-245.17 482.4,-251.32 480.8,-246.9 483.36,-248.05 483.36,-248.05 483.36,-248.05 480.8,-246.9 485.17,-245.17 476.95,-245.17"/>
+<text xml:space="preserve" text-anchor="middle" x="430.4" y="-270.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">sender_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="430.4" y="-256.21" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">media_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="430.4" y="-242.41" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">kind</text>
+</g>
+</g>
+</g>
+<rect x="1355" y="1062" width="1275" height="823" rx="28" fill="#f5f8fd"/>
+<text x="1390" y="1122" font-family="Microsoft YaHei" font-size="33" fill="#a53c64" font-weight="700">04     亲密关系与通话</text>
+<text x="2355" y="1118" font-family="Microsoft YaHei" font-size="22" fill="#526580" font-weight="400">6 张表   /   12 个外键</text>
+<g transform="translate(1397.5 1209.4817073170732) scale(1.451219512195122)"><g id="d3-graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.2 391.92)">
+<title>ER</title>
+<!-- relationship_requests -->
+<g id="d3-node1" class="node">
+<title>relationship_requests</title>
+<path fill="#ffffff" stroke="#a53c64" stroke-width="1.3" d="M353.53,-384.72C353.53,-384.72 190.87,-384.72 190.87,-384.72 184.87,-384.72 178.87,-378.72 178.87,-372.72 178.87,-372.72 178.87,-342 178.87,-342 178.87,-336 184.87,-330 190.87,-330 190.87,-330 353.53,-330 353.53,-330 359.53,-330 365.53,-336 365.53,-342 365.53,-342 365.53,-372.72 365.53,-372.72 365.53,-378.72 359.53,-384.72 353.53,-384.72"/>
+<text xml:space="preserve" text-anchor="middle" x="272.2" y="-362.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">关系申请</text>
+<text xml:space="preserve" text-anchor="middle" x="272.2" y="-342.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">relationship_requests</text>
+</g>
+<!-- relationships -->
+<g id="d3-node2" class="node">
+<title>relationships</title>
+<path fill="#ffffff" stroke="#a53c64" stroke-width="1.3" d="M556.11,-301.72C556.11,-301.72 455.72,-301.72 455.72,-301.72 449.72,-301.72 443.72,-295.72 443.72,-289.72 443.72,-289.72 443.72,-259 443.72,-259 443.72,-253 449.72,-247 455.72,-247 455.72,-247 556.11,-247 556.11,-247 562.11,-247 568.11,-253 568.11,-259 568.11,-259 568.11,-289.72 568.11,-289.72 568.11,-295.72 562.11,-301.72 556.11,-301.72"/>
+<text xml:space="preserve" text-anchor="middle" x="505.91" y="-279.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">亲密关系</text>
+<text xml:space="preserve" text-anchor="middle" x="505.91" y="-259.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">relationships</text>
+</g>
+<!-- relationship_requests&#45;&gt;relationships -->
+<g id="d3-edge3" class="edge">
+<title>relationship_requests&#45;&gt;relationships</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M365.79,-330.9C385.72,-324.63 406.55,-317.64 425.72,-310.36 429.37,-308.97 433.1,-307.5 436.84,-305.97"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="437.72,-308.45 443.63,-303.13 435.69,-303.6 437.72,-308.45"/>
+<text xml:space="preserve" text-anchor="middle" x="404.62" y="-328.36" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">id</text>
+</g>
+<!-- cp_members -->
+<g id="d3-node3" class="node">
+<title>cp_members</title>
+<path fill="#ffffff" stroke="#a53c64" stroke-width="1.3" d="M793.3,-222.72C793.3,-222.72 690.27,-222.72 690.27,-222.72 684.27,-222.72 678.27,-216.72 678.27,-210.72 678.27,-210.72 678.27,-180 678.27,-180 678.27,-174 684.27,-168 690.27,-168 690.27,-168 793.3,-168 793.3,-168 799.3,-168 805.3,-174 805.3,-180 805.3,-180 805.3,-210.72 805.3,-210.72 805.3,-216.72 799.3,-222.72 793.3,-222.72"/>
+<text xml:space="preserve" text-anchor="middle" x="741.78" y="-200.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">挚爱唯一席位</text>
+<text xml:space="preserve" text-anchor="middle" x="741.78" y="-180.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">cp_members</text>
+</g>
+<!-- relationships&#45;&gt;cp_members -->
+<g id="d3-edge7" class="edge">
+<title>relationships&#45;&gt;cp_members</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M568.67,-253.5C599.86,-242.96 637.86,-230.13 670.21,-219.2"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="670.32,-219.16 678.51,-219.96 674.32,-217.81 676.98,-216.91 676.98,-216.91 676.98,-216.91 674.32,-217.81 676.35,-213.56 670.32,-219.16"/>
+<text xml:space="preserve" text-anchor="middle" x="623.19" y="-250" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">relationship_id</text>
+</g>
+<!-- intimacy_events -->
+<g id="d3-node4" class="node">
+<title>intimacy_events</title>
+<path fill="#ffffff" stroke="#a53c64" stroke-width="1.3" d="M334.84,-135.72C334.84,-135.72 209.56,-135.72 209.56,-135.72 203.56,-135.72 197.56,-129.72 197.56,-123.72 197.56,-123.72 197.56,-93 197.56,-93 197.56,-87 203.56,-81 209.56,-81 209.56,-81 334.84,-81 334.84,-81 340.84,-81 346.84,-87 346.84,-93 346.84,-93 346.84,-123.72 346.84,-123.72 346.84,-129.72 340.84,-135.72 334.84,-135.72"/>
+<text xml:space="preserve" text-anchor="middle" x="272.2" y="-113.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">陪伴值明细</text>
+<text xml:space="preserve" text-anchor="middle" x="272.2" y="-93.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">intimacy_events</text>
+</g>
+<!-- service_orders -->
+<g id="d3-node5" class="node">
+<title>service_orders</title>
+<path fill="#ffffff" stroke="#a53c64" stroke-width="1.3" d="M329.94,-54.72C329.94,-54.72 214.45,-54.72 214.45,-54.72 208.45,-54.72 202.45,-48.72 202.45,-42.72 202.45,-42.72 202.45,-12 202.45,-12 202.45,-6 208.45,0 214.45,0 214.45,0 329.94,0 329.94,0 335.94,0 341.94,-6 341.94,-12 341.94,-12 341.94,-42.72 341.94,-42.72 341.94,-48.72 335.94,-54.72 329.94,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="272.2" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">服务订单</text>
+<text xml:space="preserve" text-anchor="middle" x="272.2" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">service_orders</text>
+</g>
+<!-- calls -->
+<g id="d3-node6" class="node">
+<title>calls</title>
+<path fill="#ffffff" stroke="#a53c64" stroke-width="1.3" d="M537.86,-54.72C537.86,-54.72 473.96,-54.72 473.96,-54.72 467.96,-54.72 461.96,-48.72 461.96,-42.72 461.96,-42.72 461.96,-12 461.96,-12 461.96,-6 467.96,0 473.96,0 473.96,0 537.86,0 537.86,0 543.86,0 549.86,-6 549.86,-12 549.86,-12 549.86,-42.72 549.86,-42.72 549.86,-48.72 543.86,-54.72 537.86,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="505.91" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">语音通话</text>
+<text xml:space="preserve" text-anchor="middle" x="505.91" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a53c64">calls</text>
+</g>
+<!-- service_orders&#45;&gt;calls -->
+<g id="d3-edge12" class="edge">
+<title>service_orders&#45;&gt;calls</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M342.41,-27.36C377.6,-27.36 419.7,-27.36 452.23,-27.36"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="451.94,-29.99 459.44,-27.36 451.94,-24.74 451.94,-29.99"/>
+<text xml:space="preserve" text-anchor="middle" x="404.62" y="-30.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">order_id</text>
+</g>
+<!-- profiles -->
+<g id="d3-node7" class="node">
+<title>profiles</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M75.9,-205.72C75.9,-205.72 12,-205.72 12,-205.72 6,-205.72 0,-199.72 0,-193.72 0,-193.72 0,-163 0,-163 0,-157 6,-151 12,-151 12,-151 75.9,-151 75.9,-151 81.9,-151 87.9,-157 87.9,-163 87.9,-163 87.9,-193.72 87.9,-193.72 87.9,-199.72 81.9,-205.72 75.9,-205.72"/>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-183.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">用户资料</text>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-163.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">profiles</text>
+</g>
+<!-- profiles&#45;&gt;relationship_requests -->
+<g id="d3-edge1" class="edge">
+<title>profiles&#45;&gt;relationship_requests</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M45.96,-206.15C49.03,-245.07 60.9,-314.82 105.9,-348.36 124.43,-362.17 147.63,-368.19 170.73,-369.96"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="170.6,-369.95 177.9,-373.74 174.82,-370.19 177.62,-370.34 177.62,-370.34 177.62,-370.34 174.82,-370.19 178.28,-367 170.6,-369.95"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-372.1" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">sender_id</text>
+</g>
+<!-- profiles&#45;&gt;relationship_requests -->
+<g id="d3-edge2" class="edge">
+<title>profiles&#45;&gt;relationship_requests</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M51.15,-206.11C59.04,-235.13 75.46,-280.04 105.9,-306.36 111.74,-311.41 139.53,-320.62 170.7,-329.84"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="170.6,-329.81 176.85,-335.16 174.65,-331 177.35,-331.79 177.35,-331.79 177.35,-331.79 174.65,-331 178.75,-328.68 170.6,-329.81"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-329.07" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">peer_id</text>
+</g>
+<!-- profiles&#45;&gt;relationships -->
+<g id="d3-edge4" class="edge">
+<title>profiles&#45;&gt;relationships</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M60.63,-206.22C71.21,-222.13 86.72,-240.75 105.9,-250.36 211.26,-303.11 352.36,-296.45 435.46,-285.98"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="435.42,-285.98 443.29,-288.36 439.6,-285.44 442.39,-285.08 442.39,-285.08 442.39,-285.08 439.6,-285.44 442.42,-281.67 435.42,-285.98"/>
+<text xml:space="preserve" text-anchor="middle" x="272.2" y="-296.66" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_a</text>
+</g>
+<!-- profiles&#45;&gt;relationships -->
+<g id="d3-edge5" class="edge">
+<title>profiles&#45;&gt;relationships</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.46,-190.93C94.31,-192.49 100.24,-194.01 105.9,-195.36 220.7,-222.69 355.65,-248 435.52,-262.29"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="435.23,-262.23 442.02,-266.87 439.38,-262.97 442.15,-263.47 442.15,-263.47 442.15,-263.47 439.38,-262.97 443.21,-260.23 435.23,-262.23"/>
+<text xml:space="preserve" text-anchor="middle" x="272.2" y="-252.05" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_b</text>
+</g>
+<!-- profiles&#45;&gt;cp_members -->
+<g id="d3-edge6" class="edge">
+<title>profiles&#45;&gt;cp_members</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.48,-179.42C204.86,-182.27 524.15,-190.07 668.38,-193.59"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="667.94,-196.21 675.5,-193.77 668.07,-190.96 667.94,-196.21"/>
+<text xml:space="preserve" text-anchor="middle" x="404.62" y="-191.09" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;intimacy_events -->
+<g id="d3-edge8" class="edge">
+<title>profiles&#45;&gt;intimacy_events</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.35,-154.89C94.16,-152.2 100.11,-149.68 105.9,-147.56 132.5,-137.84 162.4,-129.9 189.39,-123.76"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="189.51,-123.74 197.56,-125.4 193.63,-122.82 196.37,-122.21 196.37,-122.21 196.37,-122.21 193.63,-122.82 196.09,-118.81 189.51,-123.74"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-151.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_a</text>
+</g>
+<!-- profiles&#45;&gt;intimacy_events -->
+<g id="d3-edge9" class="edge">
+<title>profiles&#45;&gt;intimacy_events</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M62.57,-150.6C73.22,-136.45 88.17,-120.58 105.9,-112.56 131.5,-100.99 161.67,-97.65 189.19,-97.94"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="189.29,-97.94 196.71,-101.49 193.5,-98.04 196.32,-98.11 196.32,-98.11 196.32,-98.11 193.5,-98.04 196.86,-94.74 189.29,-97.94"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-116.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">member_b</text>
+</g>
+<!-- profiles&#45;&gt;service_orders -->
+<g id="d3-edge10" class="edge">
+<title>profiles&#45;&gt;service_orders</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M55.88,-150.55C65.83,-128.61 82.56,-98.77 105.9,-80.56 131.43,-60.65 164.63,-48.08 194.58,-40.2"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="194.39,-40.25 202.49,-41.68 198.48,-39.21 201.2,-38.52 201.2,-38.52 201.2,-38.52 198.48,-39.21 200.83,-35.14 194.39,-40.25"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-84.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">buyer_id</text>
+</g>
+<!-- profiles&#45;&gt;service_orders -->
+<g id="d3-edge11" class="edge">
+<title>profiles&#45;&gt;service_orders</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M47.74,-150.51C52.8,-116.27 66.93,-59.4 105.9,-32.56 131.19,-15.14 164.2,-11.37 194.06,-12.88"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="194.03,-12.88 201.29,-16.74 198.24,-13.16 201.05,-13.35 201.05,-13.35 201.05,-13.35 198.24,-13.16 201.74,-10.01 194.03,-12.88"/>
+<text xml:space="preserve" text-anchor="middle" x="133.39" y="-36.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">seller_id</text>
+</g>
+</g>
+</g>
+<rect x="50" y="1917" width="1275" height="823" rx="28" fill="#f5f8fd"/>
+<text x="85" y="1977" font-family="Microsoft YaHei" font-size="33" fill="#755516" font-weight="700">05     广场与运营</text>
+<text x="1050" y="1973" font-family="Microsoft YaHei" font-size="22" fill="#526580" font-weight="400">8 张表   /   10 个外键</text>
+<g transform="translate(247.69628099173553 2009) scale(1.4256198347107438)"><g id="d4-graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.2 476.92)">
+<title>ER</title>
+<!-- moments -->
+<g id="d4-node1" class="node">
+<title>moments</title>
+<path fill="#ffffff" stroke="#755516" stroke-width="1.3" d="M310.3,-134.72C310.3,-134.72 233.94,-134.72 233.94,-134.72 227.94,-134.72 221.94,-128.72 221.94,-122.72 221.94,-122.72 221.94,-92 221.94,-92 221.94,-86 227.94,-80 233.94,-80 233.94,-80 310.3,-80 310.3,-80 316.3,-80 322.3,-86 322.3,-92 322.3,-92 322.3,-122.72 322.3,-122.72 322.3,-128.72 316.3,-134.72 310.3,-134.72"/>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-112.16" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">广场动态</text>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-92.96" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">moments</text>
+</g>
+<!-- moment_media -->
+<g id="d4-node2" class="node">
+<title>moment_media</title>
+<path fill="#ffffff" stroke="#755516" stroke-width="1.3" d="M579.24,-243.72C579.24,-243.72 458.41,-243.72 458.41,-243.72 452.41,-243.72 446.41,-237.72 446.41,-231.72 446.41,-231.72 446.41,-201 446.41,-201 446.41,-195 452.41,-189 458.41,-189 458.41,-189 579.24,-189 579.24,-189 585.24,-189 591.24,-195 591.24,-201 591.24,-201 591.24,-231.72 591.24,-231.72 591.24,-237.72 585.24,-243.72 579.24,-243.72"/>
+<text xml:space="preserve" text-anchor="middle" x="518.82" y="-221.16" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">动态附件</text>
+<text xml:space="preserve" text-anchor="middle" x="518.82" y="-201.96" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">moment_media</text>
+</g>
+<!-- moments&#45;&gt;moment_media -->
+<g id="d4-edge2" class="edge">
+<title>moments&#45;&gt;moment_media</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M322.66,-118.12C350.99,-125.21 386.76,-135.78 416.84,-149.76 437.03,-159.14 457.81,-172.17 475.23,-184.22"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="474.96,-184.03 479.17,-191.1 478.42,-186.45 480.72,-188.06 480.72,-188.06 480.72,-188.06 478.42,-186.45 483.04,-185.57 474.96,-184.03"/>
+<text xml:space="preserve" text-anchor="middle" x="386.8" y="-167.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">moment_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="386.8" y="-153.21" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">author_id</text>
+</g>
+<!-- moment_topics -->
+<g id="d4-node4" class="node">
+<title>moment_topics</title>
+<path fill="#ffffff" stroke="#755516" stroke-width="1.3" d="M578.35,-336.72C578.35,-336.72 459.3,-336.72 459.3,-336.72 453.3,-336.72 447.3,-330.72 447.3,-324.72 447.3,-324.72 447.3,-294 447.3,-294 447.3,-288 453.3,-282 459.3,-282 459.3,-282 578.35,-282 578.35,-282 584.35,-282 590.35,-288 590.35,-294 590.35,-294 590.35,-324.72 590.35,-324.72 590.35,-330.72 584.35,-336.72 578.35,-336.72"/>
+<text xml:space="preserve" text-anchor="middle" x="518.82" y="-314.16" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">动态话题</text>
+<text xml:space="preserve" text-anchor="middle" x="518.82" y="-294.96" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">moment_topics</text>
+</g>
+<!-- moments&#45;&gt;moment_topics -->
+<g id="d4-edge4" class="edge">
+<title>moments&#45;&gt;moment_topics</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M302.93,-135.19C318.4,-148.96 337.95,-165.37 356.76,-178.36 381.86,-195.7 396.54,-188.78 416.84,-211.56 430.84,-227.27 421.41,-239.15 434.84,-255.36 441.39,-263.27 449.41,-270.43 457.85,-276.76"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="457.89,-276.79 462.02,-283.91 461.32,-279.25 463.61,-280.89 463.61,-280.89 463.61,-280.89 461.32,-279.25 465.96,-278.42 457.89,-276.79"/>
+<text xml:space="preserve" text-anchor="middle" x="386.8" y="-215.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">moment_id</text>
+</g>
+<!-- moment_likes -->
+<g id="d4-node5" class="node">
+<title>moment_likes</title>
+<path fill="#ffffff" stroke="#755516" stroke-width="1.3" d="M573.46,-54.72C573.46,-54.72 464.19,-54.72 464.19,-54.72 458.19,-54.72 452.19,-48.72 452.19,-42.72 452.19,-42.72 452.19,-12 452.19,-12 452.19,-6 458.19,0 464.19,0 464.19,0 573.46,0 573.46,0 579.46,0 585.46,-6 585.46,-12 585.46,-12 585.46,-42.72 585.46,-42.72 585.46,-48.72 579.46,-54.72 573.46,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="518.82" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">动态点赞</text>
+<text xml:space="preserve" text-anchor="middle" x="518.82" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">moment_likes</text>
+</g>
+<!-- moments&#45;&gt;moment_likes -->
+<g id="d4-edge6" class="edge">
+<title>moments&#45;&gt;moment_likes</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M322.93,-91.07C357.93,-79.63 405.31,-64.14 444.59,-51.3"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="444.25,-51.41 452.43,-52.29 448.26,-50.1 450.94,-49.23 450.94,-49.23 450.94,-49.23 448.26,-50.1 450.33,-45.87 444.25,-51.41"/>
+<text xml:space="preserve" text-anchor="middle" x="386.8" y="-82.65" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">moment_id</text>
+</g>
+<!-- featured_moments -->
+<g id="d4-node6" class="node">
+<title>featured_moments</title>
+<path fill="#ffffff" stroke="#755516" stroke-width="1.3" d="M590.81,-134.72C590.81,-134.72 446.84,-134.72 446.84,-134.72 440.84,-134.72 434.84,-128.72 434.84,-122.72 434.84,-122.72 434.84,-92 434.84,-92 434.84,-86 440.84,-80 446.84,-80 446.84,-80 590.81,-80 590.81,-80 596.81,-80 602.81,-86 602.81,-92 602.81,-92 602.81,-122.72 602.81,-122.72 602.81,-128.72 596.81,-134.72 590.81,-134.72"/>
+<text xml:space="preserve" text-anchor="middle" x="518.82" y="-112.16" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">精选动态</text>
+<text xml:space="preserve" text-anchor="middle" x="518.82" y="-92.96" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">featured_moments</text>
+</g>
+<!-- moments&#45;&gt;featured_moments -->
+<g id="d4-edge8" class="edge">
+<title>moments&#45;&gt;featured_moments</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M322.93,-107.36C352.31,-107.36 390.42,-107.36 425.13,-107.36"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="424.73,-109.99 432.23,-107.36 424.73,-104.74 424.73,-109.99"/>
+<text xml:space="preserve" text-anchor="middle" x="386.8" y="-110.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">moment_id</text>
+</g>
+<!-- topics -->
+<g id="d4-node3" class="node">
+<title>topics</title>
+<path fill="#ffffff" stroke="#755516" stroke-width="1.3" d="M304.07,-352.72C304.07,-352.72 240.17,-352.72 240.17,-352.72 234.17,-352.72 228.17,-346.72 228.17,-340.72 228.17,-340.72 228.17,-310 228.17,-310 228.17,-304 234.17,-298 240.17,-298 240.17,-298 304.07,-298 304.07,-298 310.07,-298 316.07,-304 316.07,-310 316.07,-310 316.07,-340.72 316.07,-340.72 316.07,-346.72 310.07,-352.72 304.07,-352.72"/>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-330.16" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">广场话题</text>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-310.96" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">topics</text>
+</g>
+<!-- topics&#45;&gt;moment_topics -->
+<g id="d4-edge5" class="edge">
+<title>topics&#45;&gt;moment_topics</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M316.58,-322.52C350.45,-320.3 398.37,-317.17 438.95,-314.52"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="439.01,-314.51 446.71,-317.39 443.22,-314.24 446.02,-314.05 446.02,-314.05 446.02,-314.05 443.22,-314.24 446.27,-310.66 439.01,-314.51"/>
+<text xml:space="preserve" text-anchor="middle" x="386.8" y="-323.18" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">topic_id</text>
+</g>
+<!-- web_pages -->
+<g id="d4-node7" class="node">
+<title>web_pages</title>
+<path fill="#ffffff" stroke="#755516" stroke-width="1.3" d="M104.4,-469.72C104.4,-469.72 12,-469.72 12,-469.72 6,-469.72 0,-463.72 0,-457.72 0,-457.72 0,-427 0,-427 0,-421 6,-415 12,-415 12,-415 104.4,-415 104.4,-415 110.4,-415 116.4,-421 116.4,-427 116.4,-427 116.4,-457.72 116.4,-457.72 116.4,-463.72 110.4,-469.72 104.4,-469.72"/>
+<text xml:space="preserve" text-anchor="middle" x="58.2" y="-447.16" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">H5页面配置</text>
+<text xml:space="preserve" text-anchor="middle" x="58.2" y="-427.96" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">web_pages</text>
+</g>
+<!-- placements -->
+<g id="d4-node8" class="node">
+<title>placements</title>
+<path fill="#ffffff" stroke="#755516" stroke-width="1.3" d="M318.31,-430.72C318.31,-430.72 225.93,-430.72 225.93,-430.72 219.93,-430.72 213.93,-424.72 213.93,-418.72 213.93,-418.72 213.93,-388 213.93,-388 213.93,-382 219.93,-376 225.93,-376 225.93,-376 318.31,-376 318.31,-376 324.31,-376 330.31,-382 330.31,-388 330.31,-388 330.31,-418.72 330.31,-418.72 330.31,-424.72 324.31,-430.72 318.31,-430.72"/>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-408.16" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">运营推荐位</text>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-388.96" font-family="Microsoft YaHei" font-size="16.00" fill="#755516">placements</text>
+</g>
+<!-- web_pages&#45;&gt;placements -->
+<g id="d4-edge9" class="edge">
+<title>web_pages&#45;&gt;placements</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M116.83,-431.75C144.28,-426.7 177.23,-420.64 205.62,-415.41"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="205.67,-415.41 213.65,-417.37 209.81,-414.64 212.58,-414.13 212.58,-414.13 212.58,-414.13 209.81,-414.64 212.43,-410.73 205.67,-415.41"/>
+<text xml:space="preserve" text-anchor="middle" x="160.94" y="-430.95" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">page_slug</text>
+</g>
+<!-- profiles -->
+<g id="d4-node9" class="node">
+<title>profiles</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M90.15,-83.72C90.15,-83.72 26.25,-83.72 26.25,-83.72 20.25,-83.72 14.25,-77.72 14.25,-71.72 14.25,-71.72 14.25,-41 14.25,-41 14.25,-35 20.25,-29 26.25,-29 26.25,-29 90.15,-29 90.15,-29 96.15,-29 102.15,-35 102.15,-41 102.15,-41 102.15,-71.72 102.15,-71.72 102.15,-77.72 96.15,-83.72 90.15,-83.72"/>
+<text xml:space="preserve" text-anchor="middle" x="58.2" y="-61.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">用户资料</text>
+<text xml:space="preserve" text-anchor="middle" x="58.2" y="-41.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">profiles</text>
+</g>
+<!-- profiles&#45;&gt;moments -->
+<g id="d4-edge1" class="edge">
+<title>profiles&#45;&gt;moments</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M102.6,-66.8C134.68,-74.53 178.69,-85.12 213.69,-93.54"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="213.72,-93.55 220.22,-98.58 217.82,-94.53 220.56,-95.19 220.56,-95.19 220.56,-95.19 217.82,-94.53 221.8,-92.02 213.72,-93.55"/>
+<text xml:space="preserve" text-anchor="middle" x="160.94" y="-89.88" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">author_id</text>
+</g>
+<!-- profiles&#45;&gt;moment_likes -->
+<g id="d4-edge7" class="edge">
+<title>profiles&#45;&gt;moment_likes</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M102.76,-53.61C181.27,-48.64 347.31,-38.14 443.9,-32.03"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="443.92,-32.03 451.62,-34.93 448.13,-31.77 450.94,-31.59 450.94,-31.59 450.94,-31.59 448.13,-31.77 451.19,-28.19 443.92,-32.03"/>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-50.52" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- media_assets -->
+<g id="d4-node10" class="node">
+<title>media_assets</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M326.76,-274.72C326.76,-274.72 217.48,-274.72 217.48,-274.72 211.48,-274.72 205.48,-268.72 205.48,-262.72 205.48,-262.72 205.48,-232 205.48,-232 205.48,-226 211.48,-220 217.48,-220 217.48,-220 326.76,-220 326.76,-220 332.76,-220 338.76,-226 338.76,-232 338.76,-232 338.76,-262.72 338.76,-262.72 338.76,-268.72 332.76,-274.72 326.76,-274.72"/>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-252.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">上传媒体</text>
+<text xml:space="preserve" text-anchor="middle" x="272.12" y="-232.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">media_assets</text>
+</g>
+<!-- media_assets&#45;&gt;moment_media -->
+<g id="d4-edge3" class="edge">
+<title>media_assets&#45;&gt;moment_media</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M339.34,-238.97C369.74,-235.12 406.05,-230.52 437.96,-226.48"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="438.06,-226.46 445.93,-228.87 442.25,-225.93 445.04,-225.58 445.04,-225.58 445.04,-225.58 442.25,-225.93 445.08,-222.17 438.06,-226.46"/>
+<text xml:space="preserve" text-anchor="middle" x="386.8" y="-253.7" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">author_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="386.8" y="-239.9" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">media_id</text>
+</g>
+<!-- rooms -->
+<g id="d4-node11" class="node">
+<title>rooms</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M90.15,-391.72C90.15,-391.72 26.25,-391.72 26.25,-391.72 20.25,-391.72 14.25,-385.72 14.25,-379.72 14.25,-379.72 14.25,-349 14.25,-349 14.25,-343 20.25,-337 26.25,-337 26.25,-337 90.15,-337 90.15,-337 96.15,-337 102.15,-343 102.15,-349 102.15,-349 102.15,-379.72 102.15,-379.72 102.15,-385.72 96.15,-391.72 90.15,-391.72"/>
+<text xml:space="preserve" text-anchor="middle" x="58.2" y="-369.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">语音房间</text>
+<text xml:space="preserve" text-anchor="middle" x="58.2" y="-349.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">rooms</text>
+</g>
+<!-- rooms&#45;&gt;placements -->
+<g id="d4-edge10" class="edge">
+<title>rooms&#45;&gt;placements</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M102.6,-372.35C132.19,-377.79 171.93,-385.11 205.39,-391.26"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="205.47,-391.28 212.24,-395.96 209.62,-392.04 212.39,-392.55 212.39,-392.55 212.39,-392.55 209.62,-392.04 213.46,-389.32 205.47,-391.28"/>
+<text xml:space="preserve" text-anchor="middle" x="160.94" y="-390.8" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">room_id</text>
+</g>
+</g>
+</g>
+<rect x="1355" y="1917" width="1275" height="823" rx="28" fill="#f5f8fd"/>
+<text x="1390" y="1977" font-family="Microsoft YaHei" font-size="33" fill="#176884" font-weight="700">06     语音房与麦位</text>
+<text x="2355" y="1973" font-family="Microsoft YaHei" font-size="22" fill="#526580" font-weight="400">6 张表   /   11 个外键</text>
+<g transform="translate(1397.5 2128.0175631174534) scale(1.3062568605927551)"><g id="d5-graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.2 338.92)">
+<title>ER</title>
+<!-- rooms -->
+<g id="d5-node1" class="node">
+<title>rooms</title>
+<path fill="#ffffff" stroke="#176884" stroke-width="1.3" d="M246.48,-232.72C246.48,-232.72 182.57,-232.72 182.57,-232.72 176.57,-232.72 170.57,-226.72 170.57,-220.72 170.57,-220.72 170.57,-190 170.57,-190 170.57,-184 176.57,-178 182.57,-178 182.57,-178 246.48,-178 246.48,-178 252.48,-178 258.48,-184 258.48,-190 258.48,-190 258.48,-220.72 258.48,-220.72 258.48,-226.72 252.48,-232.72 246.48,-232.72"/>
+<text xml:space="preserve" text-anchor="middle" x="214.52" y="-210.16" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">语音房间</text>
+<text xml:space="preserve" text-anchor="middle" x="214.52" y="-190.96" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">rooms</text>
+</g>
+<!-- room_favorites -->
+<g id="d5-node2" class="node">
+<title>room_favorites</title>
+<path fill="#ffffff" stroke="#176884" stroke-width="1.3" d="M467.08,-331.72C467.08,-331.72 350.7,-331.72 350.7,-331.72 344.7,-331.72 338.7,-325.72 338.7,-319.72 338.7,-319.72 338.7,-289 338.7,-289 338.7,-283 344.7,-277 350.7,-277 350.7,-277 467.08,-277 467.08,-277 473.08,-277 479.08,-283 479.08,-289 479.08,-289 479.08,-319.72 479.08,-319.72 479.08,-325.72 473.08,-331.72 467.08,-331.72"/>
+<text xml:space="preserve" text-anchor="middle" x="408.89" y="-309.16" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">房间收藏</text>
+<text xml:space="preserve" text-anchor="middle" x="408.89" y="-289.96" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">room_favorites</text>
+</g>
+<!-- rooms&#45;&gt;room_favorites -->
+<g id="d5-edge2" class="edge">
+<title>rooms&#45;&gt;room_favorites</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M251.37,-233.3C259.4,-238.97 268.05,-244.64 276.48,-249.36 293.62,-258.97 312.78,-267.91 331.05,-275.67"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="330.93,-275.62 336.54,-281.63 334.82,-277.25 337.41,-278.34 337.41,-278.34 337.41,-278.34 334.82,-277.25 339.15,-275.41 330.93,-275.62"/>
+<text xml:space="preserve" text-anchor="middle" x="297.25" y="-272.05" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">room_id</text>
+</g>
+<!-- room_presence -->
+<g id="d5-node3" class="node">
+<title>room_presence</title>
+<path fill="#ffffff" stroke="#176884" stroke-width="1.3" d="M469.75,-188.72C469.75,-188.72 348.02,-188.72 348.02,-188.72 342.02,-188.72 336.02,-182.72 336.02,-176.72 336.02,-176.72 336.02,-146 336.02,-146 336.02,-140 342.02,-134 348.02,-134 348.02,-134 469.75,-134 469.75,-134 475.75,-134 481.75,-140 481.75,-146 481.75,-146 481.75,-176.72 481.75,-176.72 481.75,-182.72 475.75,-188.72 469.75,-188.72"/>
+<text xml:space="preserve" text-anchor="middle" x="408.89" y="-166.16" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">房间在线成员</text>
+<text xml:space="preserve" text-anchor="middle" x="408.89" y="-146.96" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">room_presence</text>
+</g>
+<!-- rooms&#45;&gt;room_presence -->
+<g id="d5-edge4" class="edge">
+<title>rooms&#45;&gt;room_presence</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M258.69,-195.49C279.09,-190.82 304.1,-185.1 327.78,-179.68"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="327.64,-179.72 335.7,-181.33 331.75,-178.77 334.5,-178.15 334.5,-178.15 334.5,-178.15 331.75,-178.77 334.2,-174.75 327.64,-179.72"/>
+<text xml:space="preserve" text-anchor="middle" x="297.25" y="-194.58" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">room_id</text>
+</g>
+<!-- room_seats -->
+<g id="d5-node4" class="node">
+<title>room_seats</title>
+<path fill="#ffffff" stroke="#176884" stroke-width="1.3" d="M668.65,-188.72C668.65,-188.72 574.5,-188.72 574.5,-188.72 568.5,-188.72 562.5,-182.72 562.5,-176.72 562.5,-176.72 562.5,-146 562.5,-146 562.5,-140 568.5,-134 574.5,-134 574.5,-134 668.65,-134 668.65,-134 674.65,-134 680.65,-140 680.65,-146 680.65,-146 680.65,-176.72 680.65,-176.72 680.65,-182.72 674.65,-188.72 668.65,-188.72"/>
+<text xml:space="preserve" text-anchor="middle" x="621.57" y="-166.16" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">房间麦位</text>
+<text xml:space="preserve" text-anchor="middle" x="621.57" y="-146.96" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">room_seats</text>
+</g>
+<!-- rooms&#45;&gt;room_seats -->
+<g id="d5-edge6" class="edge">
+<title>rooms&#45;&gt;room_seats</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M258.95,-209.82C322.72,-215.04 444.89,-220.04 544.5,-194.36 547.88,-193.49 551.31,-192.48 554.74,-191.38"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="554.7,-191.39 562.89,-192.17 558.69,-190.03 561.36,-189.12 561.36,-189.12 561.36,-189.12 558.69,-190.03 560.71,-185.78 554.7,-191.39"/>
+<text xml:space="preserve" text-anchor="middle" x="408.89" y="-217.48" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">room_id</text>
+</g>
+<!-- room_events -->
+<g id="d5-node6" class="node">
+<title>room_events</title>
+<path fill="#ffffff" stroke="#176884" stroke-width="1.3" d="M460.84,-106.72C460.84,-106.72 356.93,-106.72 356.93,-106.72 350.93,-106.72 344.93,-100.72 344.93,-94.72 344.93,-94.72 344.93,-64 344.93,-64 344.93,-58 350.93,-52 356.93,-52 356.93,-52 460.84,-52 460.84,-52 466.84,-52 472.84,-58 472.84,-64 472.84,-64 472.84,-94.72 472.84,-94.72 472.84,-100.72 466.84,-106.72 460.84,-106.72"/>
+<text xml:space="preserve" text-anchor="middle" x="408.89" y="-84.16" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">房间事件与公屏</text>
+<text xml:space="preserve" text-anchor="middle" x="408.89" y="-64.96" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">room_events</text>
+</g>
+<!-- rooms&#45;&gt;room_events -->
+<g id="d5-edge10" class="edge">
+<title>rooms&#45;&gt;room_events</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M254.71,-177.43C278.07,-161.01 308.46,-140.08 336.02,-122.36 341.77,-118.67 347.83,-114.88 353.9,-111.16"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="353.66,-111.3 361.82,-110.28 357.26,-109.1 359.66,-107.64 359.66,-107.64 359.66,-107.64 357.26,-109.1 358.3,-104.51 353.66,-111.3"/>
+<text xml:space="preserve" text-anchor="middle" x="297.25" y="-163.69" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">room_id</text>
+</g>
+<!-- room_presence&#45;&gt;room_seats -->
+<g id="d5-edge7" class="edge">
+<title>room_presence&#45;&gt;room_seats</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M482.39,-161.36C505.1,-161.36 530.07,-161.36 552.46,-161.36"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="552.26,-163.99 559.76,-161.36 552.26,-158.74 552.26,-163.99"/>
+<text xml:space="preserve" text-anchor="middle" x="522.13" y="-178.61" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">room_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="522.13" y="-164.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- seat_requests -->
+<g id="d5-node5" class="node">
+<title>seat_requests</title>
+<path fill="#ffffff" stroke="#176884" stroke-width="1.3" d="M884.46,-54.72C884.46,-54.72 773.39,-54.72 773.39,-54.72 767.39,-54.72 761.39,-48.72 761.39,-42.72 761.39,-42.72 761.39,-12 761.39,-12 761.39,-6 767.39,0 773.39,0 773.39,0 884.46,0 884.46,0 890.46,0 896.46,-6 896.46,-12 896.46,-12 896.46,-42.72 896.46,-42.72 896.46,-48.72 890.46,-54.72 884.46,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="828.93" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">上麦申请</text>
+<text xml:space="preserve" text-anchor="middle" x="828.93" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#176884">seat_requests</text>
+</g>
+<!-- room_seats&#45;&gt;seat_requests -->
+<g id="d5-edge9" class="edge">
+<title>room_seats&#45;&gt;seat_requests</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M665.12,-133.6C698.05,-112.11 743.73,-82.3 778.32,-59.73"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="778.41,-59.67 786.53,-58.4 781.94,-57.37 784.29,-55.83 784.29,-55.83 784.29,-55.83 781.94,-57.37 782.84,-52.75 778.41,-59.67"/>
+<text xml:space="preserve" text-anchor="middle" x="721.02" y="-127.55" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">room_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="721.02" y="-113.75" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">seat</text>
+</g>
+<!-- profiles -->
+<g id="d5-node7" class="node">
+<title>profiles</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M75.9,-152.72C75.9,-152.72 12,-152.72 12,-152.72 6,-152.72 0,-146.72 0,-140.72 0,-140.72 0,-110 0,-110 0,-104 6,-98 12,-98 12,-98 75.9,-98 75.9,-98 81.9,-98 87.9,-104 87.9,-110 87.9,-110 87.9,-140.72 87.9,-140.72 87.9,-146.72 81.9,-152.72 75.9,-152.72"/>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-130.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">用户资料</text>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-110.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">profiles</text>
+</g>
+<!-- profiles&#45;&gt;rooms -->
+<g id="d5-edge1" class="edge">
+<title>profiles&#45;&gt;rooms</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.36,-145.96C111.08,-156.74 139.03,-170.01 162.75,-181.26"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="162.77,-181.27 168.1,-187.54 166.58,-183.08 169.12,-184.29 169.12,-184.29 169.12,-184.29 166.58,-183.08 170.99,-181.44 162.77,-181.27"/>
+<text xml:space="preserve" text-anchor="middle" x="129.24" y="-178.33" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">owner_id</text>
+</g>
+<!-- profiles&#45;&gt;room_favorites -->
+<g id="d5-edge3" class="edge">
+<title>profiles&#45;&gt;room_favorites</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M67.61,-153.33C90.82,-180.26 129.28,-220.35 170.57,-244.36 214.49,-269.9 227.35,-274.44 276.48,-287.36 293.8,-291.92 312.75,-295.27 330.72,-297.74"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="330.46,-297.71 337.46,-302.03 334.64,-298.26 337.43,-298.62 337.43,-298.62 337.43,-298.62 334.64,-298.26 338.34,-295.34 330.46,-297.71"/>
+<text xml:space="preserve" text-anchor="middle" x="214.52" y="-285.65" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;room_presence -->
+<g id="d5-edge5" class="edge">
+<title>profiles&#45;&gt;room_presence</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.24,-125.07C142.29,-125.28 237.47,-127.54 318.02,-139.36 321.24,-139.83 324.51,-140.37 327.81,-140.95"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="327.7,-140.93 334.45,-145.63 331.84,-141.71 334.61,-142.23 334.61,-142.23 334.61,-142.23 331.84,-141.71 335.69,-139 327.7,-140.93"/>
+<text xml:space="preserve" text-anchor="middle" x="214.52" y="-135.65" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;seat_requests -->
+<g id="d5-edge8" class="edge">
+<title>profiles&#45;&gt;seat_requests</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M66.12,-97.4C95.19,-62.5 151.01,-7.36 213.52,-7.36 213.52,-7.36 213.52,-7.36 622.57,-7.36 666.06,-7.36 714.49,-11.86 753.39,-16.59"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="753.13,-16.56 760.16,-20.83 757.31,-17.07 760.11,-17.42 760.11,-17.42 760.11,-17.42 757.31,-17.07 760.99,-14.13 753.13,-16.56"/>
+<text xml:space="preserve" text-anchor="middle" x="408.89" y="-10.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- profiles&#45;&gt;room_events -->
+<g id="d5-edge11" class="edge">
+<title>profiles&#45;&gt;room_events</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.54,-119.42C112.7,-116.15 143.29,-112.06 170.57,-108.56 226.23,-101.41 289.28,-93.67 336.4,-87.96"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="336.5,-87.95 344.35,-90.39 340.69,-87.44 343.48,-87.1 343.48,-87.1 343.48,-87.1 340.69,-87.44 343.54,-83.69 336.5,-87.95"/>
+<text xml:space="preserve" text-anchor="middle" x="214.52" y="-112.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">actor_id</text>
+</g>
+</g>
+</g>
+<rect x="50" y="2772" width="1275" height="823" rx="28" fill="#f5f8fd"/>
+<text x="85" y="2832" font-family="Microsoft YaHei" font-size="33" fill="#4853a0" font-weight="700">07     充值与金币流水</text>
+<text x="1050" y="2828" font-family="Microsoft YaHei" font-size="22" fill="#526580" font-weight="400">5 张表   /   8 个外键</text>
+<g transform="translate(92.5 3010.6666666666665) scale(1.4800995024875623)"><g id="d6-graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.2 261.23)">
+<title>ER</title>
+<!-- wallets -->
+<g id="d6-node1" class="node">
+<title>wallets</title>
+<path fill="#ffffff" stroke="#4853a0" stroke-width="1.3" d="M264.22,-239.72C264.22,-239.72 200.32,-239.72 200.32,-239.72 194.32,-239.72 188.32,-233.72 188.32,-227.72 188.32,-227.72 188.32,-197 188.32,-197 188.32,-191 194.32,-185 200.32,-185 200.32,-185 264.22,-185 264.22,-185 270.22,-185 276.22,-191 276.22,-197 276.22,-197 276.22,-227.72 276.22,-227.72 276.22,-233.72 270.22,-239.72 264.22,-239.72"/>
+<text xml:space="preserve" text-anchor="middle" x="232.27" y="-217.16" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">金币账户</text>
+<text xml:space="preserve" text-anchor="middle" x="232.27" y="-197.96" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">wallets</text>
+</g>
+<!-- recharges -->
+<g id="d6-node3" class="node">
+<title>recharges</title>
+<path fill="#ffffff" stroke="#4853a0" stroke-width="1.3" d="M508.35,-64.72C508.35,-64.72 426.64,-64.72 426.64,-64.72 420.64,-64.72 414.64,-58.72 414.64,-52.72 414.64,-52.72 414.64,-22 414.64,-22 414.64,-16 420.64,-10 426.64,-10 426.64,-10 508.35,-10 508.35,-10 514.35,-10 520.35,-16 520.35,-22 520.35,-22 520.35,-52.72 520.35,-52.72 520.35,-58.72 514.35,-64.72 508.35,-64.72"/>
+<text xml:space="preserve" text-anchor="middle" x="467.49" y="-42.16" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">充值订单</text>
+<text xml:space="preserve" text-anchor="middle" x="467.49" y="-22.96" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">recharges</text>
+</g>
+<!-- wallets&#45;&gt;recharges -->
+<g id="d6-edge2" class="edge">
+<title>wallets&#45;&gt;recharges</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M263.52,-184.59C295.59,-155.84 348.33,-110.42 397.75,-76.36 401.05,-74.08 404.5,-71.82 408.01,-69.59"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="408.06,-69.56 416.21,-68.47 411.65,-67.33 414.04,-65.85 414.04,-65.85 414.04,-65.85 411.65,-67.33 412.66,-62.74 408.06,-69.56"/>
+<text xml:space="preserve" text-anchor="middle" x="350.34" y="-136.57" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- wallet_entries -->
+<g id="d6-node5" class="node">
+<title>wallet_entries</title>
+<path fill="#ffffff" stroke="#4853a0" stroke-width="1.3" d="M767.34,-186.72C767.34,-186.72 658.96,-186.72 658.96,-186.72 652.96,-186.72 646.96,-180.72 646.96,-174.72 646.96,-174.72 646.96,-144 646.96,-144 646.96,-138 652.96,-132 658.96,-132 658.96,-132 767.34,-132 767.34,-132 773.34,-132 779.34,-138 779.34,-144 779.34,-144 779.34,-174.72 779.34,-174.72 779.34,-180.72 773.34,-186.72 767.34,-186.72"/>
+<text xml:space="preserve" text-anchor="middle" x="713.15" y="-164.16" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">金币流水</text>
+<text xml:space="preserve" text-anchor="middle" x="713.15" y="-144.96" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">wallet_entries</text>
+</g>
+<!-- wallets&#45;&gt;wallet_entries -->
+<g id="d6-edge5" class="edge">
+<title>wallets&#45;&gt;wallet_entries</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M276.75,-222.14C336.14,-233.93 445.73,-250.1 537.24,-232.36 577.95,-224.47 620.97,-206.65 654.16,-190.6"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="653.93,-190.71 662.15,-190.44 657.72,-188.85 660.25,-187.62 660.25,-187.62 660.25,-187.62 657.72,-188.85 659.18,-184.38 653.93,-190.71"/>
+<text xml:space="preserve" text-anchor="middle" x="467.49" y="-243.68" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- coin_packages -->
+<g id="d6-node2" class="node">
+<title>coin_packages</title>
+<path fill="#ffffff" stroke="#4853a0" stroke-width="1.3" d="M290.92,-64.72C290.92,-64.72 173.62,-64.72 173.62,-64.72 167.62,-64.72 161.62,-58.72 161.62,-52.72 161.62,-52.72 161.62,-22 161.62,-22 161.62,-16 167.62,-10 173.62,-10 173.62,-10 290.92,-10 290.92,-10 296.92,-10 302.92,-16 302.92,-22 302.92,-22 302.92,-52.72 302.92,-52.72 302.92,-58.72 296.92,-64.72 290.92,-64.72"/>
+<text xml:space="preserve" text-anchor="middle" x="232.27" y="-42.16" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">充值套餐</text>
+<text xml:space="preserve" text-anchor="middle" x="232.27" y="-22.96" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">coin_packages</text>
+</g>
+<!-- coin_packages&#45;&gt;recharges -->
+<g id="d6-edge3" class="edge">
+<title>coin_packages&#45;&gt;recharges</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M303.56,-37.36C336.33,-37.36 374.92,-37.36 406.32,-37.36"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="406.17,-37.36 413.67,-40.74 410.39,-37.36 413.2,-37.36 413.2,-37.36 413.2,-37.36 410.39,-37.36 413.67,-33.99 406.17,-37.36"/>
+<text xml:space="preserve" text-anchor="middle" x="350.34" y="-40.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">package_id</text>
+</g>
+<!-- payment_events -->
+<g id="d6-node4" class="node">
+<title>payment_events</title>
+<path fill="#ffffff" stroke="#4853a0" stroke-width="1.3" d="M777.13,-54.72C777.13,-54.72 649.17,-54.72 649.17,-54.72 643.17,-54.72 637.17,-48.72 637.17,-42.72 637.17,-42.72 637.17,-12 637.17,-12 637.17,-6 643.17,0 649.17,0 649.17,0 777.13,0 777.13,0 783.13,0 789.13,-6 789.13,-12 789.13,-12 789.13,-42.72 789.13,-42.72 789.13,-48.72 783.13,-54.72 777.13,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="713.15" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">支付回调去重</text>
+<text xml:space="preserve" text-anchor="middle" x="713.15" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#4853a0">payment_events</text>
+</g>
+<!-- recharges&#45;&gt;payment_events -->
+<g id="d6-edge4" class="edge">
+<title>recharges&#45;&gt;payment_events</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M520.71,-30.66C532.07,-29.46 544.04,-28.39 555.24,-27.76 579.06,-26.42 604.96,-25.94 628.71,-25.91"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="628.71,-25.91 636.21,-29.28 632.93,-25.91 635.74,-25.91 635.74,-25.91 635.74,-25.91 632.93,-25.91 636.21,-22.53 628.71,-25.91"/>
+<text xml:space="preserve" text-anchor="middle" x="587.2" y="-45.01" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">recharge_id,</text>
+<text xml:space="preserve" text-anchor="middle" x="587.2" y="-31.21" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">provider</text>
+</g>
+<!-- recharges&#45;&gt;wallet_entries -->
+<g id="d6-edge6" class="edge">
+<title>recharges&#45;&gt;wallet_entries</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M520.76,-63.53C558.57,-82.46 609.81,-108.12 649.76,-128.12"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="649.45,-127.97 654.65,-134.34 653.22,-129.86 655.74,-131.12 655.74,-131.12 655.74,-131.12 653.22,-129.86 657.67,-128.31 649.45,-127.97"/>
+<text xml:space="preserve" text-anchor="middle" x="587.2" y="-112.74" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">recharge_id</text>
+</g>
+<!-- profiles -->
+<g id="d6-node6" class="node">
+<title>profiles</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M75.9,-239.72C75.9,-239.72 12,-239.72 12,-239.72 6,-239.72 0,-233.72 0,-227.72 0,-227.72 0,-197 0,-197 0,-191 6,-185 12,-185 12,-185 75.9,-185 75.9,-185 81.9,-185 87.9,-191 87.9,-197 87.9,-197 87.9,-227.72 87.9,-227.72 87.9,-233.72 81.9,-239.72 75.9,-239.72"/>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-217.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">用户资料</text>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-197.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">profiles</text>
+</g>
+<!-- profiles&#45;&gt;wallets -->
+<g id="d6-edge1" class="edge">
+<title>profiles&#45;&gt;wallets</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.17,-212.36C115.11,-212.36 149.98,-212.36 178.54,-212.36"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="178.35,-214.99 185.85,-212.36 178.35,-209.74 178.35,-214.99"/>
+<text xml:space="preserve" text-anchor="middle" x="124.76" y="-215.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+<!-- gift_sends -->
+<g id="d6-node7" class="node">
+<title>gift_sends</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M509.24,-220.72C509.24,-220.72 425.74,-220.72 425.74,-220.72 419.74,-220.72 413.74,-214.72 413.74,-208.72 413.74,-208.72 413.74,-178 413.74,-178 413.74,-172 419.74,-166 425.74,-166 425.74,-166 509.24,-166 509.24,-166 515.24,-166 521.24,-172 521.24,-178 521.24,-178 521.24,-208.72 521.24,-208.72 521.24,-214.72 515.24,-220.72 509.24,-220.72"/>
+<text xml:space="preserve" text-anchor="middle" x="467.49" y="-198.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">赠礼记录</text>
+<text xml:space="preserve" text-anchor="middle" x="467.49" y="-178.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">gift_sends</text>
+</g>
+<!-- gift_sends&#45;&gt;wallet_entries -->
+<g id="d6-edge7" class="edge">
+<title>gift_sends&#45;&gt;wallet_entries</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M521.66,-185.94C555.48,-181.22 599.79,-175.04 637.16,-169.82"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="637.33,-172.45 644.4,-168.81 636.61,-167.25 637.33,-172.45"/>
+<text xml:space="preserve" text-anchor="middle" x="587.2" y="-183.86" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">send_id</text>
+</g>
+<!-- service_orders -->
+<g id="d6-node8" class="node">
+<title>service_orders</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M525.24,-142.72C525.24,-142.72 409.75,-142.72 409.75,-142.72 403.75,-142.72 397.75,-136.72 397.75,-130.72 397.75,-130.72 397.75,-100 397.75,-100 397.75,-94 403.75,-88 409.75,-88 409.75,-88 525.24,-88 525.24,-88 531.24,-88 537.24,-94 537.24,-100 537.24,-100 537.24,-130.72 537.24,-130.72 537.24,-136.72 531.24,-142.72 525.24,-142.72"/>
+<text xml:space="preserve" text-anchor="middle" x="467.49" y="-120.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">服务订单</text>
+<text xml:space="preserve" text-anchor="middle" x="467.49" y="-100.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">service_orders</text>
+</g>
+<!-- service_orders&#45;&gt;wallet_entries -->
+<g id="d6-edge8" class="edge">
+<title>service_orders&#45;&gt;wallet_entries</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M537.66,-127.85C569.32,-133.57 606.84,-140.34 638.96,-146.14"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="638.74,-146.1 645.52,-150.76 642.89,-146.85 645.66,-147.35 645.66,-147.35 645.66,-147.35 642.89,-146.85 646.72,-144.11 638.74,-146.1"/>
+<text xml:space="preserve" text-anchor="middle" x="587.2" y="-144.75" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">order_id</text>
+</g>
+</g>
+</g>
+<rect x="1355" y="2772" width="1275" height="823" rx="28" fill="#f5f8fd"/>
+<text x="1390" y="2832" font-family="Microsoft YaHei" font-size="33" fill="#a24239" font-weight="700">08     礼物与收礼人</text>
+<text x="2355" y="2828" font-family="Microsoft YaHei" font-size="22" fill="#526580" font-weight="400">3 张表   /   5 个外键</text>
+<g transform="translate(1397.9499999999998 2944.625) scale(2.35)"><g id="d7-graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.2 217.92)">
+<title>ER</title>
+<!-- gifts -->
+<g id="d7-node1" class="node">
+<title>gifts</title>
+<path fill="#ffffff" stroke="#a24239" stroke-width="1.3" d="M75.9,-210.72C75.9,-210.72 12,-210.72 12,-210.72 6,-210.72 0,-204.72 0,-198.72 0,-198.72 0,-168 0,-168 0,-162 6,-156 12,-156 12,-156 75.9,-156 75.9,-156 81.9,-156 87.9,-162 87.9,-168 87.9,-168 87.9,-198.72 87.9,-198.72 87.9,-204.72 81.9,-210.72 75.9,-210.72"/>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-188.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a24239">礼物目录</text>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-168.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a24239">gifts</text>
+</g>
+<!-- gift_sends -->
+<g id="d7-node2" class="node">
+<title>gift_sends</title>
+<path fill="#ffffff" stroke="#a24239" stroke-width="1.3" d="M269.91,-132.72C269.91,-132.72 186.41,-132.72 186.41,-132.72 180.41,-132.72 174.41,-126.72 174.41,-120.72 174.41,-120.72 174.41,-90 174.41,-90 174.41,-84 180.41,-78 186.41,-78 186.41,-78 269.91,-78 269.91,-78 275.91,-78 281.91,-84 281.91,-90 281.91,-90 281.91,-120.72 281.91,-120.72 281.91,-126.72 275.91,-132.72 269.91,-132.72"/>
+<text xml:space="preserve" text-anchor="middle" x="228.16" y="-110.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a24239">赠礼记录</text>
+<text xml:space="preserve" text-anchor="middle" x="228.16" y="-90.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a24239">gift_sends</text>
+</g>
+<!-- gifts&#45;&gt;gift_sends -->
+<g id="d7-edge2" class="edge">
+<title>gifts&#45;&gt;gift_sends</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.13,-164.88C111.6,-154.83 141.01,-142.24 166.72,-131.23"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="166.54,-131.31 174.77,-131.46 170.42,-129.65 173.01,-128.54 173.01,-128.54 173.01,-128.54 170.42,-129.65 172.11,-125.25 166.54,-131.31"/>
+<text xml:space="preserve" text-anchor="middle" x="131.16" y="-159.35" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">gift_id</text>
+</g>
+<!-- gift_recipients -->
+<g id="d7-node3" class="node">
+<title>gift_recipients</title>
+<path fill="#ffffff" stroke="#a24239" stroke-width="1.3" d="M479.47,-75.72C479.47,-75.72 370.19,-75.72 370.19,-75.72 364.19,-75.72 358.19,-69.72 358.19,-63.72 358.19,-63.72 358.19,-33 358.19,-33 358.19,-27 364.19,-21 370.19,-21 370.19,-21 479.47,-21 479.47,-21 485.47,-21 491.47,-27 491.47,-33 491.47,-33 491.47,-63.72 491.47,-63.72 491.47,-69.72 485.47,-75.72 479.47,-75.72"/>
+<text xml:space="preserve" text-anchor="middle" x="424.83" y="-53.16" font-family="Microsoft YaHei" font-size="16.00" fill="#a24239">礼物接收人</text>
+<text xml:space="preserve" text-anchor="middle" x="424.83" y="-33.96" font-family="Microsoft YaHei" font-size="16.00" fill="#a24239">gift_recipients</text>
+</g>
+<!-- gift_sends&#45;&gt;gift_recipients -->
+<g id="d7-edge4" class="edge">
+<title>gift_sends&#45;&gt;gift_recipients</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M282.36,-89.78C303.29,-83.65 327.69,-76.51 350.26,-69.9"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="350.19,-69.92 358.34,-71.05 354.24,-68.74 356.94,-67.95 356.94,-67.95 356.94,-67.95 354.24,-68.74 356.44,-64.58 350.19,-69.92"/>
+<text xml:space="preserve" text-anchor="middle" x="320.05" y="-87.09" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">send_id</text>
+</g>
+<!-- wallets -->
+<g id="d7-node4" class="node">
+<title>wallets</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M75.9,-132.72C75.9,-132.72 12,-132.72 12,-132.72 6,-132.72 0,-126.72 0,-120.72 0,-120.72 0,-90 0,-90 0,-84 6,-78 12,-78 12,-78 75.9,-78 75.9,-78 81.9,-78 87.9,-84 87.9,-90 87.9,-90 87.9,-120.72 87.9,-120.72 87.9,-126.72 81.9,-132.72 75.9,-132.72"/>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-110.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">金币账户</text>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-90.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">wallets</text>
+</g>
+<!-- wallets&#45;&gt;gift_sends -->
+<g id="d7-edge1" class="edge">
+<title>wallets&#45;&gt;gift_sends</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M88.13,-105.36C111.4,-105.36 140.51,-105.36 166.06,-105.36"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="165.9,-105.36 173.4,-108.74 170.12,-105.36 172.93,-105.36 172.93,-105.36 172.93,-105.36 170.12,-105.36 173.4,-101.99 165.9,-105.36"/>
+<text xml:space="preserve" text-anchor="middle" x="131.16" y="-108.81" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">sender_id</text>
+</g>
+<!-- rooms -->
+<g id="d7-node5" class="node">
+<title>rooms</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M75.9,-54.72C75.9,-54.72 12,-54.72 12,-54.72 6,-54.72 0,-48.72 0,-42.72 0,-42.72 0,-12 0,-12 0,-6 6,0 12,0 12,0 75.9,0 75.9,0 81.9,0 87.9,-6 87.9,-12 87.9,-12 87.9,-42.72 87.9,-42.72 87.9,-48.72 81.9,-54.72 75.9,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">语音房间</text>
+<text xml:space="preserve" text-anchor="middle" x="43.95" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">rooms</text>
+</g>
+<!-- rooms&#45;&gt;gift_sends -->
+<g id="d7-edge3" class="edge">
+<title>rooms&#45;&gt;gift_sends</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" stroke-dasharray="5,2" d="M88.13,-45.84C111.6,-55.89 141.01,-68.48 166.72,-79.49"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="166.54,-79.41 172.11,-85.47 170.42,-81.07 173.01,-82.18 173.01,-82.18 173.01,-82.18 170.42,-81.07 174.77,-79.26 166.54,-79.41"/>
+<text xml:space="preserve" text-anchor="middle" x="131.16" y="-76.8" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">room_id</text>
+</g>
+<!-- profiles -->
+<g id="d7-node6" class="node">
+<title>profiles</title>
+<path fill="#e6edf6" stroke="#adbed2" stroke-width="1.3" d="M260.11,-54.72C260.11,-54.72 196.21,-54.72 196.21,-54.72 190.21,-54.72 184.21,-48.72 184.21,-42.72 184.21,-42.72 184.21,-12 184.21,-12 184.21,-6 190.21,0 196.21,0 196.21,0 260.11,0 260.11,0 266.11,0 272.11,-6 272.11,-12 272.11,-12 272.11,-42.72 272.11,-42.72 272.11,-48.72 266.11,-54.72 260.11,-54.72"/>
+<text xml:space="preserve" text-anchor="middle" x="228.16" y="-32.16" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">用户资料</text>
+<text xml:space="preserve" text-anchor="middle" x="228.16" y="-12.96" font-family="Microsoft YaHei" font-size="16.00" fill="#51637c">profiles</text>
+</g>
+<!-- profiles&#45;&gt;gift_recipients -->
+<g id="d7-edge5" class="edge">
+<title>profiles&#45;&gt;gift_recipients</title>
+<path fill="none" stroke="#67819f" stroke-width="1.4" d="M272.37,-32.02C295.1,-34.47 323.62,-37.55 349.76,-40.37"/>
+<polygon fill="#67819f" stroke="#67819f" stroke-width="1.4" points="349.87,-40.38 356.96,-44.54 354.06,-40.83 356.86,-41.14 356.86,-41.14 356.86,-41.14 354.06,-40.83 357.69,-37.83 349.87,-40.38"/>
+<text xml:space="preserve" text-anchor="middle" x="320.05" y="-42.57" font-family="Microsoft YaHei" font-size="11.50" fill="#30435e">user_id</text>
+</g>
+</g>
+</g>
 </svg>

@@ -12,7 +12,7 @@ INSERT INTO rooms(id,owner_id,title,category,avatar) VALUES ('rm','u2','测试�
 INSERT INTO follows(follower_id,target_id) VALUES ('u1','u2'),('u2','u1');
 INSERT INTO room_favorites(room_id,user_id) VALUES ('rm','u1');
 INSERT INTO room_presence VALUES ('rm','u2',now()+interval '10 minutes'),('rm','u3',now()-interval '1 minute');
-INSERT INTO moments(id,author_id,body) VALUES ('p1','u2','动态');
+INSERT INTO moments(id,author_id,body,moderation) VALUES ('p1','u2','动态','approved');
 
 -- 断言首行 JSON 包含预期字段，或零行。只在本次测试使用固定字符串。
 CREATE FUNCTION pg_temp.expect_item(stmt text, expected jsonb)

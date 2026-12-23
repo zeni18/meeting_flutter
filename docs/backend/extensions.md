@@ -1,39 +1,73 @@
-# 依照原版界面推测的下一版需求
+# 0.3 业务约束与联调示例
 
-范围来自 [实机记录](../ui-audit.md)。下表中的路径、字段、权限与表名都是建议，尚未由 Flutter 调用，未计入现行 OpenAPI 或建表脚本。实现时先用 Mock 跑通页面，再把请求收录到契约。
+[全部操作及关联表](operations.md) · [参数与返回类型](../openapi.json) · [字段、索引和 ER 图](dictionary.md)
 
-## 先补齐首屏内容
+这里定义自建服务端建议规则。Flutter 正在使用本地数据。原应用的服务器、数据库、支付渠道和实时通信实现均未验证。涉及金额的值只用于开发库验算。
 
-| 界面证据 | 建议请求 | 建议响应与约束 | 数据来源 |
-| --- | --- | --- | --- |
-| 陪伴页轮播、右侧双入口、横幅 | GET /v1/discovery/layout | slots 数组，含 slot、title、imageUrl、action、targetId、position。按展示窗口过滤，action 用白名单 | 新增 placements |
-| 实名、头像框、徽章、相册和声音 | GET /v1/profiles/{id}/showcase | avatarUrl、frameUrl、badges、photos、voiceDurationMs，缺图数组为空。列表页需批量返回摘要，避免逐卡请求 | 新增 profile_media、profile_badges |
-| 推荐、活跃、新人、附近、技能栏与六组筛选 | GET /v1/discovery/profiles?tab=精选&role=陪伴师&gender=女生&limit=20 | 另支持 ageMin、ageMax、skill、priceMin、priceMax、tone、cursor。返回 items 和 nextCursor，过滤后分页 | profiles、profile_labels |
-| 广场顶部心意头条与话题栏 | GET /v1/square/highlights | headline 可为空，附可见期限、摘要和 topics 数组 | 新增 featured_moments、topics |
-| 广场图文动态、互动、发布 | POST /v1/moments | 输入 text、mediaIds、topicIds，输出 id、moderationStatus。只接受本人已上传素材，审核通过才进入公开列表 | moments 扩展审核状态，新增 moment_media、moment_topics |
-| 消息未读角标 | PUT /v1/conversations/{id}/read | 输入 lastReadMessageId，输出 unreadCount。消息须属于该对话，游标只前进 | 新增 conversation_reads |
-| 房间收藏 | PUT 或 DELETE /v1/rooms/{id}/favorite | 按登录人写入或移除，重复操作返回当前 favorite 状态 | room_favorites |
-| 关注、粉丝、好友在玩 | PUT 或 DELETE /v1/profiles/{id}/follow | 返回 following、mutual，禁止自关注，目标必须存在 | follows |
-| 我的页资料编辑 | PATCH /v1/me | 仅允许本人更新 name、bio、city 等白名单字段，审核标记和价格单独管理 | profiles |
+## 一、登录、展示和媒体
 
-## 后续表的键与归属
+- 手机号规范化后用服务端密钥计算 phone_key，数据库只匹配摘要。验证码仅使用一次。注册时同一事务消费挑战、写入账号、基础资料、零余额钱包和登录会话。已有账号登录与新账号注册分开，注册流程是否合并到短信登录待产品确认。
+- 密码通过成熟库生成含独立盐值的 Argon2id 记录。重设密码要求本次短信验证，更新凭据后撤销全部历史会话。错误响应不泄露账号是否存在。注册、登录、上传和举报按账号及来源限流，日志禁记凭据、上传地址及私信正文。
+- 列表的头像编号用于客户端降级展示。真实照片使用 showcase 中的 avatarId 和 photos，按 position 排序，过期徽章不返回。用户只能修改自己的公开资料和展示素材，不能经编辑接口更改实名、角色、单价或等级。列表页可按本页用户批量组装这些信息。
+- POST /v1/media 申请受限的 PUT 地址，客户端上传文件后调用 complete。服务端从对象存储读取实际大小、类型、时长并检查内容，待审核返回 pending，ready 才允许引用。上传上限暂定 100 MiB。私聊支持图片和语音，语音按毫秒向上取整为 1 至 60 秒。举报可附一张图片或一段视频，备注限本人图片，快捷回复只允许文字或语音二选一。
+- getMedia 先检查审批状态与引用用途。私聊只授权可见消息成员，备注和快捷回复只授权本人，举报证据只授权提交者和有权限的审核员。公开资料和动态只展示已通过审核的内容。返回短时 HTTPS 链接，禁止客户端传对象路径。过期未关联文件由任务清理，删除前复核引用。
 
-| 计划新增表 | 建议主键和外键 | 核心字段 |
-| --- | --- | --- |
-| placements | id 主键，按 slot、position 取展示顺序 | title、image_url、action、target_id、starts_at、ends_at |
-| profile_media | id 主键，user_id → profiles.user_id | kind、url、position、duration_ms、review_state |
-| profile_badges | user_id + badge_key，user_id → profiles.user_id | label、image_url、expires_at |
-| featured_moments | id 主键，moment_id → moments.id | starts_at、ends_at、priority |
-| topics | id 主键，name 唯一 | name、display_order |
-| moment_media | moment_id + position，moment_id → moments.id，media_id → profile_media.id | media_id、width、height |
-| moment_topics | moment_id + topic_id，分别引用 moments 和 topics | 反向索引支持按话题拉取 |
-| conversation_reads | member_a + member_b + reader_id，前两列引用 conversations | reader_id 只能是成员之一，last_read_message_id 需与会话复合校验 |
+## 二、会话、删除和计数
 
-资料页图片和动态图片若共用 profile_media，应按用途及审核状态分别授权。列表接口不能把私密媒体或审核中的原图透出。读取游标若采用复合外键，需给 messages 补上 (member_a, member_b, id) 唯一约束。
+| 操作 | 请求示例 | 返回示例 |
+|---|---|---|
+| 申请语音上传 | POST /v1/media · `{"kind":"voice","purpose":"chat","mime":"audio/mp4","bytes":2048}` | `{"mediaId":"a","putUrl":"https://upload.example.invalid/a","expiresAt":"2026-01-01T12:10:00Z"}` |
+| 发送附件 | POST /v1/conversations/u2/messages · `{"type":"voice","mediaId":"a","clientId":"k1"}` | `{"id":"m4","senderId":"u1","text":"[语音]","type":"voice","mediaId":"a","durationSeconds":3,"sentAt":"2026-01-01T12:01:00Z"}` |
+| 读到某条消息 | PUT /v1/conversations/u2/read · `{"lastReadMessageId":"m4"}` | `{"unreadCount":0,"pinned":false}` |
+| 查询角标 | GET /v1/me/unread | `{"privateCount":6,"systemCount":40,"squareCount":1}` |
+| 批量隐藏 | DELETE /v1/conversations · `{"ids":["u2","u3"]}` | `{"ok":true}` |
 
-## 需要先明确的业务决策
+1. 从认证会话取得本人 ID。收发双方按 C 排序得到 member_a、member_b。锁定会话后写入消息，按 seq 排序，不允许提交 senderId。附件写入先校验素材归属和发送类型，消息列表输出摘要，媒体地址由服务层授权后补齐。旧版仅发 text 仍能工作。使用 clientId 的写入须按发送者去重，重试返回之前的消息，异参复用返回 409。
+2. 已读游标只能引用本会话可见消息，按 seq 单向推进。已读与隐藏均为个人状态。单条删除写 hidden_messages，批量删除对每个会话保存最后可见范围的截止 ID 并取消置顶。后续收到新消息时重新展示，其他成员记录不变。批量请求不包含系统通知。网关须保留 DELETE 请求体。
+3. 会话列表仅返回当前用户可见的最新消息，先按置顶时间再按最新序号倒序。私聊未读只统计接收方是本人、序号超过游标且未隐藏的消息。系统通知和广场分别计数。示例消息栏为 6 + 40 = 46，广场为 1。返回真实条数，99+ 仅用于客户端显示。
+4. 清除未读时在同一快照内获取每个会话的最新消息 ID，并标记该快照内的系统通知为已读。保留广场通知和快照后到达的消息。单渠道通知按 (created_at,id) 判断 throughId，事务内验证接收者和渠道。通知开关只控制提醒方式，不清除消息，设备系统权限由客户端处理。
+5. alias、description 和 photoId 仅本人可见。拉黑在任一方向生效，拦截新消息、申请和通话，解除后保留历史。举报描述去除首尾空格后至少 10 字，状态由后台审核。动态先进入 pending，通过后才进入广场和精选列表，移除或拒绝后立即停止展示。
 
-1. 原版引导存在密码登录和四格验证码。Flutter 和 OpenAPI 使用四位短信码。密码页仅演示本地账号，复用 Mock 会话，没有真实的密码认证接口。需要先定下注册补档、密码找回、设备验证和短信供应商流程。
-2. 客户端仅显示金币单价。实际订单、接单、通话计时与退款规则还没有实测依据，暂不设计扣款接口。礼物、钱包与订单不能根据界面金额直接记账。
-3. 房间仅浏览大厅。进房凭证、席位分配、踢出、断线重连和游戏状态依赖实时服务的选型，当前 room_presence 只提供在房人数与关系投影。
-4. 文字私聊未验证原版投递和已读逻辑。若改用第三方 IM，应先确定权威消息 ID、去重和离线同步的归属，再决定是否保留自建消息表。
+## 三、关系与亲密度
+
+- 申请初始 pending，24 小时后 expired。发起人可取消，接收人可接受或拒绝。按双方固定顺序锁定资料和申请，处理过期状态后再发新申请。确认时条件更新 pending → accepted 并插入 relationships，关系主键沿用申请 ID。只有双方本人可解除。每对用户最多一段有效关系，cp_members 在数据库触发器内同时占用两人的唯一席位。升级、解绑或失效须原子释放旧关系。
+- 陪伴值记录来源事件与双方 ID，禁止客户端上报积分。每对用户按业务日和来源串行计算上限。私信每条 1 点，每日 100 点封顶。通话每满一分钟 5 点，每日 500 点封顶。同房共同在麦每满 5 分钟 50 点，每日 500 点封顶。礼物按实际消费每金币 5 点。业务日建议使用 Asia/Shanghai，近 30 天含今天。
+- 实拍可确认以下等级门槛。温度字段 temperatureHundredths 为百分之一摄氏度，10℃ 传 1000。未确认的等级间插值暂按已达到的最高门槛返回，低于首档为 0，客户端本地动画不参与结算。
+
+| 温度 ℃ | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 陪伴值 | 5,200 | 13,140 | 19,999 | 52,000 | 131,400 | 199,999 | 999,999 | 1,999,999 | 5,200,000 | 9,999,999 |
+
+关系申请目前按免费流程设计。原版规则页提及专属礼物和拒绝退还，礼物价格、冻结时机、退还方式尚待确认，禁止直接上线自动扣款。
+
+## 四、语音房、麦位和实时事件
+
+| 操作 | 权限与事务 |
+|---|---|
+| 创建与进房 | 房主创建房间时初始化 0 至 8 号麦位，0 为房主。进房按房间和用户更新唯一在线行，签发新的 sessionId 与限时 RTC 凭证。 |
+| 心跳与退出 | 建议每 20 秒心跳、60 秒过期。校验当前 sessionId，过时的退出不可清掉重连后的会话。离房或超时要先释放麦位、关闭麦克风、结束申请，再清在线行。 |
+| 上麦审批 | 用户本人申请或取消，房主或管理员审批。锁定在线行与目标麦位，检查用户未过期、麦位未锁定且 revision 相符。成功后版本加一，同时写入房间事件。 |
+| 麦位操作 | 仅本人可主动开麦，房管可锁空麦、解锁、抱下、禁言或踢出。禁言同步关闭麦克风。管理员不可操作房主。关房仅房主可执行。 |
+| 公屏与补拉 | 提交前校验在房和禁言状态。按房间锁串行追加 room_events，事务提交后再广播。快照返回 eventSeq，断线后用 afterSeq 升序补拉，按 seq 去重，历史已清理则重新加载快照。 |
+
+事件 payload 随 kind 变化。join 和 leave 携带 userId，seat 携带 seat、userId、locked、micOn、revision，message 携带 text，gift 携带 sendId、giftId、quantity 和 recipientIds，mute 与 kick 携带 targetId，close 携带 roomId。实时语音流由 RTC 提供，事件中不得放入凭证。
+
+## 五、订单、通话和资金
+
+所有金额与价格使用整数。人民币分和虚拟金币严格分开。需要 Idempotency-Key 的接口按本人、operationId 和请求键建立唯一记录，保存规范化请求摘要及业务 ID，和业务写入共同提交。重试返回已有资源，参数不同返回 409。客户端不得提交金额、单价或通话计时结果。
+
+| 环节 | 约定 |
+|---|---|
+| 下单 | 读取服务端单价，按 rate × maxMinutes 校验可用余额并增加 reserved。pending 等待接单，拒绝或取消转 cancelled 并释放预留，接单转 accepted。 |
+| 通话 | 仅订单双方可访问。主叫发起 ringing，被叫接听后 connected，订单转 active。拒接或超时释放预留。根据可信 RTC 事件和双方实际连接区间结算，结束后转 ended。 |
+| 结算 | 暂按接通秒数向上取整到分钟并按 maxMinutes 封顶。锁订单和钱包，释放预留，写 completed 和 charged，再插入负向 order 流水。零费用不写流水。退款仅限审核通过的全额原路冲正，原流水保留。 |
+| 充值 | 读取有效套餐，保存 price_fen 和 coins 快照。客户端轮询状态。仅支付适配器校验渠道原始签名、商户、币种、金额、交易号和订单归属后可投递支付事件。相同事件或同单同类型只处理一次。 |
+| 礼物 | 私聊指定一人，房间赠送 1 至 9 人。确认接收人唯一、非本人且在当前麦位，席位变化要求重选。总价 = 目录单价 × 数量 × 人数。接收人快照、流水、房间事件和陪伴值一起提交。 |
+
+写账示例见 [回滚测试](extensions_smoke.sql)。先锁定业务记录和钱包，服务端算出 balance_after，再写 wallet_entries。数据库触发器核验来源、归属、金额、可用余额并更新余额和版本。流水禁止改删，运营后台也不能直接编辑余额。应用数据库角色应限制为经审计的写入路径。退款超过可用金币时转人工处理，不能让余额变负。日终按用户校验 balance = sum(delta)，另核对预留与未完成订单、渠道支付成功单和已入账充值单。
+
+**上线前待确认**　支付与 RTC 供应商、超时和舍入策略、实名与年龄要求、审核策略、退款与争议流程、主播分成及提现均需业务确认。这里仅覆盖消费端金币账户，不提供商户清算或主播提现。
+
+## 六、H5 与运营位
+
+GET /v1/discovery/layout 只返回当前展示窗口内且目标有效的推荐位。action 仅允许 room 或 page。页面根据 slug 读取已启用配置，校验 HTTPS 主机白名单并限制跳转。亲密互动为 sheet，页面高度 80%，亲密规则为 full，举报须知为 titleBar。revision 变化后重新加载。建议桥接仅开放关闭页面、打开指定房间与刷新当前用户摘要，拒绝任意脚本或任意外链。未上线时继续使用 Flutter 本地页面。

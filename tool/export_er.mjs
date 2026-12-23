@@ -217,7 +217,7 @@ function embed(file, section, lines) {
 }
 
 function exportDiagram() {
-  const sql = readFileSync(new URL('schema.sql', dir), 'utf8').replaceAll('\r', '');
+  const sql = readFileSync(new URL('core_02.sql', dir), 'utf8').replaceAll('\r', '');
   const names = new Map([...sql.matchAll(/COMMENT ON TABLE (\w+) IS '([^']+)';/g)].map((m) => [m[1], m[2]]));
   const tables = [...sql.matchAll(/CREATE TABLE (\w+) \(\n([\s\S]*?)\n\);/g)];
   const edges = [];
@@ -270,8 +270,7 @@ function exportDiagram() {
     embed(file, 'overview', overview);
   }
   embed('README.md', 'fields', mermaid);
-  writeFileSync(new URL('er.mmd', dir), mermaid.join('\n') + '\n');
-  writeFileSync(new URL('er.svg', dir), drawDiagram(names, edges));
+  writeFileSync(new URL('core.svg', dir), drawDiagram(names, edges));
 }
 
 function drawDiagram(names, edges) {

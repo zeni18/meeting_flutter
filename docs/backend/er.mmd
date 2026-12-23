@@ -1,12 +1,12 @@
 erDiagram
     direction TB
-    accounts["accounts · 用户账号"] {
+    accounts["用户账号 · accounts"] {
         public_id id PK
         bytea phone_key UK
         timestamptz created_at
         timestamptz disabled_at
     }
-    sms_challenges["sms_challenges · 短信验证码"] {
+    sms_challenges["短信验证码 · sms_challenges"] {
         bytea phone_key PK
         public_id challenge_id UK
         bytea code_mac
@@ -16,14 +16,14 @@ erDiagram
         timestamptz expires_at
         timestamptz consumed_at
     }
-    auth_sessions["auth_sessions · 登录会话"] {
+    auth_sessions["登录会话 · auth_sessions"] {
         bytea token_digest PK
         public_id user_id FK
         timestamptz issued_at
         timestamptz expires_at
         timestamptz revoked_at
     }
-    profiles["profiles · 用户资料"] {
+    profiles["用户资料 · profiles"] {
         public_id user_id PK, FK
         varchar display_name
         smallint avatar
@@ -39,18 +39,18 @@ erDiagram
         timestamptz last_seen_at
         integer rank_score
     }
-    profile_labels["profile_labels · 用户标签与技能"] {
+    profile_labels["用户标签与技能 · profile_labels"] {
         public_id user_id PK, FK
         text kind PK
         varchar label PK
         smallint position
     }
-    follows["follows · 用户关注关系"] {
+    follows["用户关注关系 · follows"] {
         public_id follower_id PK, FK
         public_id target_id PK, FK
         timestamptz created_at
     }
-    rooms["rooms · 语音房间"] {
+    rooms["语音房间 · rooms"] {
         public_id id PK
         public_id owner_id FK
         varchar title
@@ -61,38 +61,46 @@ erDiagram
         integer rank_score
         timestamptz closed_at
     }
-    room_favorites["room_favorites · 房间收藏"] {
+    room_favorites["房间收藏 · room_favorites"] {
         public_id room_id PK, FK
         public_id user_id PK, FK
         timestamptz created_at
     }
-    room_presence["room_presence · 房间在线成员"] {
+    room_presence["房间在线成员 · room_presence"] {
         public_id room_id PK, FK
         public_id user_id PK, FK
         timestamptz valid_until
+        public_id session_id
+        text role
+        boolean muted
     }
-    moments["moments · 广场动态"] {
+    moments["广场动态 · moments"] {
         public_id id PK
         public_id author_id FK
         text body
         timestamptz created_at
         timestamptz removed_at
+        text moderation
     }
-    conversations["conversations · 双人私聊会话"] {
+    conversations["双人私聊会话 · conversations"] {
         public_id member_a PK, FK
         public_id member_b PK, FK
         timestamptz created_at
     }
-    messages["messages · 私聊消息"] {
+    messages["私聊消息 · messages"] {
         public_id id PK
-        public_id sender_id
+        public_id sender_id FK
         public_id recipient_id
         public_id member_a FK
         public_id member_b FK
         varchar body
         timestamptz sent_at
+        text kind FK
+        public_id media_id FK
+        public_id client_id
+        bigint seq UK
     }
-    match_requests["match_requests · 陪伴匹配任务"] {
+    match_requests["陪伴匹配任务 · match_requests"] {
         public_id id PK
         public_id requester_id FK
         text kind
@@ -102,26 +110,365 @@ erDiagram
         timestamptz deadline_at
         timestamptz finished_at
     }
-    match_candidates["match_candidates · 匹配候选人"] {
+    match_candidates["匹配候选人 · match_candidates"] {
         public_id request_id PK, FK
         public_id requester_id FK
         public_id candidate_id PK, FK
         smallint position
     }
-    accounts ||--o{ auth_sessions : "建立会话"
-    accounts ||--o| profiles : "建立资料"
-    profiles ||--o{ profile_labels : "添加标签或技能"
-    profiles ||--o{ follows : "发起关注"
-    profiles ||--o{ follows : "被关注"
-    profiles ||--o{ rooms : "创建房间"
-    rooms ||--o{ room_favorites : "被收藏"
-    profiles ||--o{ room_favorites : "收藏房间"
-    rooms ||--o{ room_presence : "容纳成员"
-    profiles ||--o{ room_presence : "进入房间"
-    profiles ||--o{ moments : "发布动态"
-    profiles ||--o{ conversations : "成员 A"
-    profiles ||--o{ conversations : "成员 B"
-    conversations ||--o{ messages : "包含消息"
-    profiles ||--o{ match_requests : "发起匹配"
-    profiles ||--o{ match_candidates : "作为候选人"
-    match_requests ||--o{ match_candidates : "列出候选"
+    password_credentials["账号密码凭据 · password_credentials"] {
+        public_id user_id PK, FK
+        text password_hash
+        timestamptz changed_at
+    }
+    media_assets["上传媒体 · media_assets"] {
+        public_id id PK
+        public_id owner_id FK
+        text kind
+        text purpose
+        text object_key UK
+        text mime
+        bigint bytes
+        integer duration_ms
+        text status
+        timestamptz created_at
+    }
+    profile_media["主页媒体 · profile_media"] {
+        public_id user_id PK, FK
+        text slot PK
+        smallint position PK
+        public_id media_id FK
+    }
+    profile_badges["头像框与徽章 · profile_badges"] {
+        public_id user_id PK, FK
+        public_id badge_key PK
+        text kind
+        varchar label
+        text image_url
+        timestamptz expires_at
+    }
+    contact_settings["备注及黑名单 · contact_settings"] {
+        public_id user_id PK, FK
+        public_id peer_id PK, FK
+        varchar alias
+        varchar description
+        public_id photo_id FK
+        boolean blocked
+    }
+    quick_replies["快捷回复 · quick_replies"] {
+        public_id id PK
+        public_id user_id FK
+        varchar body
+        public_id voice_id FK
+        timestamptz created_at
+    }
+    conversation_state["会话偏好与已读游标 · conversation_state"] {
+        public_id member_a PK, FK
+        public_id member_b PK, FK
+        public_id user_id PK, FK
+        public_id read_id FK
+        public_id hidden_through FK
+        timestamptz pinned_at
+    }
+    hidden_messages["个人隐藏消息 · hidden_messages"] {
+        public_id member_a FK
+        public_id member_b FK
+        public_id message_id PK, FK
+        public_id user_id PK, FK
+        timestamptz hidden_at
+    }
+    notification_preferences["通知开关 · notification_preferences"] {
+        public_id user_id PK, FK
+        boolean enabled
+        boolean gift
+        boolean constellation
+        boolean invitation
+        boolean effects
+        boolean sound
+        boolean vibrate
+    }
+    notifications["站内通知 · notifications"] {
+        public_id id PK
+        public_id user_id FK
+        text channel
+        varchar body
+        timestamptz created_at
+        timestamptz read_at
+        timestamptz hidden_at
+    }
+    reports["用户举报 · reports"] {
+        public_id id PK
+        public_id reporter_id FK
+        public_id target_id FK
+        varchar reason
+        varchar description
+        public_id evidence_id FK
+        text status
+        timestamptz created_at
+    }
+    relationship_requests["关系申请 · relationship_requests"] {
+        public_id id PK
+        public_id sender_id FK
+        public_id peer_id FK
+        text kind
+        text state
+        timestamptz created_at
+        timestamptz expires_at
+    }
+    relationships["亲密关系 · relationships"] {
+        public_id id PK, FK
+        public_id member_a FK
+        public_id member_b FK
+        text kind
+        timestamptz started_at
+        timestamptz ended_at
+    }
+    cp_members["挚爱唯一席位 · cp_members"] {
+        public_id user_id PK, FK
+        public_id relationship_id FK
+    }
+    intimacy_events["陪伴值明细 · intimacy_events"] {
+        text source PK
+        public_id event_id PK
+        public_id member_a PK, FK
+        public_id member_b PK, FK
+        bigint points
+        timestamptz occurred_at
+    }
+    topics["广场话题 · topics"] {
+        public_id id PK
+        varchar name UK
+        integer position
+    }
+    moment_media["动态附件 · moment_media"] {
+        public_id moment_id PK, FK
+        public_id author_id FK
+        smallint position PK
+        public_id media_id FK
+    }
+    moment_topics["动态话题 · moment_topics"] {
+        public_id moment_id PK, FK
+        public_id topic_id PK, FK
+    }
+    moment_likes["动态点赞 · moment_likes"] {
+        public_id moment_id PK, FK
+        public_id user_id PK, FK
+        timestamptz created_at
+    }
+    featured_moments["精选动态 · featured_moments"] {
+        public_id moment_id PK, FK
+        timestamptz starts_at
+        timestamptz ends_at
+        integer priority
+    }
+    web_pages["H5页面配置 · web_pages"] {
+        public_id slug PK
+        varchar title
+        text url
+        text presentation
+        integer revision
+        boolean enabled
+    }
+    placements["运营推荐位 · placements"] {
+        public_id id PK
+        public_id slot
+        varchar title
+        text image_url
+        public_id page_slug FK
+        public_id room_id FK
+        smallint position
+        timestamptz starts_at
+        timestamptz ends_at
+    }
+    room_seats["房间麦位 · room_seats"] {
+        public_id room_id PK, FK
+        smallint seat PK
+        public_id user_id FK
+        boolean locked
+        boolean mic_on
+        bigint revision
+    }
+    seat_requests["上麦申请 · seat_requests"] {
+        public_id id PK
+        public_id room_id FK
+        smallint seat FK
+        public_id user_id FK
+        text status
+        timestamptz created_at
+    }
+    room_events["房间事件与公屏 · room_events"] {
+        bigint seq PK
+        public_id room_id FK
+        public_id actor_id FK
+        text kind
+        jsonb payload
+        timestamptz created_at
+    }
+    service_orders["服务订单 · service_orders"] {
+        public_id id PK
+        public_id buyer_id FK
+        public_id seller_id FK
+        varchar service
+        integer rate
+        integer max_minutes
+        text status
+        bigint charged
+        timestamptz created_at
+    }
+    calls["语音通话 · calls"] {
+        public_id id PK
+        public_id order_id UK, FK
+        public_id channel UK
+        text state
+        timestamptz started_at
+        timestamptz ended_at
+    }
+    wallets["金币账户 · wallets"] {
+        public_id user_id PK, FK
+        bigint balance
+        bigint reserved
+        bigint revision
+    }
+    coin_packages["充值套餐 · coin_packages"] {
+        public_id id PK
+        integer price_fen
+        integer coins
+        boolean active
+    }
+    recharges["充值订单 · recharges"] {
+        public_id id PK
+        public_id user_id FK
+        public_id package_id FK
+        integer price_fen
+        integer coins
+        public_id provider
+        varchar provider_ref
+        text status
+        timestamptz created_at
+    }
+    payment_events["支付回调去重 · payment_events"] {
+        public_id provider PK, FK
+        varchar event_id PK
+        public_id recharge_id FK
+        text kind
+        timestamptz received_at
+    }
+    gifts["礼物目录 · gifts"] {
+        public_id id PK
+        varchar title
+        text image_url
+        integer coins
+        boolean active
+    }
+    gift_sends["赠礼记录 · gift_sends"] {
+        public_id id PK
+        public_id sender_id FK
+        public_id gift_id FK
+        public_id room_id FK
+        integer unit_coins
+        integer quantity
+        timestamptz created_at
+    }
+    gift_recipients["礼物接收人 · gift_recipients"] {
+        public_id send_id PK, FK
+        public_id user_id PK, FK
+    }
+    wallet_entries["金币流水 · wallet_entries"] {
+        public_id id PK
+        public_id user_id FK
+        bigint delta
+        bigint balance_after
+        text kind
+        public_id recharge_id FK
+        public_id send_id UK, FK
+        public_id order_id FK
+        timestamptz created_at
+    }
+    request_keys["请求幂等记录 · request_keys"] {
+        public_id user_id PK, FK
+        public_id operation PK
+        public_id request_id PK
+        bytea body_digest
+        public_id resource_id
+        timestamptz created_at
+    }
+    accounts ||--o{ auth_sessions : "user_id"
+    accounts ||--o| profiles : "user_id"
+    profiles ||--o{ profile_labels : "user_id"
+    profiles ||--o{ follows : "follower_id"
+    profiles ||--o{ follows : "target_id"
+    profiles ||--o{ rooms : "owner_id"
+    rooms ||--o{ room_favorites : "room_id"
+    profiles ||--o{ room_favorites : "user_id"
+    rooms ||--o{ room_presence : "room_id"
+    profiles ||--o{ room_presence : "user_id"
+    profiles ||--o{ moments : "author_id"
+    profiles ||--o{ conversations : "member_a"
+    profiles ||--o{ conversations : "member_b"
+    conversations |o--o{ messages : "member_a, member_b"
+    media_assets |o--o{ messages : "sender_id, media_id, kind"
+    profiles ||--o{ match_requests : "requester_id"
+    profiles ||--o{ match_candidates : "candidate_id"
+    match_requests ||--o{ match_candidates : "request_id, requester_id"
+    accounts ||--o| password_credentials : "user_id"
+    profiles ||--o{ media_assets : "owner_id"
+    profiles ||--o{ profile_media : "user_id"
+    media_assets ||--o{ profile_media : "user_id, media_id"
+    profiles ||--o{ profile_badges : "user_id"
+    profiles ||--o{ contact_settings : "user_id"
+    profiles ||--o{ contact_settings : "peer_id"
+    media_assets |o--o{ contact_settings : "user_id, photo_id"
+    profiles ||--o{ quick_replies : "user_id"
+    media_assets |o--o{ quick_replies : "user_id, voice_id"
+    profiles ||--o{ conversation_state : "user_id"
+    conversations ||--o{ conversation_state : "member_a, member_b"
+    messages |o--o{ conversation_state : "member_a, member_b, read_id"
+    messages |o--o{ conversation_state : "member_a, member_b, hidden_through"
+    profiles ||--o{ hidden_messages : "user_id"
+    messages ||--o{ hidden_messages : "member_a, member_b, message_id"
+    profiles ||--o| notification_preferences : "user_id"
+    profiles ||--o{ notifications : "user_id"
+    profiles ||--o{ reports : "reporter_id"
+    profiles ||--o{ reports : "target_id"
+    media_assets |o--o{ reports : "reporter_id, evidence_id"
+    profiles ||--o{ relationship_requests : "sender_id"
+    profiles ||--o{ relationship_requests : "peer_id"
+    relationship_requests ||--o| relationships : "id"
+    profiles ||--o{ relationships : "member_a"
+    profiles ||--o{ relationships : "member_b"
+    profiles ||--o| cp_members : "user_id"
+    relationships ||--o{ cp_members : "relationship_id"
+    profiles ||--o{ intimacy_events : "member_a"
+    profiles ||--o{ intimacy_events : "member_b"
+    moments ||--o{ moment_media : "moment_id, author_id"
+    media_assets ||--o{ moment_media : "author_id, media_id"
+    moments ||--o{ moment_topics : "moment_id"
+    topics ||--o{ moment_topics : "topic_id"
+    moments ||--o{ moment_likes : "moment_id"
+    profiles ||--o{ moment_likes : "user_id"
+    moments ||--o| featured_moments : "moment_id"
+    web_pages |o--o{ placements : "page_slug"
+    rooms |o--o{ placements : "room_id"
+    rooms ||--o{ room_seats : "room_id"
+    room_presence |o--o| room_seats : "room_id, user_id"
+    profiles ||--o{ seat_requests : "user_id"
+    room_seats ||--o{ seat_requests : "room_id, seat"
+    rooms ||--o{ room_events : "room_id"
+    profiles ||--o{ room_events : "actor_id"
+    profiles ||--o{ service_orders : "buyer_id"
+    profiles ||--o{ service_orders : "seller_id"
+    service_orders ||--o| calls : "order_id"
+    profiles ||--o| wallets : "user_id"
+    wallets ||--o{ recharges : "user_id"
+    coin_packages ||--o{ recharges : "package_id"
+    recharges ||--o{ payment_events : "recharge_id, provider"
+    wallets ||--o{ gift_sends : "sender_id"
+    gifts ||--o{ gift_sends : "gift_id"
+    rooms |o--o{ gift_sends : "room_id"
+    gift_sends ||--o{ gift_recipients : "send_id"
+    profiles ||--o{ gift_recipients : "user_id"
+    wallets ||--o{ wallet_entries : "user_id"
+    recharges |o--o{ wallet_entries : "recharge_id"
+    gift_sends |o--o| wallet_entries : "send_id"
+    service_orders |o--o{ wallet_entries : "order_id"
+    accounts ||--o{ request_keys : "user_id"

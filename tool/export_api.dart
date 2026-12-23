@@ -7,6 +7,8 @@ import 'package:metting_flutter/core/network/mock_server.dart';
 import 'package:metting_flutter/shared/models.dart';
 import 'package:metting_flutter/shared/repository.dart';
 
+part 'contract_extensions.dart';
+
 const text = {'type': 'string'};
 const date = {'type': 'string', 'format': 'date-time'};
 const number = {'type': 'integer', 'minimum': 0};
@@ -33,11 +35,14 @@ const bindings = {
   'getProfile': ('按公开用户 ID 获取资料。', ['get_profile']),
   'listRooms': ('按推荐顺序返回未关闭房间。收藏、好友在玩与房主标志相对于当前用户。', ['list_rooms']),
   'listMoments': ('已发布动态按创建时间倒序，附带作者资料。', ['list_moments']),
-  'listConversations': ('按最后一条消息倒序返回双方有消息的会话。', ['list_conversations']),
+  'listConversations': (
+    '仅返回本人可见的会话。扩展版置顶优先，其次按最新可见消息倒序。',
+    ['list_conversations'],
+  ),
   'listMessages': ('按发送时间升序返回本人和对方的消息。无历史返回空数组。', ['list_messages']),
   'sendMessage': (
-    '去除首尾空白后发送文字。首条消息和创建会话在同一事务完成。',
-    ['ensure_thread', 'send_message'],
+    '已联调 Mock 文字。扩展版附件只接收本人已完成的 mediaId，禁止本机路径。首条消息与会话同事务写入。',
+    ['ensure_thread', 'send_message', 'send_media'],
   ),
   'publishMatch': ('创建等待中的匹配任务。服务端负责候选计算和超时。', ['publish_match']),
   'getMatch': ('仅任务所有者可读取。查询不改变状态，ready 时可能无人匹配。', ['get_match']),
@@ -203,6 +208,7 @@ Future<Json> buildContract() async {
     );
     (paths[route] ??= {})[r.method.toLowerCase()] = {
       'operationId': op,
+      'x-stage': 'flutter',
       'summary': title,
       'description': bindings[op]!.$1,
       'x-sql-statements': bindings[op]!.$2,
@@ -293,12 +299,15 @@ Future<Json> buildContract() async {
   } finally {
     api.dio.close();
   }
+  final schemas = <String, Json>{...models};
+  extendContract(paths, schemas);
   return {
     'openapi': '3.0.3',
     'info': {
-      'title': '花选 Flutter 首版接口',
-      'version': '0.2.0',
-      'description': '由 Flutter 客户端的 Mock 请求与响应生成，时间值已固定。演示号码、验证码、令牌与本地音频仅供示例。',
+      'title': '花选 Flutter 服务端设计',
+      'version': '0.3.0',
+      'description':
+          'x-stage 区分 Flutter 基础请求、仅 Mock 删除和建议接口。媒体、资金与实时能力尚未联调。所有地址与凭据均为示例。',
     },
     'servers': [
       {'url': 'https://api.example.invalid', 'description': '占位地址，联调时替换'},
@@ -310,8 +319,13 @@ Future<Json> buildContract() async {
     'components': {
       'securitySchemes': {
         'bearerAuth': {'type': 'http', 'scheme': 'bearer'},
+        'providerSignature': {
+          'type': 'apiKey',
+          'in': 'header',
+          'name': 'X-Provider-Signature',
+        },
       },
-      'schemas': models,
+      'schemas': schemas,
     },
   };
 }

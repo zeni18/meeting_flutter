@@ -27,7 +27,14 @@ void main() {
       switch (schema['type']) {
         case 'object':
           expect(value, isA<Map>());
-          for (final key in schema['required']) {
+          for (final key in schema['required'] ?? []) {
+            expect(value.containsKey(key), isTrue, reason: key);
+          }
+          for (final key in value.keys) {
+            if (!schema['properties'].containsKey(key)) {
+              expect(schema['additionalProperties'], isNot(false), reason: key);
+              continue;
+            }
             validate(schema['properties'][key], value[key]);
           }
         case 'array':
@@ -68,15 +75,26 @@ void main() {
         .allMatches(File('docs/backend/queries.sql').readAsStringSync())
         .map((m) => m[1]!)
         .toSet();
-    final operations = <String>{};
-    var count = 0;
+    final tables = RegExp(r'^CREATE TABLE (\w+)', multiLine: true)
+        .allMatches(File('docs/backend/schema.sql').readAsStringSync())
+        .map((m) => m[1]!)
+        .toSet();
+    final operations = <String>{}, base = <String>{}, mapped = <String>{};
+    final stages = <String, int>{};
     for (final path in contract['paths'].values) {
       for (final operation in path.values) {
-        count++;
         final id = operation['operationId'] as String;
         expect(operations.add(id), isTrue, reason: id);
-        final sql = operation['x-sql-statements'] as List;
-        expect(sql, isNotEmpty, reason: id);
+        final stage = operation['x-stage'] as String;
+        stages[stage] = (stages[stage] ?? 0) + 1;
+        final targets = (operation['x-tables'] as List).cast<String>();
+        expect(targets, isNotEmpty, reason: id);
+        mapped.addAll(targets);
+        final sql = operation['x-sql-statements'] as List? ?? [];
+        if (stage == 'flutter') {
+          base.add(id);
+          expect(sql, isNotEmpty, reason: id);
+        }
         for (final name in sql) {
           expect(statements, contains(name), reason: id);
         }
@@ -85,12 +103,24 @@ void main() {
           ...operation['responses'].values,
         ]) {
           final json = part['content']['application/json'];
-          validate(json['schema'], json['example']);
+          if (stage == 'flutter') {
+            expect(json.containsKey('example'), isTrue, reason: id);
+          }
+          if (!json.containsKey('example')) continue;
+          if (json['schema']['oneOf'] != null) {
+            expect(id, 'sendMessage');
+            final variants = json['schema']['oneOf'];
+            validate(variants[0], json['example']);
+            validate(variants[1], operation['x-media-example']);
+          } else {
+            validate(json['schema'], json['example']);
+          }
         }
       }
     }
-    expect(operations, unorderedEquals(generator.bindings.keys));
-    expect(count, 14);
+    expect(base, unorderedEquals(generator.bindings.keys));
+    expect(mapped, unorderedEquals(tables));
+    expect(stages, {'flutter': 14, 'mock': 2, 'proposed': 75});
   });
   test('登录失效、验证码错误和取消匹配', () async {
     final api = ApiClient(
