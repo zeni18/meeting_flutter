@@ -14,6 +14,7 @@ import '../../shared/widgets.dart';
 import '../../shared/social.dart';
 import '../../shared/models.dart';
 import '../discovery/room_gifts.dart';
+import '../discovery/gift_stage.dart';
 import '../discovery/room_art.dart' show RoomBadge, RoomRank;
 import 'media_device.dart';
 
@@ -721,7 +722,7 @@ class _ChatState extends ConsumerState<ChatPage> {
     }
   }
 
-  int balance = 2026;
+  final peerAnchor = GlobalKey();
   @override
   void initState() {
     super.initState();
@@ -807,20 +808,22 @@ class _ChatState extends ConsumerState<ChatPage> {
     );
   }
 
-  Future<void> submit(
+  Future<bool> submit(
     Future<Message> Function() request, {
     String? draft,
   }) async {
     setState(() => busy = true);
     try {
       await request();
-      if (!mounted) return;
+      if (!mounted) return true;
       if (draft != null && input.text.trim() == draft) input.clear();
       ref.invalidate(messagesProvider(widget.peer));
       ref.invalidate(conversationsProvider);
       if (scroll.hasClients) scroll.jumpTo(0);
+      return true;
     } catch (e) {
       if (mounted) notice(context, errorText(e));
+      return false;
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -828,25 +831,18 @@ class _ChatState extends ConsumerState<ChatPage> {
 
   Future<void> gift(Profile peer) async {
     dismiss();
-    if (!useMock) {
-      notice(context, '礼物服务暂未接入');
-      return;
-    }
-    final sent = await showModalBottomSheet<RoomGift>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.transparent,
-      builder: (_) => RoomGiftPanel(
-        seats: [peer.avatar],
-        target: peer.avatar,
-        balance: balance,
-        direct: true,
-      ),
+    if (busy || blocked) return;
+    await GiftStage.of(context).direct(
+      peer,
+      anchor: peerAnchor,
+      deliver: (sent) async {
+        if (!mounted || busy || blocked) return false;
+        final repo = ref.read(repositoryProvider);
+        return submit(
+          () => repo.send(peer.id, '送出礼物「${sent.name}」×${sent.count}'),
+        );
+      },
     );
-    if (!mounted || sent == null) return;
-    balance -= sent.cost;
-    await send('送出礼物「${sent.name}」×${sent.count}');
   }
 
   Future<void> options(Profile peer, List<Message> messages) async {
@@ -984,7 +980,7 @@ class _ChatState extends ConsumerState<ChatPage> {
             if (p != null)
               GestureDetector(
                 onTap: () => context.push('/user/${p.id}'),
-                child: Portrait(p.avatar, 28 * s),
+                child: Portrait(p.avatar, 28 * s, key: peerAnchor),
               ),
             SizedBox(width: 8 * s),
             Expanded(

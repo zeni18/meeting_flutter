@@ -24,6 +24,8 @@ dependencies:
   image_picker: ^1.2.4
   record: ^7.2.0
   path_provider: ^2.1.7
+  archive: ^4.8.0
+  svga_next: 0.1.7
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -40,4 +42,5 @@ flutter:
         - asset: assets/fonts/Roboto-Regular.ttf
   assets:
     - assets/audio/
+    - assets/gifts/
     - assets/ui/

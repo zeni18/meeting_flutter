@@ -11,6 +11,7 @@ import '../../shared/providers.dart';
 import '../../shared/social.dart';
 import '../../shared/widgets.dart';
 import 'room_gifts.dart';
+import 'gift_stage.dart';
 import 'room_art.dart';
 
 final roomFavoritesProvider =
@@ -106,8 +107,8 @@ class _Session {
           '小麦',
         ][(id - 8) % 12]
       : const ['', '小满', '南音', '晚星', '可可', '青禾', '阿梨', '听风的人'][id];
-  void add(String text) {
-    lines.add(_Line(name(7), text, rank: RoomRank.rookie));
+  void add(String text, {int sender = 7}) {
+    lines.add(_Line(name(sender), text, rank: RoomRank.rookie));
     if (lines.length > 150) lines.removeAt(0);
   }
 }
@@ -189,7 +190,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
   bool menu = false;
   int promo = 1;
   Timer? rotation;
-  RoomGift? effect;
+  final anchors = List.generate(9, (_) => GlobalKey());
   @override
   void initState() {
     super.initState();
@@ -320,19 +321,64 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
       ),
     );
     if (!mounted || result == null) return;
-    live.balance -= result.cost;
-    effect = result;
+    deliver(result);
+  }
+
+  void deliver(RoomGift result, {int sender = 7}) {
+    if (!mounted) return;
+    final mine = sender == 7;
+    final target = result.recipient;
+    final receivers = [
+      for (final id in live.seats.whereType<int>())
+        if (id != sender && (target == null || id == target)) id,
+    ];
+    final expected = giftOrder(
+      result.art,
+      result.count,
+      target,
+      people: receivers.length,
+    );
+    if (receivers.isEmpty || expected.cost != result.cost) {
+      notice(context, '麦位已变化，请重新选择');
+      return;
+    }
+    if (mine && result.cost > live.balance) {
+      notice(context, '模拟金币不足');
+      return;
+    }
+    if (mine) live.balance -= result.cost;
     if (result.syncWall) {
-      for (final id in live.seats.whereType<int>()) {
-        if (id != 7 && (result.recipient == null || id == result.recipient)) {
-          (live.wall[id] ??= []).add(result);
-        }
+      for (final id in receivers) {
+        (live.wall[id] ??= []).add(result);
       }
     }
-    final recipient = result.recipient == null
-        ? '全麦'
-        : live.name(result.recipient!);
-    send('送给$recipient ${result.name} ×${result.count}');
+    final recipient = target == null ? '全麦' : live.name(target);
+    final line = '送给$recipient ${result.name} ×${result.count}';
+    if (mine) {
+      send(line);
+    } else {
+      setState(() => live.add(line, sender: sender));
+      if (scroll.hasClients) scroll.jumpTo(0);
+    }
+    GiftStage.of(context).play(
+      GiftEvent(
+        result,
+        recipient,
+        sender: mine ? '我' : live.name(sender),
+        source: live.room.title,
+        broadcast: broadcastGifts.contains(result.art),
+        anchors: [for (final id in receivers) anchors[live.seats.indexOf(id)]],
+        repeat: mine ? () => deliver(result) : null,
+      ),
+    );
+  }
+
+  // Long-press the gift button for an opt-in, non-billable room event burst.
+  void demoGifts() {
+    final host = live.seats.first!;
+    for (final (sender, art) in [(8, 8), (8, 8), (9, 10), (10, 15)]) {
+      deliver(giftOrder(art, 1, host), sender: sender);
+    }
   }
 
   Future<void> compose({bool emoji = false}) async {
@@ -796,6 +842,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                       ),
                     Portrait(
                       id,
+                      key: anchors[index],
                       highlighted
                           ? 51
                           : index == 1
@@ -1239,6 +1286,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
       child: GestureDetector(
         key: Key(label),
         onTap: tap,
+        onLongPress: label == '礼物' ? demoGifts : null,
         child: _art(icon, 36),
       ),
     );
@@ -1344,32 +1392,6 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
               },
             ),
           ),
-          if (effect case final sent?)
-            IgnorePointer(
-              child: Center(
-                child: TweenAnimationBuilder<double>(
-                  key: ObjectKey(sent),
-                  tween: Tween(begin: 0.0, end: 1.0),
-                  duration: const Duration(milliseconds: 1700),
-                  onEnd: () {
-                    if (mounted) setState(() => effect = null);
-                  },
-                  child: GiftArt(sent.art, 172),
-                  builder: (_, v, child) => Opacity(
-                    opacity: ((1 - v) * 5).clamp(0.0, 1.0),
-                    child: Transform.translate(
-                      offset: Offset(0, 60 - 130 * v),
-                      child: Transform.scale(
-                        scale: Curves.easeOutBack.transform(
-                          (v * 3).clamp(0, 1),
-                        ),
-                        child: child,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
           if (menu) ...[
             GestureDetector(
               behavior: HitTestBehavior.opaque,

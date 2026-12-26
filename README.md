@@ -21,6 +21,16 @@ Android 设备可以用 `flutter devices` 确认设备后执行 `flutter run -d 
 
 [原版界面实测记录](docs/ui-audit.md) 列出了雷电模拟器中的布局与当前还原范围。assets/ui 内的部分静态界面素材取自用户提供的参考 APK，供本地对照使用。发布前需确认素材授权。项目不包含原版账号数据和实拍截图。
 
+## 礼物动画
+
+- 进入「房间 → 云朵电台」，长按右下角礼物按钮可演示多人送礼队列，依次播放玫瑰连击、皇冠和流星。演示会更新本房间公屏和心意墙，不扣模拟金币。
+- 点礼物按钮可以选择单人或全麦。点「连送」会再次按本次数量赠送，全麦按当前收礼人数计费。同一人连续送相同礼物给同一目标时合并计数，其他礼物排队播放。标有「全 特」的房间礼物会在本机跨页面飘屏，可从消息页的「设置通知」关闭「开启全服特效」。
+- 首页和搜索页送花、用户详情页动态送礼、私聊送礼共用 2026 枚模拟金币，私聊在本地消息发送成功后扣减。上述礼物不会全服飘屏。房间余额独立。所有事件均为本地模拟。
+
+16 个原创动效位于 `assets/gifts`。原生端用 `svga_next`，Web 端按同一时间轴绘制这些文件内的位图轨迹。Web 播放器仅支持本项目生成的格式。系统开启减少动态效果时仅显示静态回执。
+
+运行 `npm ci --prefix tool/backend` 后可用 `node tool/export_gifts.mjs` 重新生成特效。执行 `flutter test test/gift_test.dart test/gift_web_test.dart` 检查送礼和资源。Windows 上可运行 `flutter test test/gift_preview.dart` 导出房间连送画面到 `build/gift-check/frames`。
+
 ## 服务端联调
 
 - [服务端设计、接口与数据表映射](docs/backend/README.md)

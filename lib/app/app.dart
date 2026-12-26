@@ -9,6 +9,7 @@ import '../features/discovery/discovery.dart';
 import '../features/discovery/profile_page.dart';
 import '../features/discovery/rooms.dart';
 import '../features/discovery/live_room.dart';
+import '../features/discovery/gift_stage.dart';
 import '../features/community/community.dart';
 import '../features/match/match.dart';
 import '../shared/providers.dart';
@@ -17,7 +18,7 @@ import '../shared/social.dart';
 import 'theme.dart';
 
 const tabs = [
-  ('/home', '陪伴', 'meet', HomePage()),
+  ('/home', '陪伴', 'meet', GiftStage(child: HomePage())),
   ('/square', '广场', 'square', SquarePage()),
   ('/rooms', '房间', 'home', RoomPage()),
   ('/message', '消息', 'msg', InboxPage()),
@@ -70,12 +71,18 @@ final routerProvider = Provider((ref) {
       ),
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/meet', builder: (_, _) => const MatchPage()),
-      GoRoute(path: '/search', builder: (_, _) => const SearchPage()),
+      GoRoute(
+        path: '/search',
+        builder: (_, _) => const GiftStage(child: SearchPage()),
+      ),
       GoRoute(path: '/mine/posts', builder: (_, _) => const MyPostsPage()),
       GoRoute(path: '/mine/rooms', builder: (_, _) => const MyRoomsPage()),
       GoRoute(
         path: '/rooms/:id',
-        builder: (_, state) => LiveRoomPage(state.pathParameters['id']!),
+        builder: (_, state) => GiftStage(
+          key: ValueKey(state.pathParameters['id']!),
+          child: LiveRoomPage(state.pathParameters['id']!),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, _, shell) => Scaffold(
@@ -144,11 +151,17 @@ final routerProvider = Provider((ref) {
       ),
       GoRoute(
         path: '/user/:id',
-        builder: (_, s) => ProfilePage(s.pathParameters['id']!),
+        builder: (_, s) => GiftStage(
+          key: ValueKey(s.pathParameters['id']!),
+          child: ProfilePage(s.pathParameters['id']!),
+        ),
       ),
       GoRoute(
         path: '/chat/:id',
-        builder: (_, s) => ChatPage(s.pathParameters['id']!),
+        builder: (_, s) => GiftStage(
+          key: ValueKey(s.pathParameters['id']!),
+          child: ChatPage(s.pathParameters['id']!),
+        ),
       ),
     ],
   );
@@ -163,6 +176,7 @@ class VoiceApp extends ConsumerWidget {
     title: '花选',
     debugShowCheckedModeBanner: false,
     theme: voiceTheme,
+    builder: (context, child) => GiftStage(headlines: true, child: child!),
     routerConfig: ref.watch(routerProvider),
     locale: const Locale('zh', 'CN'),
     supportedLocales: const [Locale('zh', 'CN')],

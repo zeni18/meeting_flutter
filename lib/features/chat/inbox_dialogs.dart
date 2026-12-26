@@ -321,6 +321,7 @@ class _NotifySettings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = _scale(context);
     final selected = ref.watch(_settings);
+    final broadcasts = ref.watch(giftBroadcasts);
     Widget heading(String label) => Padding(
       padding: EdgeInsets.fromLTRB(16 * s, 21 * s, 16 * s, 11 * s),
       child: Text(label, style: _font(13 * s)),
@@ -333,9 +334,14 @@ class _NotifySettings extends ConsumerWidget {
       child: Column(children: children),
     );
     Widget row(String label, [String? sub]) {
-      final on = selected.contains(label);
+      final isGift = label == '开启全服特效';
+      final on = isGift ? broadcasts : selected.contains(label);
       final master = label == '允许消息通知';
       Future<void> toggle() async {
+        if (isGift) {
+          ref.read(giftBroadcasts.notifier).toggle();
+          return;
+        }
         if (master &&
             !await _confirm(
               context,

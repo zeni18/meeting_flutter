@@ -35,7 +35,7 @@ typedef RoomGift = ({
   int art,
   bool syncWall,
 });
-const _catalog = [
+const giftCatalog = [
   ('圣诞福袋', 52),
   ('麋鹿花环', 66),
   ('温暖小熊', 520),
@@ -53,6 +53,26 @@ const _catalog = [
   ('生日蛋糕', 188),
   ('流星', 66),
 ];
+const broadcastGifts = {6, 7, 8, 10, 11};
+
+RoomGift giftOrder(
+  int art,
+  int count,
+  int? recipient, {
+  int people = 1,
+  bool syncWall = true,
+}) {
+  final (name, price) = giftCatalog[art];
+  return (
+    recipient: recipient,
+    name: name,
+    art: art,
+    syncWall: syncWall,
+    count: count,
+    cost: price * count * people,
+  );
+}
+
 const _tabs = ['圣诞节', '经典', '活动', '亲密', '守护'];
 const _items = [
   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
@@ -91,25 +111,20 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
       setState(() => error = '请选择礼物');
       return;
     }
-    final (name, price) = _catalog[selected!];
-    final cost =
-        price *
-        count *
-        (recipient == null
-            ? widget.seats.whereType<int>().where((id) => id != 7).length
-            : 1);
-    if (cost > widget.balance) {
+    final order = giftOrder(
+      selected!,
+      count,
+      recipient,
+      syncWall: syncWall,
+      people: recipient == null
+          ? widget.seats.whereType<int>().where((id) => id != 7).length
+          : 1,
+    );
+    if (order.cost > widget.balance) {
       setState(() => error = '模拟金币不足');
       return;
     }
-    Navigator.pop<RoomGift>(context, (
-      recipient: recipient,
-      name: name,
-      art: selected!,
-      syncWall: syncWall,
-      count: count,
-      cost: cost,
-    ));
+    Navigator.pop<RoomGift>(context, order);
   }
 
   @override
@@ -273,32 +288,33 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                         ),
                       ),
                     ),
-                  GestureDetector(
-                    onTap: () => setState(() => syncWall = !syncWall),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 12 * s,
-                          height: 12 * s,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: syncWall ? _gradient : null,
-                            border: syncWall
-                                ? null
-                                : Border.all(color: Colors.white54),
+                  if (!widget.direct)
+                    GestureDetector(
+                      onTap: () => setState(() => syncWall = !syncWall),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 12 * s,
+                            height: 12 * s,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: syncWall ? _gradient : null,
+                              border: syncWall
+                                  ? null
+                                  : Border.all(color: Colors.white54),
+                            ),
+                            child: syncWall
+                                ? Icon(
+                                    Icons.check,
+                                    size: 9 * s,
+                                    color: Colors.white,
+                                  )
+                                : null,
                           ),
-                          child: syncWall
-                              ? Icon(
-                                  Icons.check,
-                                  size: 9 * s,
-                                  color: Colors.white,
-                                )
-                              : null,
-                        ),
-                        Text(' 同步到心意墙', style: TextStyle(fontSize: 12 * s)),
-                      ],
+                          Text(' 同步到心意墙', style: TextStyle(fontSize: 12 * s)),
+                        ],
+                      ),
                     ),
-                  ),
                   SizedBox(width: 10 * s),
                 ],
               ),
@@ -338,12 +354,16 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                             children: [
                               Flexible(
                                 child: FittedBox(
-                                  child: _GiftTileArt(i, seasonal: tab == 0),
+                                  child: _GiftTileArt(
+                                    i,
+                                    seasonal: tab == 0,
+                                    direct: widget.direct,
+                                  ),
                                 ),
                               ),
                               SizedBox(height: 5 * s),
                               Text(
-                                _catalog[i].$1,
+                                giftCatalog[i].$1,
                                 style: TextStyle(
                                   fontSize: 10 * s,
                                   color: Colors.white,
@@ -357,7 +377,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                                     width: 10 * s,
                                   ),
                                   Text(
-                                    ' ${_catalog[i].$2}',
+                                    ' ${giftCatalog[i].$2}',
                                     style: TextStyle(fontSize: 9 * s),
                                   ),
                                 ],
@@ -466,15 +486,15 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
 }
 
 class _GiftTileArt extends StatelessWidget {
-  const _GiftTileArt(this.id, {required this.seasonal});
+  const _GiftTileArt(this.id, {required this.seasonal, required this.direct});
   final int id;
-  final bool seasonal;
+  final bool seasonal, direct;
   @override
   Widget build(BuildContext context) {
     final marker = switch (id) {
       0 => '福袋',
       1 => '',
-      8 || 10 || 11 => '全 特',
+      _ when !direct && broadcastGifts.contains(id) => '全 特',
       _ => '特',
     };
     final ribbon = switch (id) {
@@ -492,7 +512,8 @@ class _GiftTileArt extends StatelessWidget {
             foregroundPainter: const Glints(),
             child: GiftArt(id, 55),
           ),
-          if (seasonal && marker.isNotEmpty)
+          if ((seasonal || (!direct && broadcastGifts.contains(id))) &&
+              marker.isNotEmpty)
             Positioned(
               right: 2,
               top: 0,

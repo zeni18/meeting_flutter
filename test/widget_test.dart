@@ -83,7 +83,11 @@ void main() {
     await tap(key('礼物'));
     await tap(key('gift-0'));
     await tap(find.text('赠送'));
-    expect(find.textContaining('圣诞福袋', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('送给小满 圣诞福袋 ×1', findRichText: true),
+      findsOneWidget,
+    );
+    expect(key('gift-hero-0'), findsOneWidget);
     await tap(key('礼物'));
     await tap(find.text('全麦'));
     await tap(key('gift-2'));

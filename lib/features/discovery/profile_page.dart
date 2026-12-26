@@ -10,6 +10,7 @@ import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../../shared/social.dart';
 import '../../shared/widgets.dart';
+import 'gift_stage.dart';
 
 const _bg = Color(0xff140023);
 
@@ -511,13 +512,14 @@ class _Hearts extends CustomPainter {
   bool shouldRepaint(_Hearts oldDelegate) => false;
 }
 
-class _Info extends StatelessWidget {
+class _Info extends ConsumerWidget {
   const _Info(this.p, this.u, this.mine);
   final Profile p;
   final double u;
   final bool mine;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gifts = ref.watch(directGifts);
     final tags = [
       p.gender == '女生' ? '女' : '男',
       '${p.age}岁',
@@ -648,8 +650,8 @@ class _Info extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               children: [
                 for (final (label, count) in [
-                  ('收到的礼物', 0),
-                  ('送出的礼物', 0),
+                  ('收到的礼物', gifts.received[p.id] ?? 0),
+                  ('送出的礼物', mine ? gifts.sent : 0),
                   ('座驾', 0),
                   ('好友印象', 15),
                 ])
@@ -944,10 +946,14 @@ class _MomentView extends ConsumerWidget {
               const Text('0', style: TextStyle(color: muted)),
               IconButton(
                 tooltip: '礼物',
-                onPressed: () => notice(context, '送礼暂未接入'),
+                onPressed: () =>
+                    GiftStage.of(context).direct(m.author, post: m.id),
                 icon: Icon(Icons.card_giftcard, color: muted, size: 20 * u),
               ),
-              const Text('0', style: TextStyle(color: muted)),
+              Text(
+                '${ref.watch(directGifts).posts[m.id] ?? 0}',
+                style: const TextStyle(color: muted),
+              ),
             ],
           ),
         ],

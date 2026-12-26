@@ -8,6 +8,7 @@ import '../../shared/widgets.dart';
 import '../../shared/models.dart';
 import '../../shared/demo_media.dart';
 import 'filter.dart';
+import 'gift_stage.dart';
 import 'frame.dart';
 import 'promotion_art.dart';
 
@@ -292,11 +293,18 @@ class _Promotions extends StatelessWidget {
   }
 }
 
-class _UserCard extends StatelessWidget {
-  const _UserCard(this.p);
+class _UserCard extends StatefulWidget {
+  _UserCard(this.p) : super(key: ValueKey(p.id));
   final Profile p;
   @override
+  State<_UserCard> createState() => _UserCardState();
+}
+
+class _UserCardState extends State<_UserCard> {
+  final portrait = GlobalKey();
+  @override
   Widget build(BuildContext context) {
+    final p = widget.p;
     final photos = albumFor(p.id);
     final crowned = p.newcomer && photos.isNotEmpty;
     Widget tag(String text, {Color? color, Color? fill}) => Container(
@@ -338,12 +346,21 @@ class _UserCard extends StatelessWidget {
                   if (crowned)
                     Positioned(
                       top: -4,
-                      child: CrownedPortrait(p.avatar, diameter: 86),
+                      child: CrownedPortrait(
+                        p.avatar,
+                        diameter: 86,
+                        key: portrait,
+                      ),
                     )
                   else
                     Positioned(
                       top: 3,
-                      child: Avatar(p, size: 82, showOnline: false),
+                      child: Avatar(
+                        p,
+                        size: 82,
+                        showOnline: false,
+                        key: portrait,
+                      ),
                     ),
                   if (p.voiceUrl.isNotEmpty) VoiceButton(p, compact: true),
                 ],
@@ -454,7 +471,9 @@ class _UserCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 11),
                 GestureDetector(
-                  onTap: () => notice(context, '演示模式暂不支持送花'),
+                  key: ValueKey('send-flower-${p.id}'),
+                  onTap: () =>
+                      GiftStage.of(context).direct(p, anchor: portrait),
                   child: Image.asset(
                     'assets/ui/ic_send_flower.webp',
                     width: 32,
