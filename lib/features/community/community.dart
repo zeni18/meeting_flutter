@@ -11,18 +11,25 @@ import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../../shared/social.dart';
 import '../../shared/widgets.dart';
+import '../operations/ledger.dart';
 
 const topics = ['名人堂', '三生石', '晒晒我的花园', '声音交友', '随语'];
 
-final _draftsProvider = NotifierProvider.autoDispose<_Drafts, List<Moment>>(
-  _Drafts.new,
-);
-
-class _Drafts extends Notifier<List<Moment>> {
-  @override
-  List<Moment> build() => const [];
-  void add(Moment post) => state = [post, ...state];
-}
+final _draftsProvider = Provider.autoDispose<List<Moment>>((ref) {
+  final user = ref.watch(sessionProvider).user;
+  if (user == null || !useMock) return const [];
+  final book = ref.watch(ledgerProvider);
+  return [
+    for (final entry in book.rows)
+      if (entry.kind == 'post' && entry.status != '已驳回')
+        Moment(
+          id: 'local-${entry.id}',
+          author: book.profile(user),
+          text: entry.detail,
+          createdAt: entry.date,
+        ),
+  ];
+});
 
 class MyPostsPage extends ConsumerWidget {
   const MyPostsPage({super.key});
@@ -120,7 +127,7 @@ class _SquareState extends ConsumerState<SquarePage> {
                   decoration: const InputDecoration(hintText: '分享此刻的心情…'),
                 ),
                 const Text(
-                  '演示动态仅在本机展示',
+                  '仅用于本地演示和审核，请勿填写私人信息',
                   style: TextStyle(color: muted, fontSize: 12),
                 ),
               ],
@@ -132,20 +139,13 @@ class _SquareState extends ConsumerState<SquarePage> {
     if (!mounted || text == null) return;
     final user = ref.read(sessionProvider).user;
     if (user == null) return;
-    final now = DateTime.now();
+    final ledger = ref.read(ledgerProvider.notifier);
+    final submitted = await ledger.ticket('post', '发布动态', text);
+    if (!mounted) return;
+    if (!submitted) return notice(context, ledger.failure ?? '动态未提交');
     setState(() {
       tab = 0;
       topic = null;
-      ref
-          .read(_draftsProvider.notifier)
-          .add(
-            Moment(
-              id: 'local-${now.microsecondsSinceEpoch}',
-              author: user,
-              text: text,
-              createdAt: now,
-            ),
-          );
     });
   }
 

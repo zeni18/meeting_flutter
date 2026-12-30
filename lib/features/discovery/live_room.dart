@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart' show phoneOverlay;
 import '../../core/network/api.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
@@ -12,6 +13,8 @@ import '../../shared/social.dart';
 import '../../shared/widgets.dart';
 import 'room_gifts.dart';
 import 'gift_stage.dart';
+import '../operations/ledger.dart';
+import '../operations/hub.dart' show openCenter;
 import 'room_art.dart';
 
 final roomFavoritesProvider =
@@ -88,7 +91,6 @@ class _Session {
     const _Line('快乐的小麦', '', rank: RoomRank.rookie, sticker: true),
   ];
   bool speaker = true, muted = true;
-  int balance = 2026;
   final wall = <int, List<RoomGift>>{};
   int get mine => seats.indexOf(7);
   String name(int id) => id > 7
@@ -277,7 +279,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                                   minimumSize: const Size(0, 42),
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
-                                ),
+                                ).copyWith(overlayColor: phoneOverlay),
                                 child: Text(
                                   mini ? '最小化' : '退出房间',
                                   style: const TextStyle(
@@ -316,15 +318,21 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
       barrierColor: Colors.transparent,
       builder: (_) => RoomGiftPanel(
         seats: live.seats,
-        balance: live.balance,
+        balance: ref.read(ledgerProvider).coins,
+        recharge: useMock
+            ? () async {
+                await openCenter(context, '我的钱包');
+                return mounted ? ref.read(ledgerProvider).coins : 0;
+              }
+            : null,
         target: target,
       ),
     );
     if (!mounted || result == null) return;
-    deliver(result);
+    await deliver(result);
   }
 
-  void deliver(RoomGift result, {int sender = 7}) {
+  Future<void> deliver(RoomGift result, {int sender = 7}) async {
     if (!mounted) return;
     final mine = sender == 7;
     final target = result.recipient;
@@ -342,11 +350,22 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
       notice(context, '麦位已变化，请重新选择');
       return;
     }
-    if (mine && result.cost > live.balance) {
-      notice(context, '模拟金币不足');
-      return;
+    if (mine) {
+      final b = ref.read(ledgerProvider);
+      final error = b.giftError(result.cost);
+      if (error != null) return notice(context, error);
+      final ledger = ref.read(ledgerProvider.notifier);
+      final ok = await ledger.sendGift(
+        result.cost,
+        result.name,
+        result.count,
+        receivers.length,
+        '房间 · ${live.room.title}',
+      );
+      if (!mounted) return;
+      if (!ok) return notice(context, ledger.failure ?? '赠送失败');
+      showSpendingReminder(context, b, result.cost);
     }
-    if (mine) live.balance -= result.cost;
     if (result.syncWall) {
       for (final id in receivers) {
         (live.wall[id] ??= []).add(result);
@@ -1131,6 +1150,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
             ).createShader(r),
             blendMode: BlendMode.dstIn,
             child: ListView.builder(
+              key: const Key('room-feed'),
               controller: scroll,
               reverse: true,
               padding: EdgeInsets.zero,

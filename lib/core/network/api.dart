@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../shared/models.dart';
 import 'mock_server.dart';
 
+const appApiPrefix = '/api/v1';
 const useMock = bool.fromEnvironment('USE_MOCK', defaultValue: true);
 const apiBase = String.fromEnvironment('API_BASE_URL');
 
@@ -26,8 +27,8 @@ class ApiClient {
       InterceptorsWrapper(
         onRequest: (r, h) {
           if (token != null &&
-              !r.path.startsWith('/v1/auth/sms') &&
-              !r.path.startsWith('/v1/auth/login')) {
+              !r.path.startsWith('$appApiPrefix/auth/sms') &&
+              !r.path.startsWith('$appApiPrefix/auth/login')) {
             r.headers['Authorization'] = 'Bearer $token';
           }
           h.next(r);
@@ -59,7 +60,7 @@ class ApiClient {
     Json? query,
   }) async {
     final response = await dio.request<Json>(
-      '/v1$path',
+      '$appApiPrefix$path',
       options: Options(method: method),
       data: data,
       queryParameters: query,

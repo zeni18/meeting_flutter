@@ -12,9 +12,15 @@
 
 每项操作的 `x-tables` 对应 [建表脚本](backend/schema.sql)。有 SQL 示例的操作额外标记 `x-sql-statements`，对应 [预处理语句](backend/queries.sql)。服务层负责补全签名媒体地址、参数校验和事务边界。
 
+## 接口边界
+
+本设计包含 90 个 App 操作和 1 个支付适配器事件。App 使用 `/api/v1`，支付回调预留 `/api/callback/payments/{provider}/events` 并单独验签。正式支付和账户服务尚未接入。React 后台使用独立会话与 `/api/admin/v1` 前缀，审核入口不进入 Flutter 客户端契约。
+
+当前本地演示可运行的接口分别见 [Flutter 联调接口](backend/preview-app-api.md) 和 [React 管理接口](backend/admin-api.md)。
+
 ## 传输约定
 
-- API 地址为 HTTPS 源站加下表路径，路径已含 `/v1`。请求体和响应体均为 UTF-8 JSON。成功统一返回 HTTP 200 和表中的对象，不加 data 或 code 外层。删除成功也要返回 JSON。
+- API 地址为 HTTPS 源站加下表路径，路径已含 `/api/v1`。请求体和响应体均为 UTF-8 JSON。成功统一返回 HTTP 200 和表中的对象，不加 data 或 code 外层。删除成功也要返回 JSON。
 - 短信、注册、登录和短信重设密码允许匿名访问。支付适配器事件单独验签。其余请求携带 `Authorization: Bearer <accessToken>`。服务端根据凭证确定当前用户，限制会话、消息、匹配任务的访问范围。客户端不提交当前用户 ID。
 - 公开 ID 为 1 到 64 位 ASCII 字母、数字、下划线或连字符。时间使用 ISO 8601 UTC，例如 `2026-01-01T12:00:00Z`。余额和价格使用非负整数，流水允许负数。必填字段见各模型 required，空列表用 `[]`，缺省简介和语音用空字符串。列表统一为 `{"items":[]}`。
 - 基础接口无分页参数。扩展列表支持 cursor 与 limit 时建议默认 20 条、最多 100 条，结束时省略 nextCursor。推荐、动态、会话和私聊只消费一次返回的列表。联调先使用小数据集。大规模上线前需约定分页、消息补拉及去重。
@@ -24,20 +30,20 @@
 
 | 方法及路径 | 输入 | 成功响应 | 调用场景 |
 | --- | --- | --- | --- |
-| POST /v1/auth/sms | phone | retryAfterSeconds | 短信发送成功，按返回秒数倒计时 |
-| POST /v1/auth/login | phone、code | accessToken | 登录后立即请求 /me |
-| GET /v1/me | 无 | Profile | 恢复登录及我的页面 |
-| DELETE /v1/auth/session | 无 | {"ok":true} | 使本次登录失效，客户端清除令牌 |
-| GET /v1/profiles | 可选查询参数 q | items 为 Profile 数组 | 推荐、搜索 |
-| GET /v1/profiles/{id} | 对方用户 ID | Profile | 个人主页与私聊标题 |
-| GET /v1/rooms | 无 | items 为 Room 数组 | 房间大厅，按推荐顺序返回 |
-| GET /v1/moments | 无 | items 为 Moment 数组 | 广场，按创建时间降序 |
-| GET /v1/conversations | 无 | items 为 Conversation 数组 | 消息列表，按最后一条消息时间降序 |
-| GET /v1/conversations/{id}/messages | 对方用户 ID | items 为 Message 数组 | 私聊记录，时间升序 |
-| POST /v1/conversations/{id}/messages | 对方用户 ID，正文 text | Message | 发送一条文字消息 |
-| POST /v1/matches | type、requirement | Match | 发布陪伴需求 |
-| GET /v1/matches/{id} | 匹配任务 ID | Match | 等待中轮询，获得候选人 |
-| DELETE /v1/matches/{id} | 匹配任务 ID | {"ok":true} | 取消任务，重复取消成功 |
+| POST /api/v1/auth/sms | phone | retryAfterSeconds | 短信发送成功，按返回秒数倒计时 |
+| POST /api/v1/auth/login | phone、code | accessToken | 登录后立即请求 /me |
+| GET /api/v1/me | 无 | Profile | 恢复登录及我的页面 |
+| DELETE /api/v1/auth/session | 无 | {"ok":true} | 使本次登录失效，客户端清除令牌 |
+| GET /api/v1/profiles | 可选查询参数 q | items 为 Profile 数组 | 推荐、搜索 |
+| GET /api/v1/profiles/{id} | 对方用户 ID | Profile | 个人主页与私聊标题 |
+| GET /api/v1/rooms | 无 | items 为 Room 数组 | 房间大厅，按推荐顺序返回 |
+| GET /api/v1/moments | 无 | items 为 Moment 数组 | 广场，按创建时间降序 |
+| GET /api/v1/conversations | 无 | items 为 Conversation 数组 | 消息列表，按最后一条消息时间降序 |
+| GET /api/v1/conversations/{id}/messages | 对方用户 ID | items 为 Message 数组 | 私聊记录，时间升序 |
+| POST /api/v1/conversations/{id}/messages | 对方用户 ID，正文 text | Message | 发送一条文字消息 |
+| POST /api/v1/matches | type、requirement | Match | 发布陪伴需求 |
+| GET /api/v1/matches/{id} | 匹配任务 ID | Match | 等待中轮询，获得候选人 |
+| DELETE /api/v1/matches/{id} | 匹配任务 ID | {"ok":true} | 取消任务，重复取消成功 |
 
 ## 核心关系
 
@@ -124,8 +130,8 @@ Flutter 的 Mock 复用私聊消息路径。文字请求仍只传 `text`。图�
 
 | 请求 | 本地行为 |
 | --- | --- |
-| `DELETE /v1/conversations`，请求体 `{"ids":["u1","u3"]}` | 按对方用户 ID 删除本地会话及消息，系统通知由客户端单独处理 |
-| `DELETE /v1/conversations/{id}/messages/{messageId}` | 删除指定消息，并刷新会话摘要。删除最后一条后该会话从列表消失 |
+| `DELETE /api/v1/conversations`，请求体 `{"ids":["u1","u3"]}` | 按对方用户 ID 删除本地会话及消息，系统通知由客户端单独处理 |
+| `DELETE /api/v1/conversations/{id}/messages/{messageId}` | 删除指定消息，并刷新会话摘要。删除最后一条后该会话从列表消失 |
 
 两者成功时返回 `{"ok":true}`。后端接入前需区分仅本人隐藏与双方撤回，当前删除不代表撤回。置顶、备注、拉黑、通知偏好和好友申请仅保存在当前客户端运行期间，举报只在本地校验。亲密互动、亲密规则与举报须知目前均由 Flutter 渲染，无网页接口请求。亲密值为示例数据，规则页展示的最近 30 天累计值、每日上限和等级阈值未用于实际结算。
 

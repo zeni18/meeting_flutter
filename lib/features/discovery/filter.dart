@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart' show phoneOverlay;
 import '../../shared/models.dart';
 import 'frame.dart';
 
@@ -167,7 +168,7 @@ Future<Map<String, String>?> showFilters(
                     style: TextButton.styleFrom(
                       minimumSize: const Size.fromHeight(46),
                       foregroundColor: Colors.white,
-                    ),
+                    ).copyWith(overlayColor: phoneOverlay),
                     onPressed: () => Navigator.pop(context, draft),
                     child: const Text(
                       '确定',

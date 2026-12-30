@@ -89,11 +89,13 @@ class RoomGiftPanel extends StatefulWidget {
     super.key,
     required this.seats,
     required this.balance,
+    this.recharge,
     this.target,
     this.direct = false,
   });
   final List<int?> seats;
   final int balance;
+  final Future<int> Function()? recharge;
   final int? target;
   final bool direct;
   @override
@@ -102,6 +104,7 @@ class RoomGiftPanel extends StatefulWidget {
 
 class _RoomGiftPanelState extends State<RoomGiftPanel> {
   late int? recipient = widget.target ?? widget.seats.first;
+  late int balance = widget.balance;
   int tab = 0, count = 1;
   int? selected;
   bool syncWall = true;
@@ -120,7 +123,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
           ? widget.seats.whereType<int>().where((id) => id != 7).length
           : 1,
     );
-    if (order.cost > widget.balance) {
+    if (order.cost > balance) {
       setState(() => error = '模拟金币不足');
       return;
     }
@@ -396,27 +399,41 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                 padding: EdgeInsets.fromLTRB(10 * s, 0, 10 * s, 8 * s),
                 child: Row(
                   children: [
-                    Image.asset('assets/ui/ic_coin_14.webp', width: 18 * s),
+                    Image.asset('assets/ui/ic_coin_common.webp', width: 18 * s),
                     Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          text: error ?? ' ${widget.balance}',
-                          style: TextStyle(
-                            fontSize: 15 * s,
-                            fontWeight: FontWeight.bold,
-                            color: error == null ? Colors.white : _pink,
-                          ),
-                          children: [
-                            if (error == null)
-                              TextSpan(
-                                text: '  模拟金币',
-                                style: TextStyle(
-                                  color: _pink,
-                                  fontWeight: FontWeight.normal,
-                                  fontSize: 13 * s,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: widget.recharge == null
+                            ? null
+                            : () async {
+                                final next = await widget.recharge!();
+                                if (mounted) {
+                                  setState(() {
+                                    balance = next;
+                                    error = null;
+                                  });
+                                }
+                              },
+                        child: Text.rich(
+                          TextSpan(
+                            text: error ?? ' $balance',
+                            style: TextStyle(
+                              fontSize: 15 * s,
+                              fontWeight: FontWeight.bold,
+                              color: error == null ? Colors.white : _pink,
+                            ),
+                            children: [
+                              if (widget.recharge != null)
+                                TextSpan(
+                                  text: '  充值 ›',
+                                  style: TextStyle(
+                                    color: _pink,
+                                    fontWeight: FontWeight.normal,
+                                    fontSize: 13 * s,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

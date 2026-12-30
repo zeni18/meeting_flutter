@@ -61,7 +61,7 @@ class PrimaryButton extends StatelessWidget {
           minimumSize: const Size.fromHeight(50),
           foregroundColor: Colors.white,
           disabledForegroundColor: Colors.white,
-        ),
+        ).copyWith(overlayColor: phoneOverlay),
         child: Text(
           title,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),

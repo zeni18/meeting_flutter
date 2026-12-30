@@ -301,7 +301,8 @@ void main() {
     await tap('我的房间');
     expect(find.text('热门'), findsNothing);
     await back();
-    await tap('个人资料');
+    await t.tap(find.byKey(const Key('mine-profile')));
+    await waitForUi();
     expect(find.text('听风的人'), findsOneWidget);
     expect(find.text('欣赏'), findsNothing);
   });

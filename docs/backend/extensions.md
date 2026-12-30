@@ -9,18 +9,18 @@
 - 手机号规范化后用服务端密钥计算 phone_key，数据库只匹配摘要。验证码仅使用一次。注册时同一事务消费挑战、写入账号、基础资料、零余额钱包和登录会话。已有账号登录与新账号注册分开，注册流程是否合并到短信登录待产品确认。
 - 密码通过成熟库生成含独立盐值的 Argon2id 记录。重设密码要求本次短信验证，更新凭据后撤销全部历史会话。错误响应不泄露账号是否存在。注册、登录、上传和举报按账号及来源限流，日志禁记凭据、上传地址及私信正文。
 - 列表的头像编号用于客户端降级展示。真实照片使用 showcase 中的 avatarId 和 photos，按 position 排序，过期徽章不返回。用户只能修改自己的公开资料和展示素材，不能经编辑接口更改实名、角色、单价或等级。列表页可按本页用户批量组装这些信息。
-- POST /v1/media 申请受限的 PUT 地址，客户端上传文件后调用 complete。服务端从对象存储读取实际大小、类型、时长并检查内容，待审核返回 pending，ready 才允许引用。上传上限暂定 100 MiB。私聊支持图片和语音，语音按毫秒向上取整为 1 至 60 秒。举报可附一张图片或一段视频，备注限本人图片，快捷回复只允许文字或语音二选一。
+- POST /api/v1/media 申请受限的 PUT 地址，客户端上传文件后调用 complete。服务端从对象存储读取实际大小、类型、时长并检查内容，待审核返回 pending，ready 才允许引用。上传上限暂定 100 MiB。私聊支持图片和语音，语音按毫秒向上取整为 1 至 60 秒。举报可附一张图片或一段视频，备注限本人图片，快捷回复只允许文字或语音二选一。
 - getMedia 先检查审批状态与引用用途。私聊只授权可见消息成员，备注和快捷回复只授权本人，举报证据只授权提交者和有权限的审核员。公开资料和动态只展示已通过审核的内容。返回短时 HTTPS 链接，禁止客户端传对象路径。过期未关联文件由任务清理，删除前复核引用。
 
 ## 二、会话、删除和计数
 
 | 操作 | 请求示例 | 返回示例 |
 |---|---|---|
-| 申请语音上传 | POST /v1/media · `{"kind":"voice","purpose":"chat","mime":"audio/mp4","bytes":2048}` | `{"mediaId":"a","putUrl":"https://upload.example.invalid/a","expiresAt":"2026-01-01T12:10:00Z"}` |
-| 发送附件 | POST /v1/conversations/u2/messages · `{"type":"voice","mediaId":"a","clientId":"k1"}` | `{"id":"m4","senderId":"u1","text":"[语音]","type":"voice","mediaId":"a","durationSeconds":3,"sentAt":"2026-01-01T12:01:00Z"}` |
-| 读到某条消息 | PUT /v1/conversations/u2/read · `{"lastReadMessageId":"m4"}` | `{"unreadCount":0,"pinned":false}` |
-| 查询角标 | GET /v1/me/unread | `{"privateCount":6,"systemCount":40,"squareCount":1}` |
-| 批量隐藏 | DELETE /v1/conversations · `{"ids":["u2","u3"]}` | `{"ok":true}` |
+| 申请语音上传 | POST /api/v1/media · `{"kind":"voice","purpose":"chat","mime":"audio/mp4","bytes":2048}` | `{"mediaId":"a","putUrl":"https://upload.example.invalid/a","expiresAt":"2026-01-01T12:10:00Z"}` |
+| 发送附件 | POST /api/v1/conversations/u2/messages · `{"type":"voice","mediaId":"a","clientId":"k1"}` | `{"id":"m4","senderId":"u1","text":"[语音]","type":"voice","mediaId":"a","durationSeconds":3,"sentAt":"2026-01-01T12:01:00Z"}` |
+| 读到某条消息 | PUT /api/v1/conversations/u2/read · `{"lastReadMessageId":"m4"}` | `{"unreadCount":0,"pinned":false}` |
+| 查询角标 | GET /api/v1/me/unread | `{"privateCount":6,"systemCount":40,"squareCount":1}` |
+| 批量隐藏 | DELETE /api/v1/conversations · `{"ids":["u2","u3"]}` | `{"ok":true}` |
 
 1. 从认证会话取得本人 ID。收发双方按 C 排序得到 member_a、member_b。锁定会话后写入消息，按 seq 排序，不允许提交 senderId。附件写入先校验素材归属和发送类型，消息列表输出摘要，媒体地址由服务层授权后补齐。旧版仅发 text 仍能工作。使用 clientId 的写入须按发送者去重，重试返回之前的消息，异参复用返回 409。
 2. 已读游标只能引用本会话可见消息，按 seq 单向推进。已读与隐藏均为个人状态。单条删除写 hidden_messages，批量删除对每个会话保存最后可见范围的截止 ID 并取消置顶。后续收到新消息时重新展示，其他成员记录不变。批量请求不包含系统通知。网关须保留 DELETE 请求体。
@@ -70,4 +70,4 @@
 
 ## 六、H5 与运营位
 
-GET /v1/discovery/layout 只返回当前展示窗口内且目标有效的推荐位。action 仅允许 room 或 page。页面根据 slug 读取已启用配置，校验 HTTPS 主机白名单并限制跳转。亲密互动为 sheet，页面高度 80%，亲密规则为 full，举报须知为 titleBar。revision 变化后重新加载。建议桥接仅开放关闭页面、打开指定房间与刷新当前用户摘要，拒绝任意脚本或任意外链。未上线时继续使用 Flutter 本地页面。
+GET /api/v1/discovery/layout 只返回当前展示窗口内且目标有效的推荐位。action 仅允许 room 或 page。页面根据 slug 读取已启用配置，校验 HTTPS 主机白名单并限制跳转。亲密互动为 sheet，页面高度 80%，亲密规则为 full，举报须知为 titleBar。revision 变化后重新加载。建议桥接仅开放关闭页面、打开指定房间与刷新当前用户摘要，拒绝任意脚本或任意外链。未上线时继续使用 Flutter 本地页面。

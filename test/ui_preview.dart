@@ -306,6 +306,27 @@ void main() {
     checkCenter('send', 942, 2150);
     checkCenter('gift', 737, 2270);
     checkCenter('face', 954, 2270);
+    final pill = find.byKey(const Key('chat-input-pill'));
+    final editor = find.descendant(
+      of: pill,
+      matching: find.byType(EditableText),
+    );
+    await t.tap(pill);
+    for (final draft in ['你好呀', '']) {
+      await t.enterText(editor, draft);
+      await t.pump();
+      final field = t.state<EditableTextState>(editor).renderEditable;
+      final caret = field.getLocalRectForCaret(field.selection!.extent);
+      final offset =
+          field.localToGlobal(caret.center).dy - t.getCenter(pill).dy;
+      expect(
+        offset * t.view.devicePixelRatio,
+        closeTo(0, 1),
+        reason: '私聊光标垂直居中',
+      );
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    await t.pumpAndSettle();
     await control('face');
     await capture('chat-faces');
     checkCenter('keyboard', 954, 1623);

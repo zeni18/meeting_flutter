@@ -11,6 +11,8 @@ import '../../shared/providers.dart';
 import '../../shared/social.dart';
 import '../../shared/widgets.dart';
 import 'gift_stage.dart';
+import '../operations/hub.dart';
+import '../operations/ledger.dart';
 
 const _bg = Color(0xff140023);
 
@@ -21,7 +23,9 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final self = ref.watch(sessionProvider).user;
     final mine = self?.id == id;
-    final state = mine ? AsyncData(self!) : ref.watch(profileProvider(id));
+    final state = mine
+        ? AsyncData(ref.watch(ledgerProvider).profile(self!))
+        : ref.watch(profileProvider(id));
     return Scaffold(
       backgroundColor: _bg,
       body: Center(
@@ -58,6 +62,7 @@ class _Details extends ConsumerWidget {
       final bar = 49.5 * u;
       final titleHeight = 48 * u;
       final bottom = MediaQuery.paddingOf(context).bottom;
+      final photos = mine ? ref.watch(ledgerProvider).photos : albumFor(p.id);
       return Stack(
         children: [
           CustomScrollView(
@@ -103,12 +108,12 @@ class _Details extends ConsumerWidget {
                   IconButton(
                     tooltip: '更多',
                     icon: const Icon(Icons.more_horiz),
-                    onPressed: () => _options(context, p),
+                    onPressed: () => _options(context, p, photos),
                   ),
                 ],
                 flexibleSpace: FlexibleSpaceBar(
                   collapseMode: CollapseMode.pin,
-                  background: _Cover(p, u, mine),
+                  background: _Cover(p, u, mine, photos),
                 ),
               ),
               SliverToBoxAdapter(child: _Info(p, u, mine)),
@@ -161,7 +166,7 @@ class _Details extends ConsumerWidget {
     },
   );
 
-  void _options(BuildContext context, Profile p) {
+  void _options(BuildContext context, Profile p, List<int> photos) {
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -176,13 +181,13 @@ class _Details extends ConsumerWidget {
                 _copyId(context, p);
               },
             ),
-            if (albumFor(p.id).isNotEmpty)
+            if (photos.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
                 title: const Text('查看相册'),
                 onTap: () {
                   Navigator.pop(ctx);
-                  openAlbum(context, albumFor(p.id), 0);
+                  openAlbum(context, photos, 0);
                 },
               ),
             ListTile(
@@ -197,12 +202,13 @@ class _Details extends ConsumerWidget {
 }
 
 Future<void> _copyId(BuildContext context, Profile p) async {
-  await Clipboard.setData(ClipboardData(text: p.id));
+  await Clipboard.setData(ClipboardData(text: p.publicId));
   if (context.mounted) notice(context, '已复制用户ID');
 }
 
 class _Cover extends StatefulWidget {
-  const _Cover(this.p, this.u, this.mine);
+  const _Cover(this.p, this.u, this.mine, this.photos);
+  final List<int> photos;
   final Profile p;
   final double u;
   final bool mine;
@@ -216,7 +222,7 @@ class _CoverState extends State<_Cover> {
   Widget build(BuildContext context) {
     final p = widget.p;
     final u = widget.u;
-    final pics = useMock ? [p.avatar, ...albumFor(p.id)] : <int>[];
+    final pics = useMock ? [p.avatar, ...widget.photos] : <int>[];
     return Stack(
       children: [
         Positioned(
@@ -402,7 +408,7 @@ class _CoverState extends State<_Cover> {
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: 90 * u),
                       child: Text(
-                        p.id,
+                        p.publicId,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -620,15 +626,16 @@ class _Info extends ConsumerWidget {
                           for (final skill in p.skills)
                             Tooltip(
                               message: skill,
+                              excludeFromSemantics: true,
                               child: InkWell(
-                                onTap: () => notice(
-                                  context,
-                                  '$skill  ·  ${p.coinsPerMinute} 金币/分钟',
-                                ),
-                                child: SizedBox(
-                                  width: 47 * u,
-                                  height: 46 * u,
-                                  child: Center(child: _SkillIcon(skill, u)),
+                                onTap: () => serviceOrder(context, p, skill),
+                                child: Semantics(
+                                  label: skill,
+                                  child: SizedBox(
+                                    width: 47 * u,
+                                    height: 46 * u,
+                                    child: Center(child: _SkillIcon(skill, u)),
+                                  ),
                                 ),
                               ),
                             ),
@@ -997,7 +1004,7 @@ class _ActionsState extends ConsumerState<_Actions> {
         style: TextButton.styleFrom(
           foregroundColor: primary ? Colors.white : const Color(0xffff76de),
           padding: EdgeInsets.symmetric(horizontal: 5 * u),
-        ),
+        ).copyWith(overlayColor: phoneOverlay),
         onPressed: tap,
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -1075,6 +1082,14 @@ class _ActionsState extends ConsumerState<_Actions> {
                   () {
                     if (useMock) {
                       setState(() => admired = !admired);
+                      if (admired) {
+                        ref.read(ledgerProvider.notifier).setValues({
+                          '欣赏:$id': DateTime.now().toIso8601String().substring(
+                            0,
+                            10,
+                          ),
+                        });
+                      }
                     } else {
                       notice(context, '暂未接入欣赏服务');
                     }

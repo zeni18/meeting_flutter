@@ -211,6 +211,45 @@ class _Composer extends StatelessWidget {
   final void Function(String, int) onRecord;
   final void Function({required bool audio}) switchMode;
 
+  Widget _editor() {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        focus.requestFocus();
+        onFocus();
+      },
+      child: Align(
+        alignment: Alignment.centerLeft,
+        heightFactor: 1,
+        child: TextField(
+          focusNode: focus,
+          controller: input,
+          onTap: onFocus,
+          maxLength: 500,
+          maxLines: null,
+          style: _font(14 * s),
+          cursorWidth: s,
+          cursorColor: _pink,
+          textAlignVertical: TextAlignVertical.center,
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => onSend(),
+          decoration: InputDecoration(
+            isCollapsed: true,
+            filled: false,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 10 * s,
+              vertical: 4 * s,
+            ),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            counterText: '',
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget action(String id, String label, VoidCallback? tap) => Semantics(
@@ -233,8 +272,9 @@ class _Composer extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(13.5 * s, 8.5 * s, 19 * s, 0),
+            padding: EdgeInsets.fromLTRB(13.5 * s, 8.5 * s, 16 * s, 0),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 action(
                   voice ? 'keyboard' : 'voice',
@@ -243,39 +283,25 @@ class _Composer extends StatelessWidget {
                 ),
                 SizedBox(width: 4.5 * s),
                 Expanded(
-                  child: Container(
-                    height: 32 * s,
-                    decoration: BoxDecoration(
-                      color: const Color(0xff342c48),
-                      borderRadius: BorderRadius.circular(16 * s),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4 * s),
+                    child: Container(
+                      key: const Key('chat-input-pill'),
+                      constraints: BoxConstraints(
+                        minHeight: 32 * s,
+                        maxHeight: (voice ? 32 : 80) * s,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0x1aeeeeee),
+                        borderRadius: BorderRadius.circular(16 * s),
+                      ),
+                      child: voice
+                          ? _HoldToRecord(s, onRecord, enabled: !busy)
+                          : _editor(),
                     ),
-                    child: voice
-                        ? _HoldToRecord(s, onRecord, enabled: !busy)
-                        : TextField(
-                            focusNode: focus,
-                            controller: input,
-                            onTap: onFocus,
-                            maxLength: 500,
-                            style: _font(14 * s),
-                            textAlignVertical: TextAlignVertical.center,
-                            textInputAction: TextInputAction.send,
-                            onSubmitted: (_) => onSend(),
-                            decoration: InputDecoration(
-                              isCollapsed: true,
-                              filled: false,
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 10 * s,
-                                vertical: 7 * s,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              counterText: '',
-                            ),
-                          ),
                   ),
                 ),
-                SizedBox(width: 11 * s),
+                SizedBox(width: 8 * s),
                 ValueListenableBuilder(
                   valueListenable: input,
                   builder: (_, value, child) {
@@ -288,11 +314,17 @@ class _Composer extends StatelessWidget {
                       child: GestureDetector(
                         key: const Key('chat-send'),
                         onTap: enabled ? onSend : null,
-                        child: Image.asset(
-                          'assets/ui/ic_im_btn_send_${enabled ? 'normal' : 'disable'}.webp',
-                          width: 58 * s,
-                          height: 37 * s,
-                          gaplessPlayback: true,
+                        child: SizedBox(
+                          width: 64 * s,
+                          height: 40 * s,
+                          child: Center(
+                            child: Image.asset(
+                              'assets/ui/ic_im_btn_send_${enabled ? 'normal' : 'disable'}.webp',
+                              width: 64 * s,
+                              height: 37 * s,
+                              gaplessPlayback: true,
+                            ),
+                          ),
                         ),
                       ),
                     );

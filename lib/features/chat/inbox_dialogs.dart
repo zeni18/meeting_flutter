@@ -309,10 +309,16 @@ final _settings = NotifierProvider<_Settings, Set<String>>(_Settings.new);
 
 class _Settings extends Notifier<Set<String>> {
   @override
-  Set<String> build() => {};
-  void toggle(String label) => state = state.contains(label)
-      ? ({...state}..remove(label))
-      : {...state, label};
+  Set<String> build() => {
+    for (final e in ref.read(ledgerProvider).values.entries)
+      if (e.key.startsWith('通知:') && e.value == '1') e.key.substring(3),
+  };
+  void toggle(String label) {
+    state = state.contains(label)
+        ? ({...state}..remove(label))
+        : {...state, label};
+    ref.read(ledgerProvider.notifier).flag('通知:$label', state.contains(label));
+  }
 }
 
 class _NotifySettings extends ConsumerWidget {
@@ -358,7 +364,7 @@ class _NotifySettings extends ConsumerWidget {
         onTap: toggle,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 16 * s),
-          height: (sub == null ? 49 : 61) * s,
+          constraints: BoxConstraints(minHeight: (sub == null ? 49 : 61) * s),
           child: Row(
             children: [
               Expanded(

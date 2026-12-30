@@ -17,7 +17,7 @@
     }
   ],
   "paths": {
-    "/v1/auth/sms": {
+    "/api/v1/auth/sms": {
       "post": {
         "operationId": "sendSms",
         "x-stage": "flutter",
@@ -105,7 +105,7 @@
         ]
       }
     },
-    "/v1/auth/login": {
+    "/api/v1/auth/login": {
       "post": {
         "operationId": "login",
         "x-stage": "flutter",
@@ -198,7 +198,7 @@
         ]
       }
     },
-    "/v1/me": {
+    "/api/v1/me": {
       "get": {
         "operationId": "getMe",
         "x-stage": "flutter",
@@ -409,7 +409,7 @@
         }
       }
     },
-    "/v1/profiles": {
+    "/api/v1/profiles": {
       "get": {
         "operationId": "findProfiles",
         "x-stage": "flutter",
@@ -546,7 +546,7 @@
         ]
       }
     },
-    "/v1/profiles/{id}": {
+    "/api/v1/profiles/{id}": {
       "get": {
         "operationId": "getProfile",
         "x-stage": "flutter",
@@ -670,7 +670,7 @@
         ]
       }
     },
-    "/v1/rooms": {
+    "/api/v1/rooms": {
       "get": {
         "operationId": "listRooms",
         "x-stage": "flutter",
@@ -1019,7 +1019,7 @@
         }
       }
     },
-    "/v1/moments": {
+    "/api/v1/moments": {
       "get": {
         "operationId": "listMoments",
         "x-stage": "flutter",
@@ -1399,7 +1399,7 @@
         }
       }
     },
-    "/v1/conversations/{id}/messages": {
+    "/api/v1/conversations/{id}/messages": {
       "post": {
         "operationId": "sendMessage",
         "x-stage": "flutter",
@@ -1642,7 +1642,7 @@
         ]
       }
     },
-    "/v1/conversations": {
+    "/api/v1/conversations": {
       "get": {
         "operationId": "listConversations",
         "x-stage": "flutter",
@@ -1864,7 +1864,7 @@
         }
       }
     },
-    "/v1/matches": {
+    "/api/v1/matches": {
       "post": {
         "operationId": "publishMatch",
         "x-stage": "flutter",
@@ -1954,7 +1954,7 @@
         ]
       }
     },
-    "/v1/matches/{id}": {
+    "/api/v1/matches/{id}": {
       "get": {
         "operationId": "getMatch",
         "x-stage": "flutter",
@@ -2209,7 +2209,7 @@
         ]
       }
     },
-    "/v1/auth/session": {
+    "/api/v1/auth/session": {
       "delete": {
         "operationId": "logout",
         "x-stage": "flutter",
@@ -2269,7 +2269,7 @@
         ]
       }
     },
-    "/v1/auth/password": {
+    "/api/v1/auth/password": {
       "post": {
         "operationId": "passwordLogin",
         "summary": "密码登录",
@@ -2395,7 +2395,7 @@
         }
       }
     },
-    "/v1/auth/register": {
+    "/api/v1/auth/register": {
       "post": {
         "operationId": "register",
         "summary": "短信验证并注册",
@@ -2548,7 +2548,7 @@
         }
       }
     },
-    "/v1/auth/reset": {
+    "/api/v1/auth/reset": {
       "post": {
         "operationId": "resetPassword",
         "summary": "短信验证重设密码并撤销历史登录",
@@ -2680,7 +2680,7 @@
         }
       }
     },
-    "/v1/media": {
+    "/api/v1/media": {
       "post": {
         "operationId": "prepareUpload",
         "summary": "申请限时上传地址",
@@ -2844,7 +2844,7 @@
         }
       }
     },
-    "/v1/media/{id}/complete": {
+    "/api/v1/media/{id}/complete": {
       "post": {
         "operationId": "completeUpload",
         "summary": "检查对象并确认上传",
@@ -2951,7 +2951,7 @@
         }
       }
     },
-    "/v1/media/{id}": {
+    "/api/v1/media/{id}": {
       "get": {
         "operationId": "getMedia",
         "summary": "按用途鉴权后刷新访问地址",
@@ -3060,7 +3060,7 @@
         }
       }
     },
-    "/v1/profiles/{id}/showcase": {
+    "/api/v1/profiles/{id}/showcase": {
       "get": {
         "operationId": "showcase",
         "summary": "查看头像框、徽章、相册及语音",
@@ -3230,7 +3230,7 @@
         }
       }
     },
-    "/v1/me/showcase": {
+    "/api/v1/me/showcase": {
       "put": {
         "operationId": "updateShowcase",
         "summary": "替换本人展示媒体",
@@ -3360,7 +3360,7 @@
         }
       }
     },
-    "/v1/discovery/profiles": {
+    "/api/v1/discovery/profiles": {
       "get": {
         "operationId": "discoverProfiles",
         "summary": "按条件筛选陪伴用户",
@@ -3578,7 +3578,7 @@
         }
       }
     },
-    "/v1/profiles/{id}/follow": {
+    "/api/v1/profiles/{id}/follow": {
       "put": {
         "operationId": "follow",
         "summary": "关注",
@@ -3814,7 +3814,7 @@
         }
       }
     },
-    "/v1/moments/{id}/like": {
+    "/api/v1/moments/{id}/like": {
       "put": {
         "operationId": "likeMoment",
         "summary": "点赞",
@@ -4054,7 +4054,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/favorite": {
+    "/api/v1/rooms/{id}/favorite": {
       "put": {
         "operationId": "favoriteRoom",
         "summary": "收藏房间",
@@ -4282,7 +4282,7 @@
         }
       }
     },
-    "/v1/me/contacts": {
+    "/api/v1/me/contacts": {
       "get": {
         "operationId": "contacts",
         "summary": "联系人及关注列表",
@@ -4430,7 +4430,7 @@
         }
       }
     },
-    "/v1/moments/{id}": {
+    "/api/v1/moments/{id}": {
       "delete": {
         "operationId": "removeMoment",
         "summary": "移除本人动态",
@@ -4536,7 +4536,7 @@
         }
       }
     },
-    "/v1/square/highlights": {
+    "/api/v1/square/highlights": {
       "get": {
         "operationId": "highlights",
         "summary": "广场头条及话题",
@@ -4668,7 +4668,7 @@
         }
       }
     },
-    "/v1/discovery/layout": {
+    "/api/v1/discovery/layout": {
       "get": {
         "operationId": "placements",
         "summary": "获取展示期内的运营位",
@@ -4837,7 +4837,7 @@
         }
       }
     },
-    "/v1/pages/{slug}": {
+    "/api/v1/pages/{slug}": {
       "get": {
         "operationId": "getPage",
         "summary": "H5 页面入口配置",
@@ -4975,7 +4975,7 @@
         }
       }
     },
-    "/v1/conversations/{id}/read": {
+    "/api/v1/conversations/{id}/read": {
       "put": {
         "operationId": "markRead",
         "summary": "推进本人已读游标",
@@ -5119,7 +5119,7 @@
         }
       }
     },
-    "/v1/conversations/{id}/pin": {
+    "/api/v1/conversations/{id}/pin": {
       "put": {
         "operationId": "pinThread",
         "summary": "置顶或取消置顶",
@@ -5258,7 +5258,7 @@
         }
       }
     },
-    "/v1/conversations/{id}/messages/{messageId}": {
+    "/api/v1/conversations/{id}/messages/{messageId}": {
       "delete": {
         "operationId": "hideMessage",
         "summary": "仅本人隐藏消息",
@@ -5377,7 +5377,7 @@
         }
       }
     },
-    "/v1/conversations/{id}/search": {
+    "/api/v1/conversations/{id}/search": {
       "get": {
         "operationId": "searchThread",
         "summary": "搜索本人可见文字消息",
@@ -5530,7 +5530,7 @@
         }
       }
     },
-    "/v1/me/unread": {
+    "/api/v1/me/unread": {
       "get": {
         "operationId": "getUnread",
         "summary": "分渠道查询未读数",
@@ -5651,7 +5651,7 @@
         }
       }
     },
-    "/v1/me/unread/clear": {
+    "/api/v1/me/unread/clear": {
       "post": {
         "operationId": "clearUnread",
         "summary": "清除私聊及系统未读，保留广场",
@@ -5768,7 +5768,7 @@
         }
       }
     },
-    "/v1/notifications": {
+    "/api/v1/notifications": {
       "get": {
         "operationId": "listNotifications",
         "summary": "拉取本人站内通知",
@@ -5944,7 +5944,7 @@
         }
       }
     },
-    "/v1/notifications/read": {
+    "/api/v1/notifications/read": {
       "put": {
         "operationId": "readNotices",
         "summary": "按渠道标记已读",
@@ -6067,7 +6067,7 @@
         }
       }
     },
-    "/v1/notifications/{id}": {
+    "/api/v1/notifications/{id}": {
       "delete": {
         "operationId": "hideNotice",
         "summary": "移除本人通知",
@@ -6173,7 +6173,7 @@
         }
       }
     },
-    "/v1/me/notifications": {
+    "/api/v1/me/notifications": {
       "get": {
         "operationId": "getSettings",
         "summary": "查询通知偏好",
@@ -6470,7 +6470,7 @@
         }
       }
     },
-    "/v1/contacts/{id}": {
+    "/api/v1/contacts/{id}": {
       "get": {
         "operationId": "getContact",
         "summary": "查询私有备注及拉黑状态",
@@ -6610,7 +6610,7 @@
         }
       }
     },
-    "/v1/contacts/{id}/note": {
+    "/api/v1/contacts/{id}/note": {
       "put": {
         "operationId": "setNote",
         "summary": "替换备注，省略照片即移除",
@@ -6769,7 +6769,7 @@
         }
       }
     },
-    "/v1/contacts/{id}/block": {
+    "/api/v1/contacts/{id}/block": {
       "put": {
         "operationId": "block",
         "summary": "拉黑或解除拉黑",
@@ -6894,7 +6894,7 @@
         }
       }
     },
-    "/v1/reports": {
+    "/api/v1/reports": {
       "post": {
         "operationId": "report",
         "summary": "提交用户举报",
@@ -7058,7 +7058,7 @@
         }
       }
     },
-    "/v1/me/replies": {
+    "/api/v1/me/replies": {
       "get": {
         "operationId": "listReplies",
         "summary": "快捷回复列表",
@@ -7340,7 +7340,7 @@
         }
       }
     },
-    "/v1/me/replies/{id}": {
+    "/api/v1/me/replies/{id}": {
       "delete": {
         "operationId": "deleteReply",
         "summary": "删除本人快捷回复",
@@ -7446,7 +7446,7 @@
         }
       }
     },
-    "/v1/relationships/requests": {
+    "/api/v1/relationships/requests": {
       "get": {
         "operationId": "listRequests",
         "summary": "查询本人收到及发出的申请",
@@ -7804,7 +7804,7 @@
         }
       }
     },
-    "/v1/relationships/requests/{id}/decision": {
+    "/api/v1/relationships/requests/{id}/decision": {
       "post": {
         "operationId": "decideInvite",
         "summary": "处理未到期申请",
@@ -7981,7 +7981,7 @@
         }
       }
     },
-    "/v1/relationships/{id}": {
+    "/api/v1/relationships/{id}": {
       "delete": {
         "operationId": "endRelation",
         "summary": "解除本人亲密关系",
@@ -8088,7 +8088,7 @@
         }
       }
     },
-    "/v1/profiles/{id}/intimacy": {
+    "/api/v1/profiles/{id}/intimacy": {
       "get": {
         "operationId": "getIntimacy",
         "summary": "亲密互动面板及今日任务",
@@ -8260,7 +8260,7 @@
         }
       }
     },
-    "/v1/profiles/{id}/intimacy/history": {
+    "/api/v1/profiles/{id}/intimacy/history": {
       "get": {
         "operationId": "intimacyHistory",
         "summary": "陪伴轨迹",
@@ -8426,7 +8426,7 @@
         }
       }
     },
-    "/v1/rooms/{id}": {
+    "/api/v1/rooms/{id}": {
       "get": {
         "operationId": "getRoom",
         "summary": "房间与麦位快照",
@@ -8584,7 +8584,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/join": {
+    "/api/v1/rooms/{id}/join": {
       "post": {
         "operationId": "joinRoom",
         "summary": "加入房间获取实时凭证",
@@ -8778,7 +8778,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/heartbeat": {
+    "/api/v1/rooms/{id}/heartbeat": {
       "put": {
         "operationId": "heartbeat",
         "summary": "续期并按需刷新实时凭证",
@@ -8936,7 +8936,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/sessions/{sessionId}": {
+    "/api/v1/rooms/{id}/sessions/{sessionId}": {
       "delete": {
         "operationId": "leaveRoom",
         "summary": "退出当前会话并释放麦位",
@@ -9054,7 +9054,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/close": {
+    "/api/v1/rooms/{id}/close": {
       "post": {
         "operationId": "closeRoom",
         "summary": "房主关闭房间",
@@ -9164,7 +9164,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/members": {
+    "/api/v1/rooms/{id}/members": {
       "get": {
         "operationId": "getMembers",
         "summary": "查询有效在房成员",
@@ -9333,7 +9333,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/members/{userId}/action": {
+    "/api/v1/rooms/{id}/members/{userId}/action": {
       "post": {
         "operationId": "moderateMember",
         "summary": "房主或管理员操作成员",
@@ -9475,7 +9475,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/requests": {
+    "/api/v1/rooms/{id}/requests": {
       "post": {
         "operationId": "requestSeat",
         "summary": "申请普通麦位",
@@ -9790,7 +9790,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/requests/{requestId}/decision": {
+    "/api/v1/rooms/{id}/requests/{requestId}/decision": {
       "post": {
         "operationId": "decideSeat",
         "summary": "审批上麦或本人取消",
@@ -9972,7 +9972,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/seats/{seat}": {
+    "/api/v1/rooms/{id}/seats/{seat}": {
       "put": {
         "operationId": "editSeat",
         "summary": "更新麦位与麦克风",
@@ -10155,7 +10155,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/messages": {
+    "/api/v1/rooms/{id}/messages": {
       "post": {
         "operationId": "postRoomText",
         "summary": "发送公屏文字",
@@ -10293,7 +10293,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/events": {
+    "/api/v1/rooms/{id}/events": {
       "get": {
         "operationId": "pollEvents",
         "summary": "断线后补拉已提交事件",
@@ -10473,7 +10473,7 @@
         }
       }
     },
-    "/v1/orders": {
+    "/api/v1/orders": {
       "post": {
         "operationId": "createOrder",
         "summary": "创建订单并预留金币",
@@ -10863,7 +10863,7 @@
         }
       }
     },
-    "/v1/orders/{id}": {
+    "/api/v1/orders/{id}": {
       "get": {
         "operationId": "order",
         "summary": "查看订单",
@@ -11028,7 +11028,7 @@
         }
       }
     },
-    "/v1/orders/{id}/decision": {
+    "/api/v1/orders/{id}/decision": {
       "post": {
         "operationId": "orderDecision",
         "summary": "接单、拒单或取消",
@@ -11229,7 +11229,7 @@
         }
       }
     },
-    "/v1/orders/{id}/calls": {
+    "/api/v1/orders/{id}/calls": {
       "post": {
         "operationId": "startCall",
         "summary": "发起订单通话",
@@ -11403,7 +11403,7 @@
         }
       }
     },
-    "/v1/calls/{id}": {
+    "/api/v1/calls/{id}": {
       "get": {
         "operationId": "getCall",
         "summary": "查看通话并刷新实时凭证",
@@ -11566,7 +11566,7 @@
         }
       }
     },
-    "/v1/calls/{id}/decision": {
+    "/api/v1/calls/{id}/decision": {
       "post": {
         "operationId": "callDecision",
         "summary": "接听、拒绝或挂断",
@@ -11766,7 +11766,7 @@
         }
       }
     },
-    "/v1/wallet": {
+    "/api/v1/wallet": {
       "get": {
         "operationId": "wallet",
         "summary": "本人余额及冻结金额",
@@ -11881,7 +11881,7 @@
         }
       }
     },
-    "/v1/wallet/entries": {
+    "/api/v1/wallet/entries": {
       "get": {
         "operationId": "ledger",
         "summary": "分页查询本人金币流水",
@@ -12053,7 +12053,7 @@
         }
       }
     },
-    "/v1/wallet/packages": {
+    "/api/v1/wallet/packages": {
       "get": {
         "operationId": "coinPackages",
         "summary": "可售套餐及人民币分价",
@@ -12185,7 +12185,7 @@
         }
       }
     },
-    "/v1/wallet/recharges": {
+    "/api/v1/wallet/recharges": {
       "post": {
         "operationId": "recharge",
         "summary": "创建充值单",
@@ -12355,7 +12355,7 @@
         }
       }
     },
-    "/v1/wallet/recharges/{id}": {
+    "/api/v1/wallet/recharges/{id}": {
       "get": {
         "operationId": "getRecharge",
         "summary": "查询本人充值结果",
@@ -12496,7 +12496,7 @@
         }
       }
     },
-    "/v1/payments/{provider}/events": {
+    "/api/callback/payments/{provider}/events": {
       "post": {
         "operationId": "paymentEvent",
         "summary": "验签后的支付适配器事件",
@@ -12663,7 +12663,7 @@
         }
       }
     },
-    "/v1/gifts": {
+    "/api/v1/gifts": {
       "get": {
         "operationId": "gifts",
         "summary": "查询礼物面板",
@@ -12802,7 +12802,7 @@
         }
       }
     },
-    "/v1/gifts/send": {
+    "/api/v1/gifts/send": {
       "post": {
         "operationId": "sendGift",
         "summary": "私聊或房间赠礼",
@@ -12989,7 +12989,7 @@
         }
       }
     },
-    "/v1/rooms/{id}/gifts": {
+    "/api/v1/rooms/{id}/gifts": {
       "get": {
         "operationId": "giftWall",
         "summary": "房间礼物墙",

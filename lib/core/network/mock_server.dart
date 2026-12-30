@@ -214,12 +214,12 @@ class MockServer extends Interceptor {
       return v.trim();
     }
 
-    if (method == 'POST' && r.uri.path == '/v1/auth/sms') {
+    if (method == 'POST' && r.uri.path == '/api/v1/auth/sms') {
       if (body['phone'] != demoPhone) throw invalid;
       _sent = true;
       return {'retryAfterSeconds': 60};
     }
-    if (method == 'POST' && r.uri.path == '/v1/auth/login') {
+    if (method == 'POST' && r.uri.path == '/api/v1/auth/login') {
       if (!_sent || body['phone'] != demoPhone || body['code'] != demoCode) {
         throw const MockError(400, 'INVALID_CODE', '请先获取验证码并检查输入');
       }
@@ -233,12 +233,12 @@ class MockServer extends Interceptor {
         _people.firstWhere((p) => p['id'] == id, orElse: () => throw missing);
     Json list(Iterable<Json> rows) => {'items': rows.toList()};
     switch ((method, path)) {
-      case ('DELETE', ['v1', 'auth', 'session']):
+      case ('DELETE', ['api', 'v1', 'auth', 'session']):
         _matches.clear();
         return {'ok': true};
-      case ('GET', ['v1', 'me']):
+      case ('GET', ['api', 'v1', 'me']):
         return _me;
-      case ('GET', ['v1', 'profiles']):
+      case ('GET', ['api', 'v1', 'profiles']):
         final q = (r.queryParameters['q'] as String? ?? '')
             .trim()
             .toLowerCase();
@@ -252,11 +252,11 @@ class MockServer extends Interceptor {
             ].any((v) => v.toString().toLowerCase().contains(q)),
           ),
         );
-      case ('GET', ['v1', 'profiles', final id]):
+      case ('GET', ['api', 'v1', 'profiles', final id]):
         return person(id);
-      case ('GET', ['v1', 'rooms']):
+      case ('GET', ['api', 'v1', 'rooms']):
         return list(_rooms);
-      case ('GET', ['v1', 'moments']):
+      case ('GET', ['api', 'v1', 'moments']):
         return list(
           [
             for (final i in [1, 4, 2, 0])
@@ -283,7 +283,7 @@ class MockServer extends Interceptor {
                 (b['createdAt'] as String).compareTo(a['createdAt'] as String),
           ),
         );
-      case ('GET', ['v1', 'conversations']):
+      case ('GET', ['api', 'v1', 'conversations']):
         final rows = [
           for (final e in _threads.entries)
             if (e.value.isNotEmpty)
@@ -295,10 +295,10 @@ class MockServer extends Interceptor {
           ),
         );
         return list(rows);
-      case ('GET', ['v1', 'conversations', final id, 'messages']):
+      case ('GET', ['api', 'v1', 'conversations', final id, 'messages']):
         person(id);
         return list(_threads[id] ?? []);
-      case ('DELETE', ['v1', 'conversations']):
+      case ('DELETE', ['api', 'v1', 'conversations']):
         final ids = body['ids'];
         if (ids is! List<String>) throw invalid;
         for (final id in ids) {
@@ -310,12 +310,12 @@ class MockServer extends Interceptor {
         return {'ok': true};
       case (
         'DELETE',
-        ['v1', 'conversations', final id, 'messages', final messageId],
+        ['api', 'v1', 'conversations', final id, 'messages', final messageId],
       ):
         person(id);
         _threads[id]?.removeWhere((m) => m['id'] == messageId);
         return {'ok': true};
-      case ('POST', ['v1', 'conversations', final id, 'messages']):
+      case ('POST', ['api', 'v1', 'conversations', final id, 'messages']):
         person(id);
         final type = body['type'] ?? 'text';
         if (!const ['text', 'image', 'voice'].contains(type)) throw invalid;
@@ -334,14 +334,14 @@ class MockServer extends Interceptor {
               };
         (_threads[id] ??= []).add(message);
         return message;
-      case ('POST', ['v1', 'matches']):
+      case ('POST', ['api', 'v1', 'matches']):
         final type = field('type', 10);
         if (!['聊天', '听歌'].contains(type)) throw invalid;
         field('requirement', 100, empty: true);
         final id = 'r${++_seq}';
         _matches[id] = {'type': type, 'polls': 0, 'cancelled': false};
         return {'id': id, 'status': 'waiting', 'candidates': <Json>[]};
-      case ('GET', ['v1', 'matches', final id]):
+      case ('GET', ['api', 'v1', 'matches', final id]):
         final entry = _matches[id] ?? (throw missing);
         final status = entry['cancelled'] == true
             ? 'cancelled'
@@ -361,7 +361,7 @@ class MockServer extends Interceptor {
                     .toList()
               : <Json>[],
         };
-      case ('DELETE', ['v1', 'matches', final id]):
+      case ('DELETE', ['api', 'v1', 'matches', final id]):
         final entry = _matches[id] ?? (throw missing);
         entry['cancelled'] = true;
         return {'ok': true};

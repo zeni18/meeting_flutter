@@ -204,13 +204,7 @@ Future<void> _callDialog(BuildContext context, Profile p) async {
     ),
   );
   if (proceed == true && context.mounted) {
-    await _confirm(
-      context,
-      '通话演示',
-      '已选择「$service」。本地模式不会拨号、打开麦克风或扣费。',
-      info: true,
-      action: '我知道了',
-    );
+    await serviceOrder(context, p, service);
   }
 }
 

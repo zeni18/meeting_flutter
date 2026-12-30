@@ -81,7 +81,18 @@ void main() {
         .toSet();
     final operations = <String>{}, base = <String>{}, mapped = <String>{};
     final stages = <String, int>{};
-    for (final path in contract['paths'].values) {
+    final paths = contract['paths'] as Map<String, dynamic>;
+    for (final entry in paths.entries) {
+      final route = entry.key;
+      final path = entry.value;
+      expect(
+        route,
+        anyOf(
+          startsWith('/api/v1/'),
+          equals('/api/callback/payments/{provider}/events'),
+        ),
+      );
+      expect(route, isNot(contains('/admin/')));
       for (final operation in path.values) {
         final id = operation['operationId'] as String;
         expect(operations.add(id), isTrue, reason: id);

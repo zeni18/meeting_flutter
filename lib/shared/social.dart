@@ -127,10 +127,18 @@ class NavArt extends ConsumerWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Image.asset(asset, width: 28, height: 28),
+        SizedBox.square(
+          dimension: 28,
+          child: Center(
+            child: Transform.translate(
+              offset: const Offset(0, -1.5 / 2.75),
+              child: Image.asset(asset, width: 72 / 2.75, height: 72 / 2.75),
+            ),
+          ),
+        ),
         if (count > 0)
           Positioned(
-            left: count > 9 ? 22 : 24,
+            left: count > 9 ? 59.5 / 2.75 : 24,
             top: -1.4,
             child: CountBadge(count, key: ValueKey('unread$route'), pink: true),
           ),

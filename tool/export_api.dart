@@ -187,7 +187,7 @@ Future<Json> buildContract() async {
         'in': 'path',
         'required': true,
         'schema': publicId,
-        'description': segments[1] == 'matches' ? '匹配任务 ID' : '对方用户 ID',
+        'description': segments[2] == 'matches' ? '匹配任务 ID' : '对方用户 ID',
         'example': pathParam,
       });
     }
@@ -212,7 +212,7 @@ Future<Json> buildContract() async {
       'summary': title,
       'description': bindings[op]!.$1,
       'x-sql-statements': bindings[op]!.$2,
-      'tags': [segments[1]],
+      'tags': [segments[2]],
       if (public) 'security': <Json>[],
       if (params.isNotEmpty) 'parameters': params,
       if (input != null)

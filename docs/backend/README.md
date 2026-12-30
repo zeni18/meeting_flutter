@@ -1,5 +1,7 @@
 # 花选服务端设计与联调指南
 
+[已经接通的核心接口和试用步骤](core-api.md) 单独列出 Flutter、React、Laravel Go 和 PostgreSQL 的联调范围。下方是全量设计。
+
 0.3 设计覆盖 **50 张表、292 个字段、80 个外键和 91 个 HTTP 操作**。其中 14 个操作来自 Flutter 基础调用，2 个删除操作仅在 Mock 调用，75 个为服务端建议设计。未获取原版接口或数据库结构。
 
 [按操作查表](operations.md) · [按表查字段和接口](dictionary.md) · [业务规则](extensions.md) · [高清 PNG](er.png) · [矢量图](er.svg) · [Mermaid 源文件](er.mmd)
@@ -218,20 +220,20 @@ erDiagram
 
 | Flutter 使用场景 | 操作 | queries.sql 的执行顺序 | 主要表 |
 | --- | --- | --- | --- |
-| 获取短信 | POST /v1/auth/sms | send_sms | sms_challenges |
-| 验证码登录 | POST /v1/auth/login | lock_sms → verify_sms → login | sms_challenges、accounts、profiles、auth_sessions |
-| 恢复会话 / 我的 | GET /v1/me | get_profile(viewer, viewer) | accounts、profiles、profile_labels |
-| 退出当前设备 | DELETE /v1/auth/session | logout | auth_sessions |
-| 陪伴列表 / 搜索 | GET /v1/profiles?q= | find_profiles | accounts、profiles、profile_labels |
-| 对方资料 | GET /v1/profiles/{id} | get_profile(viewer, id) | accounts、profiles、profile_labels |
-| 房间大厅 | GET /v1/rooms | list_rooms | rooms、room_presence、room_favorites、follows |
-| 广场动态 | GET /v1/moments | list_moments | moments、作者资料与标签 |
-| 消息列表 | GET /v1/conversations | list_conversations | conversations、messages、对方资料与标签 |
-| 私聊历史 | GET /v1/conversations/{id}/messages | 校验 peer 后 list_messages | messages |
-| 发文字消息 | POST /v1/conversations/{id}/messages | ensure_thread → send_message | conversations、messages |
-| 发起匹配 | POST /v1/matches | publish_match | match_requests |
-| 等待结果 | GET /v1/matches/{id} | get_match | match_requests、match_candidates、候选资料与标签 |
-| 取消匹配 | DELETE /v1/matches/{id} | cancel_match → clear_candidates | match_requests、match_candidates |
+| 获取短信 | POST /api/v1/auth/sms | send_sms | sms_challenges |
+| 验证码登录 | POST /api/v1/auth/login | lock_sms → verify_sms → login | sms_challenges、accounts、profiles、auth_sessions |
+| 恢复会话 / 我的 | GET /api/v1/me | get_profile(viewer, viewer) | accounts、profiles、profile_labels |
+| 退出当前设备 | DELETE /api/v1/auth/session | logout | auth_sessions |
+| 陪伴列表 / 搜索 | GET /api/v1/profiles?q= | find_profiles | accounts、profiles、profile_labels |
+| 对方资料 | GET /api/v1/profiles/{id} | get_profile(viewer, id) | accounts、profiles、profile_labels |
+| 房间大厅 | GET /api/v1/rooms | list_rooms | rooms、room_presence、room_favorites、follows |
+| 广场动态 | GET /api/v1/moments | list_moments | moments、作者资料与标签 |
+| 消息列表 | GET /api/v1/conversations | list_conversations | conversations、messages、对方资料与标签 |
+| 私聊历史 | GET /api/v1/conversations/{id}/messages | 校验 peer 后 list_messages | messages |
+| 发文字消息 | POST /api/v1/conversations/{id}/messages | ensure_thread → send_message | conversations、messages |
+| 发起匹配 | POST /api/v1/matches | publish_match | match_requests |
+| 等待结果 | GET /api/v1/matches/{id} | get_match | match_requests、match_candidates、候选资料与标签 |
+| 取消匹配 | DELETE /api/v1/matches/{id} | cancel_match → clear_candidates | match_requests、match_candidates |
 
 OpenAPI 的 `x-sql-statements` 保留上述业务查询名。通用鉴权与参数校验在业务查询前执行。`finish_match` 是后台操作，不能通过用户接口直接调用。SQL 每行的 `item` 为一条 JSON 对象，应用将列表查询的结果包装成 `{"items":[]}`，单条直接返回对象。短信、登录和退出按各自响应组装，不能把数据库行原样暴露给客户端。
 

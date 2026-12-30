@@ -86,6 +86,7 @@ Widget _entry(
   bool report = false,
 }) => Container(
   height: height * s,
+  alignment: height > 60 ? Alignment.topLeft : Alignment.centerLeft,
   padding: EdgeInsets.all(12 * s),
   decoration: BoxDecoration(
     color: report ? _panelBg : const Color(0xff2b1a36),
@@ -95,6 +96,11 @@ Widget _entry(
     initialValue: initial,
     onChanged: changed,
     maxLines: height > 60 ? null : 1,
+    textAlignVertical: height > 60
+        ? TextAlignVertical.top
+        : TextAlignVertical.center,
+    cursorColor: _pink,
+    cursorWidth: s,
     maxLength: limit,
     style: _font(15 * s),
     decoration:
@@ -333,11 +339,22 @@ class _ReportState extends State<_ReportPage> {
               final done = await _confirm(
                 context,
                 '本地举报演示',
-                '已完成表单校验。不会上传照片、提交举报或影响对方账号。',
-                info: true,
-                action: '完成',
+                '仅向本地模拟后台发送举报类别和示例描述，不发送图片。请勿填写真实个人信息。',
+                action: '提交演示举报',
               );
-              if (done && context.mounted) Navigator.pop(context);
+              if (done && context.mounted) {
+                if (useMock) {
+                  ProviderScope.containerOf(context, listen: false)
+                      .read(ledgerProvider.notifier)
+                      .add(
+                        'report',
+                        reason!,
+                        draft.trim().characters.take(160).toString(),
+                        status: '待处理',
+                      );
+                }
+                Navigator.pop(context);
+              }
             },
             child: Text('提交', style: _font(17 * s, Colors.white)),
           ),

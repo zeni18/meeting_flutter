@@ -18,12 +18,47 @@ import '../discovery/gift_stage.dart';
 import '../discovery/room_art.dart' show RoomBadge, RoomRank;
 import 'media_device.dart';
 
+import '../operations/hub.dart' show serviceOrder;
+import '../operations/ledger.dart';
+
 part 'chat_controls.dart';
 part 'quick_replies.dart';
 part 'chat_media.dart';
 part 'inbox_dialogs.dart';
 part 'chat_dialogs.dart';
 part 'chat_details.dart';
+
+Widget notificationsPage() => const _NotifySettings();
+Widget quickRepliesPage() => const _QuickPage();
+Widget blackListPage() => Consumer(
+  builder: (context, ref, _) {
+    final blocked = ref
+        .watch(_settings)
+        .where((k) => k.startsWith('blocked-'))
+        .map((k) => k.substring(8))
+        .toList();
+    return Scaffold(
+      appBar: _appBar(context, '我的黑名单'),
+      body: blocked.isEmpty
+          ? const Center(child: Text('暂无拉黑的用户'))
+          : ListView(
+              children: [
+                for (final id in blocked)
+                  ListTile(
+                    title: Text(
+                      ref.watch(profileProvider(id)).asData?.value.name ?? id,
+                    ),
+                    trailing: TextButton(
+                      onPressed: () =>
+                          ref.read(_settings.notifier).toggle('blocked-$id'),
+                      child: const Text('解除拉黑'),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  },
+);
 
 class InboxPage extends ConsumerStatefulWidget {
   const InboxPage({super.key});
@@ -32,7 +67,7 @@ class InboxPage extends ConsumerStatefulWidget {
 }
 
 class _InboxState extends ConsumerState<InboxPage> {
-  final noticeTime = DateTime.now().subtract(const Duration(minutes: 90));
+  final welcomeTime = DateTime.now().subtract(const Duration(minutes: 90));
   int tab = 0;
   bool showBanner = true;
   bool batch = false, explained = false, systemDeleted = false;
@@ -46,6 +81,7 @@ class _InboxState extends ConsumerState<InboxPage> {
           useMock &&
           ModalRoute.of(context)?.isCurrent == true &&
           !ref.read(_settings).contains('允许消息通知') &&
+          !ref.read(ledgerProvider).on('开启勿扰') &&
           ref.read(unreadProvider).messageTotal > 0) {
         prompt();
       }
@@ -281,8 +317,18 @@ class _InboxState extends ConsumerState<InboxPage> {
                       ],
                     );
                   }
+                  final reminder = ref.watch(
+                    ledgerProvider.select(
+                      (b) => (b.number('提醒时间'), b.value('系统提醒')),
+                    ),
+                  );
+                  final noticeTime = reminder.$1 == 0
+                      ? welcomeTime
+                      : DateTime.fromMillisecondsSinceEpoch(reminder.$1);
                   final all = <Conversation?>[...items];
-                  if (useMock && all.isNotEmpty && !systemDeleted) {
+                  if (useMock &&
+                      (all.isNotEmpty || reminder.$1 > 0) &&
+                      !systemDeleted) {
                     final pos = items.indexWhere(
                       (c) => c.lastMessage.sentAt.isBefore(noticeTime),
                     );
@@ -321,7 +367,9 @@ class _InboxState extends ConsumerState<InboxPage> {
                         }
                         final c = rows[i];
                         final id = c?.peer.id ?? 'system';
-                        const welcome = '欢迎来到花选，来听听大家的声音吧';
+                        final welcome = reminder.$2.isEmpty
+                            ? '欢迎来到花选，来听听大家的声音吧'
+                            : reminder.$2;
                         final row = _ThreadRow(
                           peer: c?.peer,
                           text: c?.lastMessage.text ?? welcome,
@@ -335,10 +383,10 @@ class _InboxState extends ConsumerState<InboxPage> {
                             notifier.read('system');
                             showModalBottomSheet<void>(
                               context: context,
-                              builder: (_) => const SafeArea(
+                              builder: (_) => SafeArea(
                                 child: ListTile(
-                                  contentPadding: EdgeInsets.all(24),
-                                  title: Text('系统通知'),
+                                  contentPadding: const EdgeInsets.all(24),
+                                  title: const Text('系统通知'),
                                   subtitle: Text(welcome),
                                 ),
                               ),
@@ -422,7 +470,7 @@ class _InboxState extends ConsumerState<InboxPage> {
                         disabledBackgroundColor: const Color(0xffff5a60),
                         disabledForegroundColor: Colors.white,
                         foregroundColor: Colors.white,
-                      ),
+                      ).copyWith(overlayColor: phoneOverlay),
                       onPressed: selected.isEmpty
                           ? null
                           : () => remove({...selected}),
@@ -1049,7 +1097,10 @@ class _ChatState extends ConsumerState<ChatPage> {
   Widget history(Profile p, List<Message> rows, double s) {
     final me = ref.watch(sessionProvider).user;
     final awaitingReply = rows.isNotEmpty && rows.last.senderId == p.id;
-    final recommend = !blocked && (rows.isEmpty || (useMock && awaitingReply));
+    final recommend =
+        ref.watch(ledgerProvider.select((b) => b.on("开启灵感回复推荐", true))) &&
+        !blocked &&
+        (rows.isEmpty || (useMock && awaitingReply));
     final intro = _ProfileIntro(p, s);
     Widget bubble(int index) {
       final m = rows[index];

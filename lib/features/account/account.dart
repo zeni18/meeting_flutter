@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -11,8 +10,9 @@ import '../../core/network/api.dart';
 import '../../core/network/mock_server.dart';
 import '../../shared/providers.dart';
 import '../../shared/widgets.dart';
-import 'menu_art.dart';
 import 'sms_digits.dart';
+
+export 'mine_page.dart' show MinePage;
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -385,7 +385,7 @@ class _LoginState extends ConsumerState<LoginPage> {
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
               foregroundColor: _loginLink,
-            ),
+            ).copyWith(overlayColor: phoneOverlay),
             onPressed: switchMethod,
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -428,7 +428,7 @@ class _LoginState extends ConsumerState<LoginPage> {
                   foregroundColor: accent,
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                ).copyWith(overlayColor: phoneOverlay),
                 child: Text(
                   waiting ? '${remaining}s 后重新获取' : '重新获取验证码',
                   style: const TextStyle(fontSize: 12),
@@ -465,7 +465,8 @@ class _LoginState extends ConsumerState<LoginPage> {
             code.text = demoCode;
             verify(demoCode);
           },
-    style: TextButton.styleFrom(foregroundColor: Colors.white60),
+    style: TextButton.styleFrom(foregroundColor: Colors.white60)
+        .copyWith(overlayColor: phoneOverlay),
     child: Text('本地演示 · 填入 $demoCode', style: const TextStyle(fontSize: 12)),
   );
 
@@ -494,7 +495,7 @@ class _LoginState extends ConsumerState<LoginPage> {
           disabledForegroundColor: Colors.white,
           padding: const EdgeInsets.only(bottom: 3),
           minimumSize: const Size.fromHeight(46),
-        ),
+        ).copyWith(overlayColor: phoneOverlay),
         child: Text(
           title,
           style: loginText(
@@ -577,7 +578,7 @@ class _LoginState extends ConsumerState<LoginPage> {
                                           foregroundColor: const Color(
                                             0xccffffff,
                                           ),
-                                        ),
+                                        ).copyWith(overlayColor: phoneOverlay),
                                         child: const Text(
                                           '登录遇到问题？',
                                           style: TextStyle(
@@ -677,302 +678,6 @@ class _LoginState extends ConsumerState<LoginPage> {
           ),
         ),
       ),
-    );
-  }
-}
-
-const _menuGroups = [
-  [
-    ('我的钱包', MenuArt.wallet),
-    ('会员中心', MenuArt.member),
-    ('贵族中心', MenuArt.crown),
-    ('任务中心', MenuArt.tasks),
-    ('陪伴师中心', MenuArt.microphone),
-    ('邀请好友', MenuArt.invite),
-    ('装扮商城', MenuArt.shirt),
-    ('福利中心', MenuArt.gift),
-  ],
-  [
-    ('我的等级', MenuArt.level),
-    ('亲密榜单', MenuArt.bond),
-    ('我的守护', MenuArt.guard),
-    ('我的房间', MenuArt.room),
-    ('我的动态', MenuArt.feed),
-    ('我的花园', MenuArt.garden),
-    ('我的订单', MenuArt.orders),
-    ('快捷回复', MenuArt.reply),
-    ('声音鉴定', MenuArt.sound),
-    ('我的黑名单', MenuArt.blocked),
-    ('仙盟对决', MenuArt.duel),
-  ],
-  [
-    ('社交礼仪分', MenuArt.score),
-    ('青少年模式', MenuArt.youth),
-    ('在线客服', MenuArt.support),
-    ('设置', MenuArt.settings),
-  ],
-];
-
-class MinePage extends ConsumerWidget {
-  const MinePage({super.key});
-  Future<void> settings(BuildContext context, Session session) async {
-    final exit = await showModalBottomSheet<bool>(
-      context: context,
-      useRootNavigator: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                '设置',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-              ),
-              ListTile(
-                title: const Text('个性签名'),
-                subtitle: Text(session.user?.bio ?? ''),
-              ),
-              ListTile(
-                title: const Text('兴趣'),
-                subtitle: Text(session.user?.tags.join(' · ') ?? ''),
-              ),
-              if (useMock)
-                const ListTile(
-                  title: Text('演示账号'),
-                  subtitle: Text('消息和匹配数据仅保留到应用重启。'),
-                ),
-              PrimaryButton('退出登录', () => Navigator.pop(context, true)),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (exit == true) {
-      try {
-        await session.logout();
-      } catch (_) {
-        if (context.mounted) notice(context, '退出时发生错误');
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(sessionProvider);
-    final me = session.user;
-    if (me == null) return const SizedBox.shrink();
-    void open(String label) {
-      switch (label) {
-        case '设置':
-          settings(context, session);
-        case '我的房间':
-          context.push('/mine/rooms');
-        case '我的动态':
-          context.push('/mine/posts');
-        default:
-          notice(context, '$label暂未接入');
-      }
-    }
-
-    return LayoutBuilder(
-      builder: (context, c) {
-        final scale = (c.maxWidth / 392.73).clamp(.8, 1.25);
-        return Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Image.asset(
-                'assets/ui/biz_bg_tab_me_header.webp',
-                fit: BoxFit.fitWidth,
-              ),
-            ),
-            SafeArea(
-              bottom: false,
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(16 * scale, 0, 16 * scale, 24),
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: SizedBox(
-                      height: 40 * scale,
-                      child: TextButton.icon(
-                        onPressed: () => context.push('/user/${me.id}'),
-                        icon: const Icon(Icons.edit_outlined, size: 15),
-                        label: const Text('个人资料'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 99 * scale,
-                    child: Row(
-                      children: [
-                        Avatar(me, size: 84 * scale, showOnline: false),
-                        SizedBox(width: 16 * scale),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                me.name,
-                                style: TextStyle(
-                                  fontSize: 24 * scale,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              SizedBox(height: 6 * scale),
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 5,
-                                      vertical: 1,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white12,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      '${me.gender == "女生" ? "♀" : "♂"}${me.age}',
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Color(0xffbfeeff),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      'ID ${me.id}',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white70,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    me.online ? '● 在线' : '离线',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.white70,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                useMock
-                                    ? '12 粉丝     3 关注     86 访客'
-                                    : '粉丝     关注     访客',
-                                style: TextStyle(fontSize: 13 * scale),
-                                maxLines: 1,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 13 * scale),
-                  for (final group in _menuGroups)
-                    Container(
-                      margin: EdgeInsets.only(bottom: 12 * scale),
-                      padding: EdgeInsets.symmetric(vertical: 5 * scale),
-                      decoration: BoxDecoration(
-                        color: const Color(0xff300f47),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: GridView.count(
-                        shrinkWrap: true,
-                        primary: false,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.zero,
-                        crossAxisCount: 4,
-                        childAspectRatio:
-                            (c.maxWidth - 32 * scale) / (4 * 87 * scale),
-                        children: [
-                          for (final entry in group)
-                            InkWell(
-                              onTap: () => open(entry.$1),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox.square(
-                                        dimension: 42 * scale,
-                                        child: Center(
-                                          child: CustomPaint(
-                                            size: Size.square(33 * scale),
-                                            painter: MenuPainter(entry.$2),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: 7 * scale),
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          entry.$1,
-                                          style: TextStyle(
-                                            fontSize: 13.2 * scale,
-                                            color: const Color(0xffede0f5),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  if (useMock &&
-                                      (entry.$1 == '陪伴师中心' ||
-                                          entry.$1 == '仙盟对决'))
-                                    Positioned(
-                                      top: 11 * scale,
-                                      right: 1,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xffda25d9),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 4,
-                                            vertical: 1,
-                                          ),
-                                          child: Text(
-                                            entry.$1 == '仙盟对决'
-                                                ? '正式开服'
-                                                : '赚取收益',
-                                            style: TextStyle(
-                                              fontSize: 9 * scale,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

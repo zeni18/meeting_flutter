@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,7 +100,13 @@ final routerProvider = Provider((ref) {
             ),
           ),
           bottomNavigationBar: DecoratedBox(
-            decoration: const BoxDecoration(color: Color(0xff1a0726)),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xff1e082b), Color(0xff0d0321)],
+              ),
+            ),
             child: SafeArea(
               top: false,
               child: Row(
@@ -122,14 +129,18 @@ final routerProvider = Provider((ref) {
                                 'assets/ui/ic_nav_${tabs[i].$3}${shell.currentIndex == i ? "_select" : ""}.webp',
                                 tabs[i].$1,
                               ),
-                              Text(
-                                tabs[i].$2,
-                                style: TextStyle(
-                                  height: 1.25,
-                                  fontSize: 10,
-                                  color: shell.currentIndex == i
-                                      ? const Color(0xffff58ca)
-                                      : const Color(0xff635476),
+                              Transform.translate(
+                                offset: const Offset(0, 1 / 2.75),
+                                child: Text(
+                                  tabs[i].$2,
+                                  style: TextStyle(
+                                    height: 35 / 26,
+                                    fontSize: 26 / 2.75,
+                                    letterSpacing: 0,
+                                    color: shell.currentIndex == i
+                                        ? const Color(0xfffe54c1)
+                                        : const Color(0xff452953),
+                                  ),
                                 ),
                               ),
                             ],
@@ -169,14 +180,65 @@ final routerProvider = Provider((ref) {
   return router;
 });
 
+// Multiline EditableText re-enables scrollbars via copyWith. Keep both editors
+// and lists in the desktop phone preview free of desktop scrollbar overlays.
+class _PhoneScrollBehavior extends MaterialScrollBehavior {
+  const _PhoneScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
 class VoiceApp extends ConsumerWidget {
   const VoiceApp({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
     title: '花选',
     debugShowCheckedModeBanner: false,
+    scrollBehavior: const _PhoneScrollBehavior(),
     theme: voiceTheme,
-    builder: (context, child) => GiftStage(headlines: true, child: child!),
+    builder: (context, child) {
+      // Desktop tooltips cover the neighbouring controls in the phone viewport.
+      // Keep their accessibility labels and native touch long-press behaviour.
+      final stage = TooltipVisibility(
+        visible:
+            !kIsWeb &&
+            switch (Theme.of(context).platform) {
+              TargetPlatform.android ||
+              TargetPlatform.iOS ||
+              TargetPlatform.fuchsia => true,
+              _ => false,
+            },
+        child: GiftStage(headlines: true, child: child!),
+      );
+      if (!kIsWeb ||
+          !Uri.base.path.startsWith('/preview/') ||
+          MediaQuery.sizeOf(context).width <= 540) {
+        return stage;
+      }
+      // Keep the phone layout when opening the admin's companion preview on desktop.
+      final media = MediaQuery.of(context);
+      final size = Size(1080 / 2.75, media.size.height.clamp(0.0, 2340 / 2.75));
+      return ColoredBox(
+        color: const Color(0xff0b0913),
+        child: Center(
+          child: SizedBox.fromSize(
+            size: size,
+            child: ClipRect(
+              child: MediaQuery(
+                data: media.copyWith(size: size),
+                child: stage,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
     routerConfig: ref.watch(routerProvider),
     locale: const Locale('zh', 'CN'),
     supportedLocales: const [Locale('zh', 'CN')],

@@ -1,6 +1,6 @@
 part of 'export_api.dart';
 
-// Design-only resources share the existing /v1 shapes. Never issue network calls here.
+// Design-only resources share the existing /api/v1 shapes. Never issue network calls here.
 void extendContract(Map<String, Json> paths, Map<String, Json> models) {
   Json choice(String names) => {...text, 'enum': names.split(' ')};
   Json str(int max, [int min = 1]) => {
@@ -57,7 +57,7 @@ void extendContract(Map<String, Json> paths, Map<String, Json> models) {
     'mediaId': id,
     'clientId': id,
   });
-  final send = paths['/v1/conversations/{id}/messages']!['post'];
+  final send = paths['$appApiPrefix/conversations/{id}/messages']!['post'];
   send['requestBody']['content']['application/json']['schema'] =
       <String, dynamic>{
         'oneOf': [schema('NewMessage'), schema('MediaMessage')],
@@ -135,7 +135,8 @@ void extendContract(Map<String, Json> paths, Map<String, Json> models) {
           'description': '同一用户同一操作重试沿用原值，异参复用返回 409。',
         },
     ];
-    final verbs = paths.putIfAbsent('/v1$path', () => <String, dynamic>{});
+    final prefix = payment ? '/api/callback' : appApiPrefix;
+    final verbs = paths.putIfAbsent('$prefix$path', () => <String, dynamic>{});
     if (verbs.containsKey(method)) throw StateError('Duplicate $method $path');
     verbs[method] = <String, dynamic>{
       'operationId': op,

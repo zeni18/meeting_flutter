@@ -10,10 +10,30 @@ import '../../shared/providers.dart';
 import '../../shared/widgets.dart';
 import 'gift_svga_web.dart' if (dart.library.io) 'gift_svga.dart';
 import 'room_gifts.dart';
+import '../operations/ledger.dart';
+import '../operations/hub.dart' show openCenter;
 
 part 'gift_scene.dart';
 
-// Direct gifts share an in-memory wallet. Each live room retains its own demo balance.
+void showSpendingReminder(BuildContext context, Book book, int cost) {
+  if (!book.remind(cost) || !book.reminderMode.contains('弹窗通知')) return;
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: const Color(0xff281f3e),
+      title: const Text('礼物打赏提醒'),
+      content: Text('今日礼物打赏已达到 ${book.number("打赏提醒")} 金币，请理性消费。'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('我知道了'),
+        ),
+      ],
+    ),
+  );
+}
+
+// The account ledger is the single source of truth for every gift surface.
 typedef GiftWallet = ({
   int coins,
   int sent,
@@ -24,7 +44,22 @@ final directGifts = NotifierProvider<DirectGifts, GiftWallet>(DirectGifts.new);
 
 class DirectGifts extends Notifier<GiftWallet> {
   @override
-  GiftWallet build() => (coins: 2026, sent: 0, received: {}, posts: {});
+  GiftWallet build() {
+    ref.listen(ledgerProvider.select((b) => b.coins), (_, coins) {
+      state = (
+        coins: coins,
+        sent: state.sent,
+        received: state.received,
+        posts: state.posts,
+      );
+    });
+    return (
+      coins: ref.read(ledgerProvider).coins,
+      sent: 0,
+      received: {},
+      posts: {},
+    );
+  }
 
   bool _sending = false;
   Future<bool> send(
@@ -38,18 +73,31 @@ class DirectGifts extends Notifier<GiftWallet> {
     try {
       if (deliver != null && !await deliver(gift)) return false;
       if (!ref.mounted) return false;
+      final ledger = ref.read(ledgerProvider.notifier);
+      // A private message is handled solely by its existing mock delivery path.
+      final ok = deliver != null
+          ? ledger.gift(
+              gift.cost,
+              '${gift.name} ×${gift.count}',
+              '私聊 · ${peer.name}',
+            )
+          : await ledger.sendGift(
+              gift.cost,
+              gift.name,
+              gift.count,
+              1,
+              '${post != null ? "动态" : "主页"} · ${peer.name}',
+            );
+      if (!ok || !ref.mounted) return false;
       final count = gift.count;
       state = (
-        coins: state.coins - gift.cost,
+        coins: ref.read(ledgerProvider).coins,
         sent: state.sent + count,
         received: {
           ...state.received,
           peer.id: (state.received[peer.id] ?? 0) + count,
         },
-        posts: {
-          ...state.posts,
-          ?post: (state.posts[post] ?? 0) + count,
-        },
+        posts: {...state.posts, ?post: (state.posts[post] ?? 0) + count},
       );
       return true;
     } finally {
@@ -64,8 +112,11 @@ final giftBroadcasts = NotifierProvider<GiftBroadcasts, bool>(
 
 class GiftBroadcasts extends Notifier<bool> {
   @override
-  bool build() => true;
-  void toggle() => state = !state;
+  bool build() => ref.read(ledgerProvider).on('开启全服特效', true);
+  void toggle() {
+    state = !state;
+    ref.read(ledgerProvider.notifier).flag('开启全服特效', state);
+  }
 }
 
 class GiftEvent {
@@ -149,20 +200,29 @@ class GiftStageState extends ConsumerState<GiftStage>
         seats: [p.avatar],
         target: p.avatar,
         balance: balance,
+        recharge: useMock
+            ? () async {
+                await openCenter(context, '我的钱包');
+                return mounted ? ref.read(ledgerProvider).coins : 0;
+              }
+            : null,
         direct: true,
       ),
     );
     if (!mounted || order == null) return;
     Future<void> confirm() async {
       if (!mounted) return;
-      if (order.cost > ref.read(directGifts).coins) {
-        notice(context, '模拟金币不足');
+      final book = ref.read(ledgerProvider);
+      final error = book.giftError(order.cost);
+      if (error != null) {
+        notice(context, error);
         return;
       }
       final sent = await ref
           .read(directGifts.notifier)
           .send(p, order, post, deliver);
       if (mounted && sent) {
+        showSpendingReminder(context, book, order.cost);
         play(
           GiftEvent(
             order,

@@ -8,6 +8,7 @@ import '../../shared/widgets.dart';
 import '../../shared/models.dart';
 import '../../shared/demo_media.dart';
 import 'filter.dart';
+import '../operations/ledger.dart';
 import 'gift_stage.dart';
 import 'frame.dart';
 import 'promotion_art.dart';
@@ -51,6 +52,14 @@ class _HomeState extends ConsumerState<HomePage> {
         ),
       ),
       body: Result(ref.watch(provider), () => ref.invalidate(provider), (all) {
+        if (tab == '精选' &&
+            !ref.watch(ledgerProvider.select((b) => b.on('开启个性化推荐', true)))) {
+          return RetryView(
+            '已关闭个性化推荐',
+            () => context.push('/search'),
+            label: '搜索用户',
+          );
+        }
         final items = all.where((p) => matchesProfile(p, tab, filters));
         if (items.isEmpty) {
           return RetryView(
@@ -539,6 +548,7 @@ class _SearchState extends ConsumerState<SearchPage> {
               children: [
                 Expanded(
                   child: Container(
+                    key: const Key('search-input-pill'),
                     height: 35,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: .1),
