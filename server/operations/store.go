@@ -33,6 +33,7 @@ type Record struct {
 	Unit               string `json:"unit"`
 	Status             string `json:"status"`
 	AwaitingSettlement bool   `json:"awaitingSettlement,omitempty" db:"-"`
+	CanVoiceCall       bool   `json:"canVoiceCall,omitempty" db:"-"`
 	SellerID           string `json:"sellerId,omitempty"`
 	Rate               int    `json:"rate,omitempty"`
 	MaxMinutes         int    `json:"maxMinutes,omitempty"`
@@ -105,14 +106,15 @@ func Snapshot(ctx context.Context, owner string) (State, error) {
 		s.Wallet = w
 		s.Rows, err = db.Select[Record](ctx, `select * from ops_records where owner=? or (kind='order' and seller_id=?) order by seq desc`, owner, owner)
 		for i, r := range s.Rows {
+			r.CanVoiceCall = r.CanCall()
 			if r.Kind == "order" && r.SellerID == owner {
 				r.Kind = "income"
 				r.AwaitingSettlement = r.Status == "已完成"
 				r.Amount = r.Amount * 7 / 10
 				r.Unit = "钻石"
 				r.Detail = "顾客 " + r.Owner[:8] + " · " + r.Detail + " · 预计分成 70%"
-				s.Rows[i] = r
 			}
+			s.Rows[i] = r
 		}
 		return err
 	})

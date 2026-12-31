@@ -93,9 +93,11 @@ class FlowItem {
     this.updated, {
     this.note = '',
     this.operatorName = '',
+    this.pairedOrder = false,
     this.awaitingSettlement = false,
   });
   final String id, kind, title, detail, status, unit, note, operatorName;
+  final bool pairedOrder;
   final int amount, created, updated;
   final bool awaitingSettlement;
   DateTime get date => DateTime.fromMillisecondsSinceEpoch(created);
@@ -110,6 +112,7 @@ class FlowItem {
     'created': created,
     'updated': updated,
     'operator': operatorName,
+    if (pairedOrder) 'canVoiceCall': true,
     if (awaitingSettlement) 'awaitingSettlement': true,
     'note': note,
   };
@@ -117,6 +120,7 @@ class FlowItem {
   bool get canSubmit =>
       operatorName.isEmpty && (kind != 'post' || status == '待处理');
   Json submission() => toJson()
+    ..remove('canVoiceCall')
     ..remove('operator')
     ..remove('note');
 
@@ -132,6 +136,7 @@ class FlowItem {
     j['updated'],
     note: j['note'] ?? '',
     operatorName: j['operator'] ?? '',
+    pairedOrder: j['canVoiceCall'] == true,
     awaitingSettlement: j['awaitingSettlement'] == true,
   );
   FlowItem change(
@@ -151,6 +156,7 @@ class FlowItem {
     max(updated + 1, DateTime.now().millisecondsSinceEpoch),
     note: memo ?? note,
     operatorName: actor ?? operatorName,
+    pairedOrder: pairedOrder && (next == '待服务' || next == '服务中'),
     awaitingSettlement: awaitingSettlement,
   );
   bool get cancelled => const ['已取消', '已拒绝', '已退款', '已驳回'].contains(status);
@@ -310,6 +316,7 @@ class Ledger extends Notifier<Book> {
   Future<void> _saving = Future.value();
   bool get connected => _http != null || core;
   bool get core => storage?.core == true;
+  PreviewClient? get rtcClient => core ? _http : null;
   bool _submitting = false;
   Future<void>? _reading;
   String? failure;

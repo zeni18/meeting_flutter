@@ -2,6 +2,7 @@ package services
 
 import (
 	"app/preview"
+	"app/rtc"
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
@@ -14,6 +15,7 @@ import (
 
 type Services struct {
 	Desk          *preview.Desk
+	RTC           *rtc.Hub
 	CoreEnabled   bool
 	adminPassword string
 }
@@ -24,6 +26,7 @@ func New(env *config.Env, app *laravel.App) Services {
 	if mode == config.Local || mode == config.Testing {
 		s.Desk = preview.New()
 		s.CoreEnabled = env.Bool("CORE_API_ENABLED", false)
+		s.RTC = rtc.New(rtc.NewProvider(env.String("RTC_PROVIDER"), env.Int("TRTC_SDK_APP_ID"), env.String("TRTC_SECRET_KEY")))
 		s.adminPassword = env.String("PREVIEW_ADMIN_PASSWORD")
 		if mode == config.Local && s.adminPassword == "" {
 			s.adminPassword = localAdminKey()

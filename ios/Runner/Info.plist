@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>按住说话时录制语音，用于当前聊天。</string>
+	<string>用于录制聊天语音、语音房开麦和一对一语音通话。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>拍摄照片并预览，确认后添加到聊天。</string>
 	<key>NSPhotoLibraryUsageDescription</key>

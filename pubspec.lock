@@ -1114,6 +1114,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  super_player:
+    dependency: transitive
+    description:
+      name: super_player
+      sha256: aa3183b479bf541f96f370c79950214066452efcf3af358315ad130b70c48476
+      url: "https://pub.dev"
+    source: hosted
+    version: "13.6.1"
   svga_next:
     dependency: "direct main"
     description:
@@ -1130,6 +1138,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.6.1+3"
+  tencent_rtc_sdk:
+    dependency: "direct main"
+    description:
+      name: tencent_rtc_sdk
+      sha256: "5976a13625aaef856f4b7b18c22b483c2ddcdb73aa1f707fe24b5561a9efabae"
+      url: "https://pub.dev"
+    source: hosted
+    version: "13.6.0"
   term_glyph:
     dependency: transitive
     description:

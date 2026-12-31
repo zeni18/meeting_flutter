@@ -93,6 +93,6 @@ Web 入口页内嵌 Flutter 启动配置。`--web-content-hash` 让更新过的�
 ### 数据和验证边界
 
 - 前向迁移使用 ops_accounts、ops_records、ops_wallet_entries、ops_events、ops_request_keys。钱包初值为 2026 金币和 1500 钻石。状态、账务、审计和幂等结果在同一事务中写入。跨账户业务按固定顺序锁定账户。
-- 这五张联调表与全量设计分开。未接正式支付、RTC、IM、管理员账号、角色或 RBAC。聊天继续使用本地 Mock，其他标记为本机示例的后台列表和系统设置仍使用示例数据。
+- 这五张联调表与全量设计分开。[实时语音](rtc.md)使用独立的 App 路由和内存会话，无需新增表。未接正式支付、IM、管理员账号、角色或 RBAC。聊天继续使用本地 Mock，其他标记为本机示例的后台列表和系统设置仍使用示例数据。
 - 进入 server 目录执行 `go test ./...`、`go vet ./...`、`npm run types:check`、`npm run check`。仓库根目录执行 `flutter analyze --no-pub`、`flutter test --no-pub`。
 - 启动独立 18082 测试服务后，在根目录执行 `flutter test --no-pub test/core_link.dart`。测试会创建模拟设备、订单和流水，包含并发充值、并发提现、两端权限、跨设备下单、结算和退款。不要将测试端口指向试用库或正式库。

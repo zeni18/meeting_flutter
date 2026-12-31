@@ -728,6 +728,12 @@ class _OrderState extends ConsumerState<_Orders> {
                         ),
                       ),
                     ),
+                    if (rtcEnabled && a.core && r.pairedOrder)
+                      TextButton.icon(
+                        onPressed: () => callOrder(context, ref, r),
+                        icon: const Icon(Icons.call, size: 17),
+                        label: const Text('语音通话'),
+                      ),
                     if (r.status == '待接单') ...[
                       if (r.kind == 'order') action(r, '取消', '已取消'),
                       if (!a.core || r.kind == 'income')
@@ -747,7 +753,9 @@ class _OrderState extends ConsumerState<_Orders> {
               ),
               if (expanded.contains(r.id)) ...[
                 _hint(
-                  '编号 ${r.id}\n${_date(r.date)} · ${r.status}\n${r.detail}\n模拟订单，不连接真实通话。${r.note.isNotEmpty ? '\n处理意见  ${r.note}' : ''}',
+                  '编号 ${r.id}\n${_date(r.date)} · ${r.status}\n${r.detail}\n'
+                  '${rtcEnabled && a.core && r.pairedOrder ? '对方接听后建立通话，挂断不会结算订单。' : '模拟订单，不连接真实通话。'}'
+                  '${r.note.isNotEmpty ? '\n处理意见  ${r.note}' : ''}',
                 ),
                 if (a.core && r.status == '已完成' && r.kind == 'order')
                   action(r, '确认结算', '已结算'),

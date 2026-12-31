@@ -28,6 +28,11 @@ func fixture(id string) bool {
 	return slices.ContainsFunc(fixtures, func(f Offer) bool { return f.SellerID == id })
 }
 
+func (r Record) CanCall() bool {
+	return r.Kind == "order" && r.Owner != "" && r.SellerID != "" && r.SellerID != r.Owner &&
+		!fixture(r.SellerID) && r.MaxMinutes > 0 && (r.Status == "待服务" || r.Status == "服务中")
+}
+
 func accounts(r Record) []string {
 	if r.Kind == "order" && !fixture(r.SellerID) {
 		return []string{r.Owner, r.SellerID}

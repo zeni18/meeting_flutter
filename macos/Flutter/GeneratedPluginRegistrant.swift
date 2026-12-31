@@ -11,6 +11,7 @@ import flutter_secure_storage_darwin
 import just_audio
 import record_darwin
 import shared_preferences_foundation
+import tencent_rtc_sdk
 
 func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {
   AudioSessionPlugin.register(with: registry.registrar(forPlugin: "AudioSessionPlugin"))
@@ -19,4 +20,5 @@ func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {
   JustAudioPlugin.register(with: registry.registrar(forPlugin: "JustAudioPlugin"))
   RecordDarwinPlugin.register(with: registry.registrar(forPlugin: "RecordDarwinPlugin"))
   SharedPreferencesPlugin.register(with: registry.registrar(forPlugin: "SharedPreferencesPlugin"))
+  TencentRTCCloud.register(with: registry.registrar(forPlugin: "TencentRTCCloud"))
 }

@@ -14,6 +14,8 @@ import '../../shared/widgets.dart';
 import '../chat/chat.dart'
     show quickRepliesPage, notificationsPage, blackListPage;
 import '../discovery/room_gifts.dart';
+import '../rtc/order_call.dart';
+import '../rtc/voice.dart' show rtcEnabled;
 import 'ledger.dart';
 
 part 'wallet.dart';

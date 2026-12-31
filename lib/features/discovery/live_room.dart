@@ -14,8 +14,10 @@ import '../../shared/widgets.dart';
 import 'room_gifts.dart';
 import 'gift_stage.dart';
 import '../operations/ledger.dart';
+import '../rtc/voice.dart';
 import '../operations/hub.dart' show openCenter;
 import 'room_art.dart';
+import 'room_composer.dart';
 
 final roomFavoritesProvider =
     NotifierProvider.autoDispose<RoomFavorites, Map<String, bool>>(
@@ -65,7 +67,13 @@ TextStyle _style(double size, [Color color = Colors.white]) => TextStyle(
 );
 
 class _Session {
-  _Session(this.room) {
+  _Session(this.room, this.voice) {
+    if (voice != null) {
+      seats = List.filled(9, null);
+      locked.add(0);
+      lines.clear();
+      return;
+    }
     seats = [
       room.avatar,
       for (final offset in [1, 2]) (room.avatar + offset - 1) % 6 + 1,
@@ -78,6 +86,28 @@ class _Session {
     ];
   }
   final Lounge room;
+  final RtcSession? voice;
+  int get participants => voice?.count ?? room.participants;
+  int audienceAvatar(int index) {
+    if (index == 0) return 7;
+    return seats
+            .whereType<int>()
+            .where((id) => id != 7)
+            .elementAtOrNull(index - 1) ??
+        index + 16;
+  }
+
+  void syncVoice() {
+    final rtc = voice;
+    if (rtc == null) return;
+    muted = rtc.muted;
+    speaker = rtc.playback;
+    seats.fillRange(0, seats.length, null);
+    for (final entry in rtc.seats.entries) {
+      seats[entry.key] = entry.value.userId == rtc.userId ? 7 : 8 + entry.key;
+    }
+  }
+
   late final List<int?> seats;
   final locked = {6, 7};
   final lines = <_Line>[
@@ -93,7 +123,9 @@ class _Session {
   bool speaker = true, muted = true;
   final wall = <int, List<RoomGift>>{};
   int get mine => seats.indexOf(7);
-  String name(int id) => id > 7
+  String name(int id) => voice != null
+      ? (id == 7 ? '我' : '${id - 8}号麦')
+      : id > 7
       ? const [
           '时光',
           '星河',
@@ -146,7 +178,10 @@ class RoomDock extends ConsumerWidget {
           ),
           IconButton(
             tooltip: '关闭小窗',
-            onPressed: () => ref.read(_minimized.notifier).set(null),
+            onPressed: () {
+              unawaited(session.voice?.close());
+              ref.read(_minimized.notifier).set(null);
+            },
             icon: const Icon(Icons.close, size: 18),
           ),
         ],
@@ -173,6 +208,16 @@ class LiveRoomPage extends ConsumerWidget {
             label: '返回大厅',
           );
         }
+        if (rtcEnabled) {
+          final voice = ref.read(voiceProvider);
+          if (voice.busy && voice.current!.call) {
+            return RetryView(
+              '请先结束一对一通话',
+              () => context.go('/rooms'),
+              label: '返回大厅',
+            );
+          }
+        }
         return _LiveRoom(room, key: ValueKey(id));
       },
     ),
@@ -190,6 +235,8 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
   late final _Session live;
   final scroll = ScrollController();
   bool menu = false;
+  bool docked = false;
+  String? _lastError;
   int promo = 1;
   Timer? rotation;
   final anchors = List.generate(9, (_) => GlobalKey());
@@ -206,16 +253,37 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
     final previous = ref.read(_minimized);
     live = previous != null && previous.room.id == widget.room.id
         ? previous
-        : _Session(widget.room);
+        : _Session(
+            widget.room,
+            rtcEnabled
+                ? ref.read(voiceProvider).open(RtcScene.live, widget.room.id)
+                : null,
+          );
+    live.syncVoice();
+    live.voice?.addListener(_voiceChanged);
     if (previous != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(_minimized.notifier).set(null);
+        if (mounted && ref.read(_minimized) == previous) {
+          ref.read(_minimized.notifier).set(null);
+        }
       });
     }
   }
 
+  void _voiceChanged() {
+    if (!mounted) return;
+    setState(live.syncVoice);
+    final rtc = live.voice!;
+    if (!rtc.ended && rtc.error != null && rtc.error != _lastError) {
+      notice(context, rtc.error!);
+    }
+    _lastError = rtc.error;
+  }
+
   @override
   void dispose() {
+    live.voice?.removeListener(_voiceChanged);
+    if (!docked) unawaited(live.voice?.close());
     rotation?.cancel();
     scroll.dispose();
     super.dispose();
@@ -302,7 +370,12 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
       ),
     );
     if (!mounted || minimize == null) return;
-    if (minimize) ref.read(_minimized.notifier).set(live);
+    docked = minimize;
+    if (minimize) {
+      ref.read(_minimized.notifier).set(live);
+    } else {
+      unawaited(live.voice?.close());
+    }
     if (context.canPop()) {
       context.pop();
     } else {
@@ -311,6 +384,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
   }
 
   Future<void> gift([int? target]) async {
+    if (live.voice != null) return notice(context, '实时语音联调暂不支持送礼');
     final result = await showModalBottomSheet<RoomGift>(
       context: context,
       isScrollControlled: true,
@@ -394,6 +468,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
 
   // Long-press the gift button for an opt-in, non-billable room event burst.
   void demoGifts() {
+    if (live.voice != null) return;
     final host = live.seats.first!;
     for (final (sender, art) in [(8, 8), (8, 8), (9, 10), (10, 15)]) {
       deliver(giftOrder(art, 1, host), sender: sender);
@@ -405,18 +480,23 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xff241438),
-      builder: (_) => _Composer(emoji),
+      builder: (_) => RoomComposer(emoji),
     );
     if (message != null) send(message);
   }
 
   void seat(int pos) {
+    final rtc = live.voice;
+    if (rtc != null && !rtc.active) return notice(context, '正在连接语音房');
     if (live.locked.contains(pos)) {
       notice(context, '该麦位已锁定');
       return;
     }
     final id = live.seats[pos];
     final self = id == 7;
+    if (rtc != null && id != null && !self) {
+      return notice(context, '该麦位已有人');
+    }
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xff29144b),
@@ -459,6 +539,13 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
+                  if (rtc != null) {
+                    if (!self && ref.read(ledgerProvider).teen) {
+                      return notice(context, '青少年模式下不可上麦');
+                    }
+                    unawaited(rtc.moveTo(self ? 0 : pos));
+                    return;
+                  }
                   setState(() {
                     if (live.mine >= 0) live.seats[live.mine] = null;
                     if (!self) live.seats[pos] = 7;
@@ -494,6 +581,13 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
   }
 
   void members([int tab = 1]) {
+    if (live.voice != null) {
+      notice(
+        context,
+        '房间在线 ${live.participants} 人，麦上 ${live.voice!.seats.length} 人',
+      );
+      return;
+    }
     final ids = live.seats.whereType<int>().toSet();
     final people = [
       ...ids,
@@ -816,7 +910,10 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
     final id = live.seats[index];
     final empty = id == null;
     final self = id == 7;
-    final mute = self ? live.muted : index == 2 || index == 4 || index == 8;
+    final mute = self
+        ? live.muted
+        : live.voice?.seats[index]?.muted ??
+              (index == 2 || index == 4 || index == 8);
     final highlighted = index == 0 || index == 5;
     final locked = live.locked.contains(index);
     final hot = index == 4;
@@ -841,7 +938,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                       55,
                     )
                   else ...[
-                    if (self &&
+                    if ((self || live.voice != null) &&
                         !mute &&
                         !MediaQuery.disableAnimationsOf(context))
                       const SpeakingRings(key: Key('speaking-rings')),
@@ -914,7 +1011,10 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
               ),
             ),
             if (empty)
-              Text('$index号麦', style: _style(11, Colors.white54))
+              Text(
+                index == 0 ? '房主' : '$index号麦',
+                style: _style(11, Colors.white54),
+              )
             else if (index == 0)
               ShaderMask(
                 shaderCallback: (rect) => const LinearGradient(
@@ -932,7 +1032,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                 children: [
                   Flexible(
                     child: Text(
-                      self
+                      self || live.voice != null
                           ? live.name(id)
                           : switch (index) {
                               4 => '${live.name(id)}爱听歌',
@@ -953,7 +1053,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                     const Icon(Icons.favorite, color: _pink, size: 10),
                 ],
               ),
-            if (!empty)
+            if (!empty && live.voice == null)
               Container(
                 decoration: _pill(Colors.black12),
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -996,7 +1096,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
             onTap: () => members(),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: math.min(live.room.participants, 16),
+              itemCount: math.min(live.participants, 16),
               separatorBuilder: (_, _) => const SizedBox(width: 2),
               itemBuilder: (_, i) => Stack(
                 alignment: Alignment.center,
@@ -1004,12 +1104,17 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                   SizedBox.square(
                     dimension: 34,
                     child: Center(
-                      child: i % 8 == 5
+                      child: live.voice != null
+                          ? Portrait(live.audienceAvatar(i), 28)
+                          : i % 8 == 5
                           ? const GiftArt(12, 18)
                           : Portrait([2, 5, 4, 3, 1, 6, 7, 8][i % 8], 28),
                     ),
                   ),
-                  if (i % 8 != 5 && i % 8 != 6 && i % 4 != 3)
+                  if (live.voice == null &&
+                      i % 8 != 5 &&
+                      i % 8 != 6 &&
+                      i % 4 != 3)
                     _frame([1, 2, 3, 0, 3, 2, 1, 0][i % 8], 34),
                 ],
               ),
@@ -1025,7 +1130,7 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
             alignment: Alignment.center,
             decoration: _pill(Colors.white10),
             child: Text(
-              '${live.room.participants}人\n围观',
+              '${live.participants}人\n围观',
               textAlign: TextAlign.center,
               style: _style(8),
             ),
@@ -1182,7 +1287,9 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
                         ),
                         child: line == null
                             ? Text(
-                                '欢迎来到${live.room.title}，请文明交流。当前为本地模拟房间，不会录音、扣费或对外发送消息。',
+                                live.voice == null
+                                    ? '欢迎来到${live.room.title}，请文明交流。当前为本地模拟房间，不会录音、扣费或对外发送消息。'
+                                    : '欢迎来到${live.room.title}。开麦后房间内的人可听见你，公屏消息仅本机可见。',
                                 style: style.copyWith(
                                   color: Colors.amberAccent,
                                 ),
@@ -1325,14 +1432,16 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
               action(
                 '麦克风',
                 'ic_room_mic_${live.muted ? "off" : "on"}',
-                () => setState(() => live.muted = !live.muted),
+                live.voice?.toggleMicrophone ??
+                    () => setState(() => live.muted = !live.muted),
               ),
               const SizedBox(width: 7),
             ],
             action(
               '扬声器',
               'ic_room_speaker_${live.speaker ? "on" : "off"}',
-              () => setState(() => live.speaker = !live.speaker),
+              live.voice?.toggleOutput ??
+                  () => setState(() => live.speaker = !live.speaker),
             ),
             const SizedBox(width: 7),
             Stack(
@@ -1364,6 +1473,14 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
   @override
   Widget build(BuildContext context) {
     ref.watch(_minimized);
+    final rtc = live.voice;
+    if (rtc != null && rtc.ended) {
+      return RetryView(
+        rtc.error ?? '语音房已断开',
+        () => context.canPop() ? context.pop() : context.go('/rooms'),
+        label: '返回大厅',
+      );
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -1412,6 +1529,13 @@ class _LiveRoomState extends ConsumerState<_LiveRoom> {
               },
             ),
           ),
+          if (rtc != null && (!rtc.active || rtc.reconnecting))
+            SafeArea(
+              child: Align(
+                alignment: const Alignment(0, -.7),
+                child: Text(rtc.reconnecting ? '正在重新连接…' : '正在连接语音房…'),
+              ),
+            ),
           if (menu) ...[
             GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -1451,91 +1575,6 @@ class _Messages extends ConsumerWidget {
                 ref.read(unreadProvider.notifier).read(item.peer.id);
                 context.push('/chat/${item.peer.id}');
               },
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _Composer extends StatefulWidget {
-  const _Composer(this.emoji);
-  final bool emoji;
-  @override
-  State<_Composer> createState() => _ComposerState();
-}
-
-class _ComposerState extends State<_Composer> {
-  final input = TextEditingController();
-  @override
-  void dispose() {
-    input.dispose();
-    super.dispose();
-  }
-
-  void submit(String text) {
-    if (text.trim().isNotEmpty) Navigator.pop(context, text);
-  }
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: EdgeInsets.fromLTRB(
-        12,
-        12,
-        12,
-        MediaQuery.viewInsetsOf(context).bottom + 10,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('room-input'),
-                  controller: input,
-                  autofocus: !widget.emoji,
-                  maxLength: 100,
-                  decoration: const InputDecoration(
-                    hintText: '聊聊吧～',
-                    counterText: '',
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                  ),
-                  onSubmitted: submit,
-                ),
-              ),
-              TextButton(
-                onPressed: () => submit(input.text),
-                child: const Text('发送'),
-              ),
-            ],
-          ),
-          if (widget.emoji)
-            Wrap(
-              children: [
-                for (final face in [
-                  '😀',
-                  '🥰',
-                  '😎',
-                  '🥳',
-                  '😂',
-                  '🎉',
-                  '🌹',
-                  '❤️',
-                  '👍',
-                  '🎤',
-                  '👏',
-                  '🎶',
-                ])
-                  TextButton(
-                    onPressed: () => submit(face),
-                    child: Text(face, style: const TextStyle(fontSize: 23)),
-                  ),
-              ],
             ),
         ],
       ),

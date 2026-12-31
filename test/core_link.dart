@@ -2,11 +2,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metting_flutter/core/rtc/engine.dart';
+import 'package:metting_flutter/core/rtc/session.dart';
 import 'package:metting_flutter/core/storage/local_store.dart';
 import 'package:metting_flutter/features/operations/ledger.dart';
 import 'package:metting_flutter/shared/models.dart';
 
 import 'local_admin.dart';
+import 'rtc_fake.dart';
 
 const origin = 'http://127.0.0.1:18082';
 const prefix = '/api/v1';
@@ -65,6 +68,46 @@ Future<void> review(
     data: {'status': status, 'note': '联调审核'},
   );
   expect(response.data['status'], status);
+}
+
+// Only for an isolated server with a disposable test signing key.
+Future<void> _voiceLink(Ledger seller, Ledger buyer, String order) async {
+  final a = MockRtcEngine(), b = MockRtcEngine();
+  RtcSession link(Ledger owner, MockRtcEngine media, {String? invitation}) =>
+      RtcSession(
+        scene: RtcScene.call,
+        id: order,
+        invitation: invitation,
+        send: owner.rtcClient!.command,
+        requestMicrophone: () async => true,
+        factory: (_) => media,
+      );
+  final caller = link(buyer, b);
+  addTearDown(caller.close);
+  await caller.start();
+  expect(caller.status, RtcStatus.ringing, reason: caller.error);
+  expect(b.grant, isNull);
+  final incoming = await seller.rtcClient!.get('/rtc/incoming');
+  expect(incoming['orderId'], order);
+  final callee = link(seller, a, invitation: incoming['sessionId']);
+  addTearDown(callee.close);
+  await callee.start();
+  expect(callee.status, RtcStatus.incoming, reason: callee.error);
+  await callee.answer();
+  await caller.poll();
+  expect(callee.active, true, reason: callee.error);
+  expect(caller.active, true, reason: caller.error);
+  expect(a.grant!.provider, 'trtc');
+  expect(a.grant!.channel, b.grant!.channel);
+  expect(a.grant!.userId, seller.userId);
+  expect(b.grant!.userId, buyer.userId);
+  expect(a.grant!.credentials['privateMapKey'], isNotEmpty);
+  expect(b.grant!.credentials['userSig'], isNotEmpty);
+  await caller.close();
+  await callee.poll();
+  expect(callee.ended, true);
+  await callee.close();
+  expect(a.capturing || b.capturing, false);
 }
 
 void main() {
@@ -202,6 +245,15 @@ void main() {
           true,
           reason: a.failure,
         );
+        if (const bool.fromEnvironment('RTC_TEST') && status == '待服务') {
+          await b.sync();
+          expect(c().last('order')!.pairedOrder, true);
+          expect(s().last('income')!.pairedOrder, true);
+          await _voiceLink(a, b, c().last('order')!.id);
+          await b.sync();
+          expect(c().reserved, 100);
+          expect(c().last('order')!.status, '待服务');
+        }
       }
       await b.sync();
       expect(c().reserved, 0);

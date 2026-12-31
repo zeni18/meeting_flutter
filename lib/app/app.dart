@@ -13,6 +13,8 @@ import '../features/discovery/live_room.dart';
 import '../features/discovery/gift_stage.dart';
 import '../features/community/community.dart';
 import '../features/match/match.dart';
+import '../features/rtc/order_call.dart';
+import '../features/rtc/voice.dart' show rtcEnabled;
 import '../shared/providers.dart';
 import '../shared/widgets.dart';
 import '../shared/social.dart';
@@ -214,7 +216,18 @@ class VoiceApp extends ConsumerWidget {
               TargetPlatform.fuchsia => true,
               _ => false,
             },
-        child: GiftStage(headlines: true, child: child!),
+        child: GiftStage(
+          headlines: true,
+          child: rtcEnabled
+              ? IncomingCalls(
+                  navigator: ref
+                      .read(routerProvider)
+                      .routerDelegate
+                      .navigatorKey,
+                  child: child!,
+                )
+              : child!,
+        ),
       );
       if (!kIsWeb ||
           !Uri.base.path.startsWith('/preview/') ||
