@@ -1,5 +1,7 @@
 # 花选 Flutter 客户端
 
+[项目进度与验收记录](docs/progress.md) · [通话界面预览](docs/progress.md#通话界面) · [后台来电计划](docs/progress.md#后台来电计划)
+
 首版使用 Flutter 3.50.3 和 Dart 3.14.3 开发。默认离线 Mock 模式，在应用内由 Dio 拦截请求，业务功能不依赖服务端。
 
 ## 启动
