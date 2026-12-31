@@ -5,6 +5,7 @@ go 1.27
 ignore ./node_modules
 
 require (
+	github.com/AgoraIO/Tools/DynamicKey/AgoraDynamicKey/go/src v0.0.0-20261216090059-6887eab0ea04
 	github.com/tencentyun/tls-sig-api-v2-golang v1.4.0
 	go.laravel.com v0.7.0
 )

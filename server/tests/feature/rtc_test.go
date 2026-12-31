@@ -3,6 +3,7 @@ package feature_test
 import (
 	"app/tests"
 	"crypto/rand"
+	"encoding/hex"
 	"testing"
 
 	"go.laravel.com/laraveltest"
@@ -23,4 +24,20 @@ func TestRoomAccess(t *testing.T) {
 func TestRoomDisabled(t *testing.T) {
 	c := tests.NewWeb(t, laraveltest.Env(map[string]string{"CORE_API_ENABLED": "true", "RTC_PROVIDER": "trtc", "TRTC_SECRET_KEY": ""}))
 	newDevice(c).PostJSON("/api/v1/rtc/rooms/room1", map[string]any{"action": "join"}).AssertStatus(503)
+}
+
+func TestAgoraRoomAccess(t *testing.T) {
+	var id, secret [16]byte
+	rand.Read(id[:])
+	rand.Read(secret[:])
+	appID := hex.EncodeToString(id[:])
+	c := tests.NewWeb(t, laraveltest.Env(map[string]string{
+		"CORE_API_ENABLED": "true", "RTC_PROVIDER": "agora",
+		"AGORA_APP_ID": appID, "AGORA_APP_CERTIFICATE": hex.EncodeToString(secret[:]),
+	}))
+	newDevice(c).PostJSON("/api/v1/rtc/rooms/room1", map[string]any{
+		"action": "join", "role": "speaker", "provider": "trtc",
+	}).AssertOK().AssertJSONPath("grant.provider", "agora").
+		AssertJSONPath("grant.role", "listener").AssertJSONPath("grant.credentials.appId", appID).
+		AssertHeader("Cache-Control", "private, no-store")
 }

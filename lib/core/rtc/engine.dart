@@ -4,7 +4,14 @@ enum RtcScene { live, call }
 
 enum RtcRole { listener, speaker }
 
-enum RtcEvent { reconnecting, recovered, peerJoined, peerLeft, failed }
+enum RtcEvent {
+  reconnecting,
+  recovered,
+  peerJoined,
+  peerLeft,
+  renewGrant,
+  failed,
+}
 
 /// Only an adapter interprets credentials. Never persist them in the ledger.
 class RtcGrant {
@@ -33,6 +40,11 @@ abstract interface class RtcEngine {
   Future<void> setPlayback(bool enabled);
   Future<void> setSpeakerphone(bool enabled);
   Future<void> dispose();
+}
+
+/// Providers that enforce token expiry while connected can rotate it in place.
+abstract interface class RenewableRtcEngine implements RtcEngine {
+  Future<void> renewGrant(RtcGrant grant);
 }
 
 typedef RtcFactory = RtcEngine Function(String provider);

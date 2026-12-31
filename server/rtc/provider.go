@@ -2,6 +2,7 @@
 package rtc
 
 import (
+	"encoding/hex"
 	"errors"
 	"strings"
 	"time"
@@ -30,23 +31,39 @@ type Provider interface {
 
 var ErrUnavailable = errors.New("实时语音未配置")
 
+const ttl = 300
+
+type Config struct {
+	Name             string
+	TRTCAppID        int
+	TRTCSecret       string
+	AgoraAppID       string
+	AgoraCertificate string
+}
+
 type trtc struct {
 	appID int
 	key   string
 }
 
-func NewProvider(name string, appID int, secret string) Provider {
-	switch name {
+func NewProvider(c Config) Provider {
+	switch c.Name {
 	case "trtc":
-		if appID > 0 && strings.TrimSpace(secret) != "" {
-			return &trtc{appID: appID, key: secret}
+		if c.TRTCAppID > 0 && strings.TrimSpace(c.TRTCSecret) != "" {
+			return &trtc{appID: c.TRTCAppID, key: c.TRTCSecret}
 		}
+	case "agora":
+		for _, value := range []string{c.AgoraAppID, c.AgoraCertificate} {
+			if _, err := hex.DecodeString(value); len(value) != 32 || err != nil {
+				return nil
+			}
+		}
+		return &agora{appID: c.AgoraAppID, certificate: c.AgoraCertificate}
 	}
 	return nil
 }
 
 func (t *trtc) Issue(a Access, now time.Time) (*Grant, error) {
-	const ttl = 300
 	// TRTC string room permission bits: create, enter, receive audio.
 	const create, enter, publishAudio, receiveAudio = 1, 2, 4, 8
 	rights := uint32(create | enter | receiveAudio)

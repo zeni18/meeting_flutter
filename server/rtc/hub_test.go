@@ -12,7 +12,7 @@ import (
 
 func TestRoomMembership(t *testing.T) {
 	key, now := rand.Text(), time.Now()
-	h := New(NewProvider("trtc", 1234, key))
+	h := New(NewProvider(Config{Name: "trtc", TRTCAppID: 1234, TRTCSecret: key}))
 	join := Command{Action: "join", Seat: 1}
 	a, err := h.Room("alex", "room1", join, now)
 	if err != nil || a.Grant == nil || a.Grant.UserID != "alex" || a.Grant.Role != "listener" ||
@@ -51,14 +51,14 @@ func TestRoomMembership(t *testing.T) {
 	if _, err = h.Room("bob", "room1", Command{Action: "heartbeat", SessionID: b.SessionID}, now.Add(lease)); err != operations.ErrMissing {
 		t.Fatal("expired session allowed")
 	}
-	if _, err = New(NewProvider("agora", 1234, key)).Room("bob", "room1", join, now); err != ErrUnavailable {
+	if _, err = New(NewProvider(Config{Name: "unknown", TRTCAppID: 1234, TRTCSecret: key})).Room("bob", "room1", join, now); err != ErrUnavailable {
 		t.Fatal("unsupported provider allowed")
 	}
 }
 
 func TestOrderSignaling(t *testing.T) {
 	now := time.Now()
-	h := New(NewProvider("trtc", 1234, rand.Text()))
+	h := New(NewProvider(Config{Name: "trtc", TRTCAppID: 1234, TRTCSecret: rand.Text()}))
 	row := operations.Record{Kind: "order", ID: "o1", Owner: "buyer", SellerID: "seller", Status: "待服务", MaxMinutes: 5}
 	dial := Command{Action: "dial"}
 	if _, err := h.Call("stranger", row, dial, now); err != operations.ErrMissing {

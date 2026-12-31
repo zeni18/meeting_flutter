@@ -72,6 +72,10 @@ Future<void> review(
 
 // Only for an isolated server with a disposable test signing key.
 Future<void> _voiceLink(Ledger seller, Ledger buyer, String order) async {
+  const provider = String.fromEnvironment(
+    'RTC_TEST_PROVIDER',
+    defaultValue: 'trtc',
+  );
   final a = MockRtcEngine(), b = MockRtcEngine();
   RtcSession link(Ledger owner, MockRtcEngine media, {String? invitation}) =>
       RtcSession(
@@ -80,7 +84,10 @@ Future<void> _voiceLink(Ledger seller, Ledger buyer, String order) async {
         invitation: invitation,
         send: owner.rtcClient!.command,
         requestMicrophone: () async => true,
-        factory: (_) => media,
+        factory: (name) {
+          expect(name, provider);
+          return media;
+        },
       );
   final caller = link(buyer, b);
   addTearDown(caller.close);
@@ -97,12 +104,20 @@ Future<void> _voiceLink(Ledger seller, Ledger buyer, String order) async {
   await caller.poll();
   expect(callee.active, true, reason: callee.error);
   expect(caller.active, true, reason: caller.error);
-  expect(a.grant!.provider, 'trtc');
+  expect(a.grant!.provider, provider);
+  expect(b.grant!.provider, provider);
   expect(a.grant!.channel, b.grant!.channel);
   expect(a.grant!.userId, seller.userId);
   expect(b.grant!.userId, buyer.userId);
-  expect(a.grant!.credentials['privateMapKey'], isNotEmpty);
-  expect(b.grant!.credentials['userSig'], isNotEmpty);
+  if (provider == 'agora') {
+    expect(a.grant!.credentials.keys, unorderedEquals(['appId', 'token']));
+    expect(a.grant!.credentials['token'], startsWith('007'));
+    expect(b.grant!.credentials['token'], startsWith('007'));
+    expect(a.grant!.credentials['token'], isNot(b.grant!.credentials['token']));
+  } else {
+    expect(a.grant!.credentials['privateMapKey'], isNotEmpty);
+    expect(b.grant!.credentials['userSig'], isNotEmpty);
+  }
   await caller.close();
   await callee.poll();
   expect(callee.ended, true);

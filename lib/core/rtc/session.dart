@@ -45,6 +45,7 @@ class RtcSession extends ChangeNotifier {
   Future<void>? _closing;
   Future<void> _pending = Future.value();
   bool _busy = false, _background = false;
+  bool _renewRequested = false;
   int _failures = 0;
   String? error;
   bool muted = true, playback = true, handsFree = false;
@@ -64,8 +65,19 @@ class RtcSession extends ChangeNotifier {
     if (_sessionId != null) 'sessionId': _sessionId,
     'seat': ?position,
     'muted': muted,
-    'grant': _engine == null && status != RtcStatus.incoming,
+    'grant':
+        status != RtcStatus.incoming &&
+        (_engine == null || action == 'heartbeat' && _needsRenewal),
   });
+
+  bool get _needsRenewal {
+    final grant = _grant;
+    return _engine is RenewableRtcEngine &&
+        grant != null &&
+        (_renewRequested ||
+            grant.expiresAt.difference(DateTime.now()) <=
+                const Duration(seconds: 45));
+  }
 
   Future<void> start() => _run(() async {
     if (status == RtcStatus.incoming) {
@@ -111,13 +123,23 @@ class RtcSession extends ChangeNotifier {
         return;
       }
       if (_background || ended) return;
-      await _engine!.setMicrophone(true);
-      muted = false;
+      await _unmute();
     } else {
       await _mute();
     }
     if (!call && !ended) await _refresh();
   });
+
+  Future<void> _unmute() async {
+    final engine = _engine!;
+    await engine.setMicrophone(true);
+    // A native audio start may finish after the app has been backgrounded.
+    if (_background || ended) {
+      await engine.setMicrophone(false);
+      return;
+    }
+    muted = false;
+  }
 
   Future<void> _mute() async {
     if (muted) return;
@@ -187,14 +209,14 @@ class RtcSession extends ChangeNotifier {
           await engine.setSpeakerphone(handsFree);
           if (ended) return;
         }
-        if (call && !_background) {
-          await engine.setMicrophone(true);
-          muted = false;
-        }
+        if (call && !_background) await _unmute();
       } else if (_grant!.role != g.role) {
         await _engine!.changeRole(g);
+      } else if (_engine case final RenewableRtcEngine engine) {
+        await engine.renewGrant(g);
       }
       if (ended) return;
+      _renewRequested = false;
       _grant = g;
       if (!call) await _engine!.setPlayback(playback);
     }
@@ -211,6 +233,9 @@ class RtcSession extends ChangeNotifier {
   void _onEvent(RtcEvent event) {
     if (ended) return;
     switch (event) {
+      case RtcEvent.renewGrant:
+        _renewRequested = true;
+        return;
       case RtcEvent.failed:
         unawaited(close('实时语音连接失败'));
         return;
